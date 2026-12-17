@@ -1,4 +1,4 @@
-# Hito 1 — Primer hito
+# Hito 1 — Tres clásicos con récords
 
 > **Estado:** borrador (2026-12-17). Tareas: `hito-1.tareas.yaml`. Objetivo,
 > criterios de salida y demo funcional: `../hitos.md`.

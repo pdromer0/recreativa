@@ -1,6 +1,6 @@
 # Lo escribe «menairos spec»: no se edita a mano.
 version = 1
-fase_actual = 7
+fase_actual = 8
 
 [fase.1]
 estado = "cerrada"
@@ -27,7 +27,8 @@ estado = "cerrada"
 resumen = "Desarrollo en WSL2 Ubuntu 24.04 con uv y Python 3.14; CI y sesiones automáticas en GitHub Actions sin red; ejecución con uv run recreativa; repo pdromer0/recreativa público; modo automatico; revisores spec codex y PR claude; esfuerzo high como máximo; módulos orquestador y auto_merge en piloto (solo informan); código en español sin tildes ni ñ en identificadores, salvo nombres impuestos por Textual, Python o pytest"
 
 [fase.7]
-estado = "pendiente"
+estado = "cerrada"
+resumen = "Hito 0 entorno; hito 1 «Tres clásicos con récords»: plataforma + serpiente, buscaminas y bloques en 8 tareas como máximo (récords crítica), demo con 4 ✅ y 7 👁; hito 2 «Marcianos»: primero decisión escrita sobre teclas mantenidas, después marcianos; mejoras (dificultad, iniciales, ratón, sonido) en abiertas.md, sin hito, se deciden al cerrar el hito 1"
 
 [fase.8]
 estado = "pendiente"
