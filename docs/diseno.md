@@ -42,8 +42,9 @@ través del **almacén**.
 - **Terminal pequeña.** Los tableros tienen tamaño fijo, pensado para 80×24. Si la terminal no llega,
   se muestra «Agranda la terminal». Si se encoge a mitad de partida, se trata como una pausa (se
   detiene y se tapa); al agrandarla queda en pausa hasta pulsar `P`.
-- **Fin de partida:** muestra la marca y, si entra entre las 10 mejores, su puesto. `R` vuelve a
-  jugar y `Esc` va al menú, sin confirmación (ya no hay partida en curso).
+- **Fin de partida:** dice si la partida se ha ganado o ha terminado, muestra la marca y, si entra
+  entre las 10 mejores, su puesto. `R` vuelve a jugar y `Esc` va al menú, sin confirmación (ya no hay
+  partida en curso). En el buscaminas no tapa el tablero, para que se vean las minas.
 - **Nombres de los juegos:** los que se muestran se fijan en la especificación del hito 1; en el
   código, los identificadores son `serpiente`, `buscaminas` y `bloques`.
 - **Teclas de Textual desactivadas.** La App y las pantallas se declaran con
@@ -122,8 +123,11 @@ Resumen para las sesiones automáticas, que no pueden leer la documentación de 
   `await pilot.resize_terminal(60, 20)` cambia el tamaño de la terminal simulada.
 - Se inspecciona con `app.screen` (pantalla activa), `app.screen_stack` y `app.query_one(Clase)`.
 - Con `asyncio_mode = "auto"`, los tests `async def` no necesitan `@pytest.mark.asyncio`.
-- No hay forma documentada de controlar el reloj: los tests de pantalla no deben depender de
-  tiempos; lo que dependa del tiempo se prueba en las reglas, que reciben el tiempo de fuera.
+- No hay forma documentada de controlar el reloj, y **no se sustituye `time.monotonic`**: asyncio
+  usa esa misma función y, congelada, las esperas de Textual no terminan. El reloj se inyecta: la App
+  y la pantalla de juego reciben un `reloj` (por defecto, `time.monotonic`) y los tests pasan uno
+  manual que solo avanza cuando el test lo mueve (comprobado en 8.2.8 el 2026-12-17). Lo que depende
+  del tiempo se prueba en las reglas, que reciben el tiempo de fuera.
 
 ## Componentes
 
@@ -157,8 +161,9 @@ Paquete `recreativa` en `src/recreativa/`. Las reglas viven en `reglas/` y no im
   marca, fecha)` vuelve a leer el fichero, inserta la marca, lo escribe de forma atómica y devuelve
   el puesto y, si lo hubo, un aviso.
 - **Errores:** fichero ausente → tablas vacías, sin aviso. Fichero dañado → lo aparta, avisa y sigue
-  con tablas vacías. No se puede escribir → avisa y sigue con la tabla en memoria; el programa no se
-  cierra.
+  con tablas vacías. No se puede escribir → avisa y sigue con la tabla en memoria (la marca queda
+  pendiente y se escribe en el siguiente guardado que funcione); el programa no se cierra. Un
+  fichero que no se ha podido leer o apartar nunca se sobrescribe.
 - **De qué depende:** la tabla de récords y la biblioteca estándar (`json`, `os`, `pathlib`).
 
 ### Catálogo (`catalogo.py`)
@@ -185,7 +190,7 @@ Paquete `recreativa` en `src/recreativa/`. Las reglas viven en `reglas/` y no im
   neutra en caracteres). Superpuestas (`ModalScreen`): `Pausa`, `Confirmar`, `Ayuda` y `Fin`, más el
   aviso «Agranda la terminal».
 - **Reglas de la pantalla de juego:** un único temporizador por partida (`set_interval`) llama a
-  `avanzar(intervalo)`; se pausa con todo lo que se pone encima y se reanuda solo al volver a la
+  `avanzar` con el tiempo transcurrido según el `reloj` inyectado; se pausa con todo lo que se pone encima y se reanuda solo al volver a la
   partida. Al terminar, pide al almacén que guarde la marca (solo si la hay) y abre `Fin`.
 - **De qué depende:** Textual, el catálogo, las teclas y el almacén.
 
@@ -214,9 +219,13 @@ Solo se guardan los récords.
   `AAAA-MM-DD`. La marca es un entero: puntos o, en el buscaminas, décimas de segundo (734 = 73,4 s).
 - **Lectura:** si falta, tablas vacías sin aviso. Si no es JSON, si no cumple el formato o si su
   `version` no es 1, se considera dañado: se renombra a `records.json.danado-AAAAMMDD-HHMMSS` en la
-  misma carpeta (nunca se sobrescribe), se avisa y se sigue con tablas vacías.
+  misma carpeta (nunca se sobrescribe), se avisa y se sigue con tablas vacías. Si no se puede
+  apartar, o no se puede leer (por ejemplo, por permisos), tampoco se sobrescribe: se avisa y la
+  sesión sigue en memoria, sin escribir en él.
 - **Escritura:** antes de guardar una marca se vuelve a leer el fichero, por si otra ventana guardó
-  algo. Se escribe en un fichero temporal de la misma carpeta y se renombra encima (`os.replace`),
+  algo; si al releer está dañado, se aparta igual, se avisa y se escribe uno nuevo con las tablas de
+  la sesión. Las marcas que no se pudieron escribir antes se añaden en el siguiente guardado que
+  funcione, sin duplicados. Se escribe en un fichero temporal de la misma carpeta y se renombra encima (`os.replace`),
   para que un corte no lo deje a medias. Si no se puede escribir, se avisa y se sigue con la tabla en
   memoria.
 
@@ -289,7 +298,7 @@ Decisión y alternativas en [ADR 0001](decisiones/0001-python-textual-en-termina
 | **El temporizador sigue corriendo bajo la pausa.** Comprobado en Textual 8.2.8: el de una pantalla sigue llamando con una `ModalScreen` encima; la partida y el cronómetro del buscaminas avanzarían en pausa. | Alta si no se trata | Alto | Regla: todo lo que se pone encima de la partida (pausa, confirmación, ayuda, aviso de terminal pequeña) llama a `timer.pause()`, y solo al volver a la partida se llama a `resume()`. Un test con `Pilot` comprueba que el estado no avanza mientras hay algo encima. |
 | **Teclas mantenidas.** La terminal no informa de cuándo se suelta una tecla; moverse manteniéndola depende de la autorrepetición. | Segura | Bajo en el hito 1; puede ser alto en marcianos | Se revisa antes de hacer marcianos (hito 2); si no basta, se valora otra capa de pantalla (ADR 0001). |
 | **Teclas de Textual que cierran el programa o abren otras pantallas** (`Ctrl+Q`, `Ctrl+C`, `Ctrl+P`, `Tab`). | Alta si no se trata | Medio (perder una partida) | `inherit_bindings=False` en la App y en cada pantalla, y `ENABLE_COMMAND_PALETTE = False`. Tests con `Pilot` que pulsan esas teclas y comprueban que no pasa nada; en la demo, `Ctrl+C` en la terminal real (👁). |
-| **Tests de pantalla frágiles por depender del tiempo.** | Media | Medio (fallos intermitentes en la integración continua) | Lo que depende del tiempo se prueba en las reglas con `avanzar(segundos)`; los tests de pantalla comprueban estados y pantallas, sin esperar a que el temporizador dispare. |
+| **Tests de pantalla frágiles por depender del tiempo.** | Media | Medio (fallos intermitentes en la integración continua) | Lo que depende del tiempo se prueba en las reglas con `avanzar(segundos)`; los tests de pantalla usan un reloj manual inyectado (nunca se sustituye `time.monotonic`) y comprueban estados y pantallas, sin esperar a que el temporizador dispare. |
 | **Dos ventanas guardan marcas a la vez.** | Baja | Bajo (se pierde una marca) | Releer antes de guardar y escribir de forma atómica; queda una ventana mínima, aceptada. |
 | **Las sesiones automáticas usan mal la API de Textual** (no pueden leer su documentación). | Media | Medio | El resumen «Textual: lo que usa recreativa» de este documento, `pyright` y los tests con `Pilot`. |
 | **El arranque pasa de 2 s.** | Baja (importar Textual tarda unos 0,22 s, medido el 2026-12-17) | Bajo | Se mide en la demo en el ordenador de Pedro; si pasa, se perfila el arranque. |
