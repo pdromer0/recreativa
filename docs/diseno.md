@@ -242,7 +242,36 @@ Decisión y alternativas en [ADR 0001](decisiones/0001-python-textual-en-termina
 
 ## Entornos
 
-<!-- Dónde se desarrolla, se prueba y se ejecuta. -->
+- **Desarrollo:** WSL2 con Ubuntu 24.04 en el ordenador de Pedro; uv ≥ 0.13.10 y Python 3.14
+  gestionado por uv.
+- **Pruebas:**
+  - Locales: los ganchos de pre-commit (ruff, pyright) y `uv run --frozen pytest`.
+  - Integración continua: GitHub Actions en Ubuntu, con las plantillas `base` y `python-uv`
+    (`uv sync --frozen`, formato, lint, tipos y tests).
+  - Sesiones automáticas: en GitHub Actions (el entorno por defecto del modo automático), **sin red
+    para instalar librerías**; usan las dependencias de `uv.lock` instaladas al preparar el entorno.
+    Los tests usan `RECREATIVA_RECORDS` para no tocar ningún fichero de récords real.
+- **Ejecución:** en la terminal de WSL, con `uv run recreativa`. Más adelante, si se quiere, como orden
+  propia con `uv tool install`. El fichero de récords vive fuera del repositorio
+  (`~/.local/share/recreativa/`).
+- **Repositorio:** `pdromer0/recreativa`, público (no hay secretos: ni red, ni servicios, y los
+  récords quedan fuera del repo).
+- **Modo de trabajo por defecto:** `automatico`; el hito 1 es el piloto de Menairos en ese modo.
+- **Revisores:** la especificación, codex; los PR, claude. **Esfuerzo de los modelos:** `high` como
+  máximo en todos los papeles, nunca `xhigh` ni `max`. Módulos `orquestador` y `auto_merge` en
+  `piloto`: solo informan en el informe del hito; el modo automático lo ponen en marcha los workflows
+  que instala `/preparar-entorno`. Lo demás de `menairos.toml`, con sus valores por defecto.
+
+### Idioma del código
+
+`idioma_codigo = "es"`:
+
+- Nombres (módulos, clases, funciones, variables, constantes), docstrings y comentarios, en español.
+- **Sin tildes ni ñ en los identificadores** (`almacen`, `catalogo`, `anadir`); en docstrings,
+  comentarios y textos del programa, con ortografía normal.
+- **Se quedan en inglés** los nombres que imponen Textual, Python o pytest: métodos y atributos que
+  Textual llama por su nombre (`compose`, `render`, `on_mount`, `on_resize`, `action_…`, `BINDINGS`),
+  los de Python (`__init__`, `__main__`) y los de pytest (`test_…`, `conftest.py`).
 
 ## Coste
 

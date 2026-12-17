@@ -1,6 +1,6 @@
 # Lo escribe «menairos spec»: no se edita a mano.
 version = 1
-fase_actual = 6
+fase_actual = 7
 
 [fase.1]
 estado = "cerrada"
@@ -23,7 +23,8 @@ estado = "cerrada"
 resumen = "Dos capas: reglas puras (interfaz Juego con semilla, acciones lógicas, avanzar(segundos), tablero neutro; tabla top 10) y pantalla Textual (menú, récords, juego, superpuestas pausa/confirmar S-N/ayuda/fin R-Esc) con temporizador pausado y tablero tapado bajo cualquier superpuesta; teclas comunes y propias fijadas, teclas por defecto de Textual desactivadas; récords JSON versión 1 en XDG (RECREATIVA_RECORDS), relectura y escritura atómica, dañado apartado; resumen de la API de Textual; 8 riesgos"
 
 [fase.6]
-estado = "pendiente"
+estado = "cerrada"
+resumen = "Desarrollo en WSL2 Ubuntu 24.04 con uv y Python 3.14; CI y sesiones automáticas en GitHub Actions sin red; ejecución con uv run recreativa; repo pdromer0/recreativa público; modo automatico; revisores spec codex y PR claude; esfuerzo high como máximo; módulos orquestador y auto_merge en piloto (solo informan); código en español sin tildes ni ñ en identificadores, salvo nombres impuestos por Textual, Python o pytest"
 
 [fase.7]
 estado = "pendiente"
