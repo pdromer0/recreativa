@@ -5,15 +5,220 @@
 
 ## Arquitectura
 
-<!-- Las piezas del sistema y cómo se relacionan; un diagrama si ayuda. -->
+Un programa local de terminal en dos capas. Las **reglas** (cada juego y la tabla de récords) son
+Python puro: no importan Textual, no leen el reloj ni usan el azar por su cuenta (reciben el tiempo
+que pasa y una semilla), así que sus tests son deterministas. La **pantalla** (Textual) traduce teclas
+en acciones, hace avanzar el tiempo con un temporizador, dibuja el estado y guarda las marcas a
+través del **almacén**.
+
+```text
+ teclado ─► ┌──────────────── pantalla (Textual) ─────────────────┐
+            │ App · Menú · Récords · Juego (con su Tablero)        │
+            │ superpuestas: Pausa · Confirmar · Ayuda · Fin        │
+            └──────┬──────────────────┬───────────────────┬────────┘
+     acción(...),  │                  │ qué juegos hay,   │ leer / guardar
+     avanzar(dt)   │                  │ qué teclas        │ marca
+            ┌──────▼────────┐  ┌──────▼──────────┐  ┌─────▼──────┐
+            │ reglas (puro) │  │ catálogo, teclas│  │ almacén    ├─► records.json
+            │ juegos, tabla │  └─────────────────┘  └────────────┘   (fuera del repo)
+            └───────────────┘
+```
+
+### Flujo de pantallas y teclas
+
+- **Menú.** Flechas para moverse y `Enter` para elegir. Opciones: un juego por línea, «Récords» y
+  «Salir». `?` abre la ayuda de teclas del juego señalado. «Salir» cierra el programa sin confirmar.
+- **Teclas comunes en la partida:** flechas (moverse), `P` (pausar y reanudar), `R` (reiniciar),
+  `Esc` (salir al menú), `?` (ayuda). **Buscaminas:** `Espacio` descubre, `M` marca. **Bloques que
+  caen:** `↑` gira, `Espacio` deja caer la pieza. **Serpiente:** ninguna propia.
+- **Partida detenida.** Siempre que hay algo encima de la partida (pausa, confirmación, ayuda o aviso
+  de terminal pequeña), el temporizador está en pausa (`timer.pause()`) y el tablero, tapado.
+- **Pausa** (`P`): `P` otra vez reanuda.
+- **Confirmación** (`R` o `Esc` con una partida en curso, también desde la pausa): pregunta con una
+  tecla: `S` es «sí»; `N` o `Esc`, «no». «Sí»: tras `R` empieza otra partida del mismo juego; tras
+  `Esc` vuelve al menú; la partida abandonada no cuenta. «No»: vuelve a donde estaba (la partida o la
+  pausa).
+- **Ayuda** (`?`): durante la partida, la pausa y abre la ayuda; al cerrarla queda en la pausa.
+- **Terminal pequeña.** Los tableros tienen tamaño fijo, pensado para 80×24. Si la terminal no llega,
+  se muestra «Agranda la terminal». Si se encoge a mitad de partida, se trata como una pausa (se
+  detiene y se tapa); al agrandarla queda en pausa hasta pulsar `P`.
+- **Fin de partida:** muestra la marca y, si entra entre las 10 mejores, su puesto. `R` vuelve a
+  jugar y `Esc` va al menú, sin confirmación (ya no hay partida en curso).
+- **Nombres de los juegos:** los que se muestran se fijan en la especificación del hito 1; en el
+  código, los identificadores son `serpiente`, `buscaminas` y `bloques`.
+- **Teclas de Textual desactivadas.** La App y las pantallas se declaran con
+  `inherit_bindings=False` y `ENABLE_COMMAND_PALETTE = False`, para que no queden activas `Ctrl+Q`
+  (cierra el programa sin preguntar), `Ctrl+C` (aviso de salida), `Ctrl+P` (paleta de comandos) ni
+  `Tab` y `Mayús+Tab` (mueven el foco). Las únicas teclas activas son las de esta lista.
+
+### Textual: lo que usa recreativa
+
+Resumen para las sesiones automáticas, que no pueden leer la documentación de Textual. Consultado el
+2026-12-17 sobre Textual 8.2.8; las firmas se comprobaron con `inspect.signature` en esa versión.
+
+**Pantallas** — <https://textual.textualize.io/guide/screens/>
+
+- `App.push_screen(screen, callback=None)` apila una pantalla y la hace activa; `App.pop_screen()` la
+  quita; `App.switch_screen(screen)` sustituye la de arriba.
+- `ModalScreen[T]`: pantalla superpuesta; sus `BINDINGS` tienen prioridad sobre los de la App.
+  `self.dismiss(resultado)` la cierra y pasa `resultado` al `callback` de `push_screen`. No se espera
+  (`await`) el `dismiss` dentro de un manejador de la propia pantalla que se cierra: da `ScreenError`
+  (<https://textual.textualize.io/api/screen/#textual.screen.Screen.dismiss>).
+- La pantalla de abajo sigue en la pila sin destruirse; solo la de arriba recibe teclas y se dibuja.
+- `App.exit(result=None, return_code=0)` termina el programa
+  (<https://textual.textualize.io/api/app/#textual.app.App.exit>); se arranca con `App().run()`.
+
+**Teclas** — <https://textual.textualize.io/guide/input/> y
+<https://textual.textualize.io/guide/actions/>
+
+- `BINDINGS = [Binding("p", "pausa", "Pausa"), …]` en la App, una pantalla o un widget; cada acción
+  `"x"` llama a `action_x()`. Varias teclas a una acción: `"r,t"`. `Binding(…, priority=True)` se
+  atiende antes que el widget con el foco; `show=False` lo oculta del pie
+  (<https://textual.textualize.io/api/binding/#textual.binding.Binding>).
+- Nombres: `"up"`, `"down"`, `"left"`, `"right"`, `"escape"`, `"enter"`, `"space"`, y la letra para
+  las letras (`"p"`; con mayúsculas, `"P"`).
+- `check_action(action, parameters)` devuelve `False` para desactivar una acción según el estado; los
+  bindings no se cambian en ejecución.
+- **Teclas que trae Textual por defecto** (comprobado en 8.2.8): en la App, `ctrl+q` → `quit` (con
+  prioridad: cierra el programa) y `ctrl+c` → `help_quit`; en cada pantalla, `tab` y `shift+tab`
+  (foco) y `ctrl+c` (copiar); y `ctrl+p` abre la paleta de comandos (`App.COMMAND_PALETTE_BINDING`).
+- Para quitarlas: `class MiApp(App, inherit_bindings=False)` y lo mismo en cada `Screen` (es un
+  argumento de la clase; un atributo `INHERIT_BINDINGS` no hace nada), y `ENABLE_COMMAND_PALETTE =
+  False` en la App. Comprobado en 8.2.8: con eso, `ctrl+q`, `ctrl+c`, `ctrl+p` y `tab` no hacen
+  nada.
+- Solo existe el evento de **pulsar** (`events.Key`, con `key` y `character`); no hay evento de soltar
+  tecla (comprobado en 8.2.8). Mantener una tecla depende de la autorrepetición de la terminal.
+
+**Temporizador** — <https://textual.textualize.io/api/message_pump/> y
+<https://textual.textualize.io/api/timer/>
+
+- `self.set_interval(segundos, callback, *, pause=False) -> Timer` llama a `callback` periódicamente;
+  `self.set_timer(segundos, callback)`, una vez.
+- `Timer.pause()`, `Timer.resume()`, `Timer.stop()`, `Timer.reset()`.
+- **Ojo:** el temporizador de una pantalla **sigue corriendo** con una `ModalScreen` encima
+  (comprobado en 8.2.8). Pausar la partida exige `timer.pause()` explícito, y `resume()` al volver.
+
+**Tamaño de la terminal** — comprobado en Textual 8.2.8 el 2026-12-17 (`resize_terminal`, en
+<https://textual.textualize.io/api/pilot/>)
+
+- `on_resize(self, event: events.Resize)` en la pantalla; `event.size.width` y `event.size.height`.
+  `self.app.size` da el tamaño actual. Comprobado en 8.2.8: el evento puede llegar repetido con el
+  mismo tamaño, así que su manejador tiene que poder ejecutarse dos veces sin efecto extra.
+
+**Dibujar** — <https://textual.textualize.io/guide/widgets/> y
+<https://textual.textualize.io/guide/reactivity/>
+
+- Un widget propio define `render()` y devuelve una cadena (admite marcado `[b]…[/b]`) o un texto de
+  Rich; `refresh()` lo vuelve a dibujar. `Static.update(contenido)` cambia el contenido de un
+  `Static`.
+- Un atributo `reactive(valor)` vuelve a dibujar el widget al asignarle un valor distinto.
+
+**Pruebas con `run_test()` y `Pilot`** — <https://textual.textualize.io/guide/testing/> y
+<https://textual.textualize.io/api/pilot/>
+
+- `async with app.run_test(size=(80, 24)) as pilot:` arranca la App sin terminal y da un `Pilot`.
+- `await pilot.press("up", "p", "escape")` pulsa teclas; `await pilot.pause()` espera a que se
+  procesen los mensajes pendientes (`pause(0.3)`, además, deja pasar ese tiempo).
+  `await pilot.resize_terminal(60, 20)` cambia el tamaño de la terminal simulada.
+- Se inspecciona con `app.screen` (pantalla activa), `app.screen_stack` y `app.query_one(Clase)`.
+- Con `asyncio_mode = "auto"`, los tests `async def` no necesitan `@pytest.mark.asyncio`.
+- No hay forma documentada de controlar el reloj: los tests de pantalla no deben depender de
+  tiempos; lo que dependa del tiempo se prueba en las reglas, que reciben el tiempo de fuera.
 
 ## Componentes
 
-<!-- Un apartado por componente: qué hace, qué expone y de qué depende. -->
+Paquete `recreativa` en `src/recreativa/`. Las reglas viven en `reglas/` y no importan nada de
+`pantallas/` ni de Textual.
+
+### Reglas de los juegos (`reglas/serpiente.py`, `reglas/buscaminas.py`, `reglas/bloques.py`)
+
+- **Qué hace:** el estado y las reglas de cada juego, sin pantalla.
+- **Qué expone:** una interfaz común, `Juego`, que cumplen los tres: se crea con una **semilla**
+  (minas, piezas y comida reproducibles); `accion(a)` recibe una acción lógica (`ARRIBA`, `ABAJO`,
+  `IZQUIERDA`, `DERECHA` y las propias: `DESCUBRIR`, `MARCAR`, `GIRAR`, `SOLTAR`), no una tecla;
+  `avanzar(segundos)` hace pasar el tiempo (la serpiente y los bloques se mueven cuando acumulan su
+  periodo; el buscaminas suma su cronómetro); `tablero()` devuelve una cuadrícula neutra de celdas
+  (qué hay en cada una, no cómo se dibuja); `terminada`, `ganada` y `marca` (puntuación o, en el
+  buscaminas, tiempo, solo si se gana).
+- **De qué depende:** solo de la biblioteca estándar.
+
+### Tabla de récords (`reglas/records.py`)
+
+- **Qué hace:** las 10 mejores marcas de un juego.
+- **Qué expone:** insertar una marca con su fecha y devolver la tabla nueva y el puesto (o ninguno si
+  no entra); el sentido de la comparación (mayor es mejor, o menor en el buscaminas); en un empate, la
+  más antigua va delante, así que igualar la décima no entra.
+- **De qué depende:** solo de la biblioteca estándar.
+
+### Almacén de récords (`almacen.py`)
+
+- **Qué hace:** lee y escribe el fichero de récords (formato en «Datos»).
+- **Qué expone:** `cargar()` devuelve las tablas y, si lo hubo, un aviso; `guardar_marca(juego,
+  marca, fecha)` vuelve a leer el fichero, inserta la marca, lo escribe de forma atómica y devuelve
+  el puesto y, si lo hubo, un aviso.
+- **Errores:** fichero ausente → tablas vacías, sin aviso. Fichero dañado → lo aparta, avisa y sigue
+  con tablas vacías. No se puede escribir → avisa y sigue con la tabla en memoria; el programa no se
+  cierra.
+- **De qué depende:** la tabla de récords y la biblioteca estándar (`json`, `os`, `pathlib`).
+
+### Catálogo (`catalogo.py`)
+
+- **Qué hace:** la lista de juegos: identificador, nombre que se muestra, cómo se crea, sentido de la
+  marca y sus teclas propias.
+- **Qué expone:** la lista ordenada, de la que salen el menú, los récords y la ayuda. Añadir
+  marcianos en el hito 2 es añadir un módulo de reglas y una entrada aquí.
+- **De qué depende:** las reglas de cada juego.
+
+### Teclas (`teclas.py`)
+
+- **Qué hace:** el mapa único de teclas: las comunes (flechas, `P`, `R`, `Esc`, `?`) y las del menú
+  (flechas y `Enter`); cada juego añade las suyas desde el catálogo.
+- **Qué expone:** de tecla a acción, y el texto de la ayuda de cada juego, que sale de este mismo mapa.
+- **De qué depende:** el catálogo.
+
+### Pantalla (`app.py` y `pantallas/`)
+
+- **Qué hace:** todo lo que se ve y se pulsa, con Textual. `app.py` define la App (sin las teclas por
+  defecto ni la paleta de comandos) y arranca en el menú; `__main__.py` permite `python -m
+  recreativa`.
+- **Pantallas:** `Menú`, `Récords` y `Juego` (con un widget `Tablero` que dibuja la cuadrícula
+  neutra en caracteres). Superpuestas (`ModalScreen`): `Pausa`, `Confirmar`, `Ayuda` y `Fin`, más el
+  aviso «Agranda la terminal».
+- **Reglas de la pantalla de juego:** un único temporizador por partida (`set_interval`) llama a
+  `avanzar(intervalo)`; se pausa con todo lo que se pone encima y se reanuda solo al volver a la
+  partida. Al terminar, pide al almacén que guarde la marca (solo si la hay) y abre `Fin`.
+- **De qué depende:** Textual, el catálogo, las teclas y el almacén.
 
 ## Datos
 
-<!-- Qué datos se guardan, dónde y con qué formato. -->
+Solo se guardan los récords.
+
+- **Dónde:** en `$XDG_DATA_HOME/recreativa/records.json`; sin `XDG_DATA_HOME`,
+  `~/.local/share/recreativa/records.json`. Fuera del repositorio. La variable de entorno
+  `RECREATIVA_RECORDS` sustituye la ruta completa; los tests la usan para no tocar los récords reales.
+  La carpeta se crea al guardar la primera marca.
+- **Formato:** JSON en UTF-8, con número de versión del formato:
+
+  ```json
+  {
+    "version": 1,
+    "juegos": {
+      "serpiente": [{"marca": 42, "fecha": "2026-12-17"}],
+      "buscaminas": [{"marca": 734, "fecha": "2026-12-17"}],
+      "bloques": []
+    }
+  }
+  ```
+
+  Cada lista va ordenada de mejor a peor, con 10 elementos como mucho. `fecha` es la fecha local
+  `AAAA-MM-DD`. La marca es un entero: puntos o, en el buscaminas, décimas de segundo (734 = 73,4 s).
+- **Lectura:** si falta, tablas vacías sin aviso. Si no es JSON, si no cumple el formato o si su
+  `version` no es 1, se considera dañado: se renombra a `records.json.danado-AAAAMMDD-HHMMSS` en la
+  misma carpeta (nunca se sobrescribe), se avisa y se sigue con tablas vacías.
+- **Escritura:** antes de guardar una marca se vuelve a leer el fichero, por si otra ventana guardó
+  algo. Se escribe en un fichero temporal de la misma carpeta y se renombra encima (`os.replace`),
+  para que un corte no lo deje a medias. Si no se puede escribir, se avisa y se sigue con la tabla en
+  memoria.
 
 ## Stack
 
@@ -50,4 +255,13 @@ Decisión y alternativas en [ADR 0001](decisiones/0001-python-textual-en-termina
 
 ## Riesgos
 
-<!-- Cada riesgo, su probabilidad, su impacto y qué se hace si ocurre. -->
+| Riesgo | Probabilidad | Impacto | Qué se hace |
+| --- | --- | --- | --- |
+| **El temporizador sigue corriendo bajo la pausa.** Comprobado en Textual 8.2.8: el de una pantalla sigue llamando con una `ModalScreen` encima; la partida y el cronómetro del buscaminas avanzarían en pausa. | Alta si no se trata | Alto | Regla: todo lo que se pone encima de la partida (pausa, confirmación, ayuda, aviso de terminal pequeña) llama a `timer.pause()`, y solo al volver a la partida se llama a `resume()`. Un test con `Pilot` comprueba que el estado no avanza mientras hay algo encima. |
+| **Teclas mantenidas.** La terminal no informa de cuándo se suelta una tecla; moverse manteniéndola depende de la autorrepetición. | Segura | Bajo en el hito 1; puede ser alto en marcianos | Se revisa antes de hacer marcianos (hito 2); si no basta, se valora otra capa de pantalla (ADR 0001). |
+| **Teclas de Textual que cierran el programa o abren otras pantallas** (`Ctrl+Q`, `Ctrl+C`, `Ctrl+P`, `Tab`). | Alta si no se trata | Medio (perder una partida) | `inherit_bindings=False` en la App y en cada pantalla, y `ENABLE_COMMAND_PALETTE = False`. Tests con `Pilot` que pulsan esas teclas y comprueban que no pasa nada; en la demo, `Ctrl+C` en la terminal real (👁). |
+| **Tests de pantalla frágiles por depender del tiempo.** | Media | Medio (fallos intermitentes en la integración continua) | Lo que depende del tiempo se prueba en las reglas con `avanzar(segundos)`; los tests de pantalla comprueban estados y pantallas, sin esperar a que el temporizador dispare. |
+| **Dos ventanas guardan marcas a la vez.** | Baja | Bajo (se pierde una marca) | Releer antes de guardar y escribir de forma atómica; queda una ventana mínima, aceptada. |
+| **Las sesiones automáticas usan mal la API de Textual** (no pueden leer su documentación). | Media | Medio | El resumen «Textual: lo que usa recreativa» de este documento, `pyright` y los tests con `Pilot`. |
+| **El arranque pasa de 2 s.** | Baja (importar Textual tarda unos 0,22 s, medido el 2026-12-17) | Bajo | Se mide en la demo en el ordenador de Pedro; si pasa, se perfila el arranque. |
+| **Nombres o aspecto demasiado parecidos a un juego concreto.** | Baja | Alto (restricción del producto) | Nombres y textos propios, fijados en la especificación del hito; se revisan en la demo (👁). |

@@ -1,6 +1,6 @@
 # Lo escribe «menairos spec»: no se edita a mano.
 version = 1
-fase_actual = 5
+fase_actual = 6
 
 [fase.1]
 estado = "cerrada"
@@ -19,7 +19,8 @@ estado = "cerrada"
 resumen = "Python 3.14 + uv + Textual (>=8.2.8,<9) en la terminal; reglas en Python puro sin Textual y pantalla aparte (reversibilidad media); plantillas base y python-uv; dev pytest-asyncio (>=1.5.0,<2) con asyncio_mode=auto, sin snapshots; dependencias en uv.lock instaladas al preparar el entorno; coste cero; teclas mantenidas a revisar antes de marcianos (ADR 0001)"
 
 [fase.5]
-estado = "pendiente"
+estado = "cerrada"
+resumen = "Dos capas: reglas puras (interfaz Juego con semilla, acciones lógicas, avanzar(segundos), tablero neutro; tabla top 10) y pantalla Textual (menú, récords, juego, superpuestas pausa/confirmar S-N/ayuda/fin R-Esc) con temporizador pausado y tablero tapado bajo cualquier superpuesta; teclas comunes y propias fijadas, teclas por defecto de Textual desactivadas; récords JSON versión 1 en XDG (RECREATIVA_RECORDS), relectura y escritura atómica, dañado apartado; resumen de la API de Textual; 8 riesgos"
 
 [fase.6]
 estado = "pendiente"
