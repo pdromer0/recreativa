@@ -1,6 +1,6 @@
 # Lo escribe «menairos spec»: no se edita a mano.
 version = 1
-fase_actual = 3
+fase_actual = 4
 
 [fase.1]
 estado = "cerrada"
@@ -11,7 +11,8 @@ estado = "cerrada"
 resumen = "Un único jugador anónimo; CU-01 a CU-09 (menú, teclas, jugar, pausa con tablero tapado, reiniciar, salir al menú, fin de partida con puesto, récords, salir); top 10 con fecha por juego, empate a favor de la más antigua, partidas abandonadas no cuentan, buscaminas puntúa tiempo solo si gana, configuración fija"
 
 [fase.3]
-estado = "pendiente"
+estado = "cerrada"
+resumen = "Dentro: menú, serpiente/buscaminas/bloques (marcianos después), partida completa, top 10, ayuda de teclas, solo teclado; fuera: dificultad, iniciales, ratón, sonido, perfiles, remapeo, estadísticas, red y distribución; solo Linux/WSL, coste cero, sin red, textos en español, juegos originales, récords fuera del repo, lógica testable sin pantalla; criterios medibles (arranque <2 s en el equipo de Pedro, ≤3 teclas, récords persistentes y fichero dañado apartado)"
 
 [fase.4]
 estado = "pendiente"
