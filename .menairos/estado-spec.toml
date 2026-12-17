@@ -1,9 +1,10 @@
 # Lo escribe «menairos spec»: no se edita a mano.
 version = 1
-fase_actual = 1
+fase_actual = 2
 
 [fase.1]
-estado = "pendiente"
+estado = "cerrada"
+resumen = "Plataforma local y sin conexión de juegos clásicos propios (serpiente, buscaminas, bloques que caen; marcianos después) con menú, récords comunes y controles coherentes; uso personal en ratos cortos y piloto de Menairos en modo automático"
 
 [fase.2]
 estado = "pendiente"
