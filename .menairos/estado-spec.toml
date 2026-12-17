@@ -1,6 +1,6 @@
 # Lo escribe «menairos spec»: no se edita a mano.
 version = 1
-fase_actual = 4
+fase_actual = 5
 
 [fase.1]
 estado = "cerrada"
@@ -15,7 +15,8 @@ estado = "cerrada"
 resumen = "Dentro: menú, serpiente/buscaminas/bloques (marcianos después), partida completa, top 10, ayuda de teclas, solo teclado; fuera: dificultad, iniciales, ratón, sonido, perfiles, remapeo, estadísticas, red y distribución; solo Linux/WSL, coste cero, sin red, textos en español, juegos originales, récords fuera del repo, lógica testable sin pantalla; criterios medibles (arranque <2 s en el equipo de Pedro, ≤3 teclas, récords persistentes y fichero dañado apartado)"
 
 [fase.4]
-estado = "pendiente"
+estado = "cerrada"
+resumen = "Python 3.14 + uv + Textual (>=8.2.8,<9) en la terminal; reglas en Python puro sin Textual y pantalla aparte (reversibilidad media); plantillas base y python-uv; dev pytest-asyncio (>=1.5.0,<2) con asyncio_mode=auto, sin snapshots; dependencias en uv.lock instaladas al preparar el entorno; coste cero; teclas mantenidas a revisar antes de marcianos (ADR 0001)"
 
 [fase.5]
 estado = "pendiente"

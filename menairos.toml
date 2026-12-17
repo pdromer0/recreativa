@@ -9,4 +9,4 @@ nombre = "recreativa"
 repo = "pendiente/recreativa"
 
 [stack]
-plantillas = ["base"]
+plantillas = ["base", "python-uv"]
