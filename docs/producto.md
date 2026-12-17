@@ -33,11 +33,51 @@ los juegos, y cada juego añade solo las que necesita) y un registro común de r
 
 ## Usuarios
 
-<!-- Quién lo usa y qué necesita cada uno. -->
+Un único usuario: **el jugador**, que es el dueño del ordenador y juega en ratos cortos. No hay
+cuentas, perfiles ni nombres: los récords son anónimos y se guardan por juego.
+
+Necesita:
+
+- Pasar de abrir el programa a estar jugando en unos segundos, sin conexión.
+- Controles coherentes: las teclas comunes (moverse, pausar, reiniciar y salir) son iguales en todos
+  los juegos, y cada juego añade solo las que necesita; poder consultarlas sin salir del juego.
+- Que sus mejores marcas queden guardadas y juntas, y saber al acabar si ha entrado entre ellas.
 
 ## Casos de uso
 
-<!-- Un caso de uso por elemento (CU-01, CU-02…): quién hace qué y qué obtiene. -->
+Reglas comunes:
+
+- **Marca de cada juego.** Es la puntuación al acabar la partida, salvo en el buscaminas, donde es el
+  tiempo en ganar (menor es mejor) y solo cuenta si se gana.
+- **Récords.** Cada juego guarda sus 10 mejores marcas, cada una con su fecha. En un empate va
+  delante la marca más antigua; por eso igualar la décima marca no entra en la tabla.
+- **Partidas que no cuentan.** Si se sale o se reinicia a mitad de partida, esa partida no cuenta y no
+  guarda marca.
+- **Configuración fija.** Cada juego se juega siempre con la misma configuración: no hay elección de
+  dificultad ni de teclas.
+
+Casos:
+
+- **CU-01 · Elegir un juego.** El jugador abre el programa y elige un juego en el menú principal;
+  empieza una partida nueva de ese juego.
+- **CU-02 · Ver las teclas.** El jugador consulta las teclas de un juego (las comunes y las suyas)
+  antes de jugar o desde la pausa; al cerrar la ayuda vuelve a donde estaba.
+- **CU-03 · Jugar una partida.** El jugador juega con las teclas comunes y las propias del juego, y
+  ve en pantalla su marca en curso (puntuación o tiempo).
+- **CU-04 · Pausar y reanudar.** El jugador pausa la partida, que queda congelada (el tiempo tampoco
+  corre), y la reanuda donde la dejó. Durante la pausa el tablero queda tapado, en todos los juegos,
+  para que no se pueda pensar la jugada con el tiempo parado.
+- **CU-05 · Reiniciar.** El jugador reinicia a mitad de partida y empieza una nueva del mismo juego;
+  la partida abandonada no cuenta y no guarda marca.
+- **CU-06 · Salir al menú.** El jugador sale a mitad de partida y vuelve al menú principal; la partida
+  abandonada no cuenta y no guarda marca.
+- **CU-07 · Acabar una partida.** Al acabar la partida, el jugador ve su marca y si entra entre las 10
+  mejores y en qué puesto (en el buscaminas, si pierde, ve que la partida no tiene marca); después
+  elige volver a jugar o ir al menú.
+- **CU-08 · Ver los récords.** Desde el menú, el jugador ve, para cada juego, sus 10 mejores marcas
+  con su fecha, en orden.
+- **CU-09 · Salir del programa.** Desde el menú principal, el jugador cierra el programa; los récords
+  ya guardados se conservan para la próxima vez.
 
 ## Alcance
 
