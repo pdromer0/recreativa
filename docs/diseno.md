@@ -152,7 +152,7 @@ Paquete `recreativa` en `src/recreativa/`. Las reglas viven en `reglas/` y no im
 - **Qué hace:** las 10 mejores marcas de un juego.
 - **Qué expone:** insertar una marca con su fecha y devolver la tabla nueva y el puesto (o ninguno si
   no entra); el sentido de la comparación (mayor es mejor, o menor en el buscaminas); en un empate, la
-  más antigua va delante, así que igualar la décima no entra.
+  más antigua (la que entró antes) va delante, así que igualar la décima no entra.
 - **De qué depende:** solo de la biblioteca estándar.
 
 ### Almacén de récords (`almacen.py`)

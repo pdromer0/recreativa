@@ -50,7 +50,7 @@ Reglas comunes:
 - **Marca de cada juego.** Es la puntuación al acabar la partida, salvo en el buscaminas, donde es el
   tiempo en ganar (menor es mejor) y solo cuenta si se gana.
 - **Récords.** Cada juego guarda sus 10 mejores marcas, cada una con su fecha. En un empate va
-  delante la marca más antigua; por eso igualar la décima marca no entra en la tabla. Una marca de 0
+  delante la marca más antigua (la que entró antes); por eso igualar la décima marca no entra en la tabla. Una marca de 0
   (por ejemplo, una serpiente que no come) se muestra al acabar, pero no es récord.
 - **Partidas que no cuentan.** Si se sale o se reinicia a mitad de partida, esa partida no cuenta y no
   guarda marca.

@@ -63,7 +63,9 @@ y sus tests) sobre la pantalla de juego común. Reparto previsto, que se ajusta 
 1. ✅ Los tests de reglas de los tres juegos, de la tabla de récords y del almacén pasan.
 2. ✅ Con `Pilot`, sin pantalla: desde el menú se entra en cada juego; `P` pausa (temporizador
    detenido y tablero tapado); `R` y `Esc` piden confirmación (`S` / `N` o `Esc`); `?` pausa y abre
-   la ayuda; al acabar se ve la marca y el puesto; «Récords» muestra la tabla de cada juego.
+   la ayuda (estas transiciones, con un juego de prueba); al acabar se ven la marca y el puesto
+   (con los juegos reales: Víbora con récord, Desminado ganado y perdido, y Derrumbe hasta llenar el
+   pozo); «Récords» muestra la tabla de cada juego.
 3. ✅ Con `Pilot`: `Ctrl+Q`, `Ctrl+C`, `Ctrl+P` y `Tab` no hacen nada, y encoger la terminal a mitad
    de partida la deja en pausa con el aviso.
 4. ✅ El almacén, con un fichero ausente, dañado o no escribible, se comporta como dice
