@@ -642,7 +642,7 @@ a abrir la ventana de fin (`tests/pantallas/test_juego.py`).
 - **Qué se hizo:** `reglas/buscaminas.py` (`Buscaminas(semilla)`, 16×16, 40 minas, cursor en
   (7, 7); cumple `Juego`, Python puro) y la entrada `buscaminas` («Desminado») en `CATALOGO`,
   con `space` → `DESCUBRIR`, `m`/`M` → `MARCAR` y `formato_decimas` («73,4 s»). Tests en
-  `tests/reglas/test_buscaminas.py` (85). La pantalla de juego no cambia: `test_tamano.py` ya
+  `tests/reglas/test_buscaminas.py` (86). La pantalla de juego no cambia: `test_tamano.py` ya
   recorría `CATALOGO` y comprueba que Desminado cabe en 80×24.
 - **Para las tareas siguientes:** T-08 lee `marca` solo con la partida terminada: `None` al
   perder y mientras se juega, y las décimas enteras al ganar (0 si dura menos de una décima, que
