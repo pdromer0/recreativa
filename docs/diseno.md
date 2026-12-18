@@ -42,6 +42,7 @@ través del **almacén**.
 - **Terminal pequeña.** Los tableros tienen tamaño fijo, pensado para 80×24. Si la terminal no llega,
   se muestra «Agranda la terminal». Si se encoge a mitad de partida, se trata como una pausa (se
   detiene y se tapa); al agrandarla queda en pausa hasta pulsar `P`.
+- **Récords:** un juego por página; `←` y `→` cambian de juego; `Esc` vuelve al menú.
 - **Fin de partida:** dice si la partida se ha ganado o ha terminado, muestra la marca y, si entra
   entre las 10 mejores, su puesto. `R` vuelve a jugar y `Esc` va al menú, sin confirmación (ya no hay
   partida en curso). En el buscaminas no tapa el tablero, para que se vean las minas.
@@ -157,8 +158,9 @@ Paquete `recreativa` en `src/recreativa/`. Las reglas viven en `reglas/` y no im
 ### Almacén de récords (`almacen.py`)
 
 - **Qué hace:** lee y escribe el fichero de récords (formato en «Datos»).
-- **Qué expone:** `cargar()` devuelve las tablas y, si lo hubo, un aviso; `guardar_marca(juego,
-  marca, fecha)` vuelve a leer el fichero, inserta la marca, lo escribe de forma atómica y devuelve
+- **Qué expone:** `cargar()` lee el fichero y devuelve el aviso, si lo hubo; `tablas` da las tablas
+  en memoria (lo leído más las marcas de la sesión); `guardar_marca(juego, marca, fecha,
+  menor_es_mejor)` vuelve a leer el fichero, inserta la marca, lo escribe de forma atómica y devuelve
   el puesto y, si lo hubo, un aviso.
 - **Errores:** fichero ausente → tablas vacías, sin aviso. Fichero dañado → lo aparta, avisa y sigue
   con tablas vacías. No se puede escribir → avisa y sigue con la tabla en memoria (la marca queda
@@ -216,7 +218,8 @@ Solo se guardan los récords.
   ```
 
   Cada lista va ordenada de mejor a peor, con 10 elementos como mucho. `fecha` es la fecha local
-  `AAAA-MM-DD`. La marca es un entero: puntos o, en el buscaminas, décimas de segundo (734 = 73,4 s).
+  `AAAA-MM-DD`. La marca es un entero mayor o igual que 1: puntos o, en el buscaminas, décimas de
+  segundo (734 = 73,4 s); una marca de 0 no es récord y no se guarda.
 - **Lectura:** si falta, tablas vacías sin aviso. Si no es JSON, si no cumple el formato o si su
   `version` no es 1, se considera dañado: se renombra a `records.json.danado-AAAAMMDD-HHMMSS` en la
   misma carpeta (nunca se sobrescribe), se avisa y se sigue con tablas vacías. Si no se puede
@@ -225,7 +228,8 @@ Solo se guardan los récords.
 - **Escritura:** antes de guardar una marca se vuelve a leer el fichero, por si otra ventana guardó
   algo; si al releer está dañado, se aparta igual, se avisa y se escribe uno nuevo con las tablas de
   la sesión. Las marcas que no se pudieron escribir antes se añaden en el siguiente guardado que
-  funcione, sin duplicados. Se escribe en un fichero temporal de la misma carpeta y se renombra encima (`os.replace`),
+  funcione, y dejan de estar pendientes; no se eliminan duplicados (dos partidas con la misma marca y
+  la misma fecha son dos entradas). Se escribe en un fichero temporal de la misma carpeta y se renombra encima (`os.replace`),
   para que un corte no lo deje a medias. Si no se puede escribir, se avisa y se sigue con la tabla en
   memoria.
 
