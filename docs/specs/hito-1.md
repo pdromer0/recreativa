@@ -119,7 +119,8 @@ Lo que usan todas las demás piezas, en `src/recreativa/`:
   `tests/pantallas/test_menu.py` (juego falso, reloj manual y partida abierta en lugar de
   `ultimo_juego`).
 - **Terminal pequeña**: si el tamaño es menor que 80×24, se ve «Agranda la terminal» por encima de
-  todo; al agrandarla, desaparece. En la partida, además, pausa (ver «Pantalla de juego»).
+  todo; al agrandarla, desaparece. Mientras se ve, ninguna tecla hace nada, en ninguna pantalla
+  (V2 R-33). En la partida, además, la detiene (ver «Pantalla de juego»).
 
 ## Pantalla de juego
 
@@ -140,40 +141,74 @@ recibido y termina con una acción; se configura si termina ganando o no y con q
   vista previa. Paleta propia: `FORMA_I` `#E07A5F` (terracota), `FORMA_O` `#F2CC8F` (arena),
   `FORMA_T` `#81B29A` (salvia), `FORMA_S` `#5DA9E9` (azul cielo), `FORMA_Z` `#C77DFF` (lila),
   `FORMA_J` `#F15BB5` (fucsia) y `FORMA_L` `#9C6644` (marrón).
-- **Tiempo**: un único `set_interval(0.05, self.tic)` por partida. `tic()` lee el `reloj` inyectado,
-  calcula lo transcurrido desde el tic anterior y llama a `avanzar(segundos)`, que lo pasa a
-  `juego.avanzar`, redibuja y comprueba si la partida ha terminado. **No se sustituye
-  `time.monotonic`**: asyncio usa esa misma función y, congelada, las esperas de Textual no terminan.
-  Con un reloj manual que el test no mueve, `tic()` pasa 0 (comprobado con Textual 8.2.8: las esperas
-  de `Pilot` terminan, la pausa no deja pasar tics y al reanudar solo cuenta lo que se mueve el
-  reloj).
-- **Partida detenida**: con cualquier cosa encima (pausa, confirmación, ayuda o terminal pequeña) el
-  temporizador está pausado (`timer.pause()`) y el tablero, tapado (`Tablero.tapado` es `True` y no
-  dibuja casillas). Al volver a la partida se toma una referencia de tiempo nueva y después
-  `timer.resume()`: el tiempo detenido no cuenta.
-- **Teclas en la partida**: las de `../diseno.md` («Flujo de pantallas y teclas»): `P` pausa y
-  reanuda; `R` y `Esc` piden confirmación (también desde la pausa) y «sí» reinicia con una semilla
-  nueva o vuelve al menú. **Reiniciar sustituye la `PantallaJuego` por una nueva** (también con `R`
-  en la ventana de fin): no reutiliza la misma con otro juego, para que Textual pare el temporizador
-  de la anterior al retirarla. «No» vuelve a donde estaba; «no» vuelve a donde estaba; `?` en la partida pausa y abre la ayuda, y
-  desde la pausa abre la ayuda; en los dos casos, al cerrarla queda en la pausa; si la terminal se
-  encoge, pausa con el aviso, y al agrandarla sigue en pausa hasta `P`; si se encoge con la ayuda o
-  la confirmación abiertas, al agrandarla se retira solo el aviso y sigue lo que había. Las flechas y las teclas
-  propias llaman a `juego.accion`, tras poner al día el reloj («Reloj al día»).
-- **Reloj al día**: `PantallaJuego.poner_al_dia()` es el único método que pone al día el reloj: si
-  la partida está en marcha (ni detenida ni terminada), llama a `tic()`; si no, no hace nada. Se
-  llama antes de pasar cualquier acción al juego y antes de detener la partida (pausa, ayuda,
-  confirmación, terminal pequeña), una sola vez aunque se apilen varias cosas encima: con la partida
-  ya detenida no hace nada. Así el juego recibe todo el tiempo hasta ese momento y el detenido no
-  cuenta.
-- **Fin, una sola vez**: el fin de la partida se procesa en un solo sitio y una sola vez, con una
-  señal en `PantallaJuego` que se activa al procesarlo. Lo llaman tanto `avanzar` como el paso de
-  una acción al juego, cuando ven `juego.terminada`. Tras procesarlo, no llega ninguna acción al
-  juego, no se llama otra vez a `guardar_marca` y no se abre otra ventana de fin (T-08). Si la
-  puesta al día previa a una tecla termina la partida, esa tecla ya no se pasa al juego.
-- **Fin de la partida** (`juego.terminada`), en T-04, en el sitio único de «Fin, una sola vez»: se
-  detiene el temporizador, el tablero queda
-  quieto y visible, y `Esc` vuelve al menú sin confirmación. T-08 lo sustituye por la ventana de fin.
+- **Tiempo**: un único temporizador por partida llama a `tic()` cada 0,05 s. `tic()` lee el `reloj`
+  inyectado, calcula lo transcurrido desde la referencia anterior, se lo pasa a `juego.avanzar` y
+  redibuja. **No se sustituye `time.monotonic`**: asyncio usa esa misma función y, congelada, las
+  esperas de Textual no terminan.
+
+### Estados de la partida
+
+Una partida está siempre en uno de tres estados:
+
+- **En marcha**: no hay nada encima; el temporizador corre y el tablero se ve.
+- **Detenida**: hay algo encima, y manda lo que está arriba del todo: la **pausa**, la **ayuda**
+  (siempre sobre la pausa), la **confirmación** (sobre la partida o sobre la pausa) o el aviso de
+  **terminal pequeña** (sobre cualquiera de las anteriores). El temporizador está pausado, el juego
+  no recibe tiempo ni acciones y el tablero está tapado (no dibuja casillas).
+- **Terminada**: el juego ha terminado (`juego.terminada`). El temporizador está parado, el tablero
+  queda quieto y visible, y el juego no recibe nada más. T-08 añade a este estado la ventana de fin.
+
+La tabla usa cuatro pasos:
+
+- **Poner al día**: llamar a `tic()`, para que el juego reciba el tiempo hasta ese momento. Solo se
+  hace en marcha; en los otros estados no hay tiempo que pasar.
+- **Fin**: si, tras un `tic` o una acción, el juego tiene `terminada`, la partida pasa a terminada:
+  se para el temporizador y el tablero queda visible; desde T-08, se guarda la marca si la hay y se
+  abre la ventana de fin. Solo hay fin desde en marcha, y en terminada no se pasa nada al juego: por
+  eso se procesa una sola vez.
+- **Detener**: pausar el temporizador y tapar el tablero.
+- **Reanudar**: tomar una referencia de tiempo nueva, reanudar el temporizador y destapar el
+  tablero; el tiempo detenido no cuenta.
+
+Si al poner al día el juego termina, se procesa el fin y la tecla que lo provocó ya no hace nada
+más: no llega al juego ni abre la pausa, la ayuda o la confirmación (V2 R-34). «Encoger» es que la
+terminal pase a menos de 80×24; «agrandar», que vuelva a 80×24 o más.
+
+| Estado (lo de arriba) | Tecla o evento | Qué hace | Lleva a |
+| --- | --- | --- | --- |
+| En marcha | `tic` del temporizador | Poner al día; si el juego termina, fin | En marcha, o terminada |
+| En marcha | Flecha o tecla propia | Poner al día; si el juego termina, fin y la tecla no llega al juego. Si no, pasa su acción al juego (las flechas, `ARRIBA`, `ABAJO`, `IZQUIERDA` y `DERECHA`) y, si termina, fin | En marcha, o terminada |
+| En marcha | `P` | Poner al día; si el juego termina, fin y nada más. Si no, detener y abrir la pausa | Detenida (pausa), o terminada |
+| En marcha | `?` | Poner al día; si el juego termina, fin y nada más. Si no, detener, abrir la pausa y, encima, la ayuda | Detenida (ayuda), o terminada |
+| En marcha | `R` o `Esc` | Poner al día; si el juego termina, fin y nada más. Si no, detener y abrir la confirmación de reiniciar (`R`) o de salir al menú (`Esc`) | Detenida (confirmación), o terminada |
+| En marcha | `S` o `N` | Nada | En marcha |
+| En marcha | Encoger | Poner al día; si el juego termina, fin y el aviso «Agranda la terminal» encima. Si no, detener, abrir la pausa y, encima, el aviso | Detenida (terminal pequeña), o terminada con el aviso |
+| En marcha | Cambio de tamaño sin bajar de 80×24 | Nada | En marcha |
+| En marcha | Fin del juego | Fin (dentro de las filas de `tic` y de las teclas) | Terminada |
+| Detenida (pausa) | `P` | Cerrar la pausa y reanudar | En marcha |
+| Detenida (pausa) | `?` | Abrir la ayuda encima | Detenida (ayuda) |
+| Detenida (pausa) | `R` o `Esc` | Abrir la confirmación encima | Detenida (confirmación) |
+| Detenida (pausa) | Flecha, tecla propia, `S` o `N` | Nada | Detenida (pausa) |
+| Detenida (ayuda) | `?` o `Esc` | Cerrar la ayuda | Detenida (pausa) |
+| Detenida (ayuda) | Cualquier otra tecla | Nada | Detenida (ayuda) |
+| Detenida (confirmación) | `S`, tras `R` | Sustituir la pantalla de juego por una nueva, del mismo juego y con la semilla siguiente de la sesión (también desde la pausa) | En marcha (partida nueva) |
+| Detenida (confirmación) | `S`, tras `Esc` | Retirar la pantalla de juego; la partida abandonada no cuenta | Menú |
+| Detenida (confirmación) | `N` o `Esc` | Cerrar la confirmación: si debajo está la partida, reanudar; si está la pausa, quedarse en ella | En marcha, o detenida (pausa) |
+| Detenida (confirmación) | Cualquier otra tecla | Nada | Detenida (confirmación) |
+| Detenida (pausa, ayuda o confirmación) | Encoger | Abrir el aviso encima | Detenida (terminal pequeña) |
+| Detenida (terminal pequeña) | Cualquier tecla | Nada (V2 R-33) | Detenida (terminal pequeña) |
+| Detenida (terminal pequeña) | Agrandar | Retirar el aviso; queda lo que había debajo (la pausa, si se encogió jugando) | Detenida (lo de debajo) |
+| Detenida (cualquiera) | `tic` | Nada: el temporizador está pausado y un `tic` no pone al día | El mismo |
+| Detenida (cualquiera) | Fin del juego | No puede pasar: el juego no recibe tiempo ni acciones | — |
+| Terminada | `Esc` | Volver al menú sin confirmación | Menú |
+| Terminada | `R` | Hasta T-08, nada. Con la ventana de fin (T-08), sustituir la pantalla de juego por una nueva, como `S` tras `R` | Terminada; con T-08, en marcha (partida nueva) |
+| Terminada | Flecha, tecla propia, `P`, `?`, `S`, `N` o `tic` | Nada | Terminada |
+| Terminada | Encoger o agrandar | Poner o retirar el aviso; con él, ninguna tecla hace nada | Terminada |
+| Terminada | Fin del juego | No vuelve a pasar: el juego ya no recibe nada | — |
+
+**Reiniciar sustituye la pantalla de juego por una nueva**, también con `R` en la ventana de fin:
+no reutiliza la misma con otro juego, para que Textual pare el temporizador de la anterior al
+retirarla.
 
 ## Juegos
 
@@ -215,9 +250,14 @@ a abrir la ventana de fin (`tests/pantallas/test_juego.py`).
   fijo y un método `mover(segundos)`), moviéndolo y llamando a `tic()` o a `PantallaJuego.avanzar`;
   nunca esperando al temporizador. Todos los tests con una partida en marcha pasan un reloj manual a
   la App o a `PantallaJuego`, también `test_recorrido.py`. Ningún test sustituye `time.monotonic`.
-- El temporizador de Textual no se controla desde el test: lo exigible se comprueba llamando a
-  `tic()` a mano y con un espía sobre `pause()` y `resume()` del `Timer`. Una espera real
-  (`pilot.pause(…)`) solo vale como prueba complementaria y nunca exige que haya un tic en un plazo.
+  Con un reloj manual que el test no mueve, `tic()` pasa 0 (comprobado con Textual 8.2.8: las esperas
+  de `Pilot` terminan, la pausa no deja pasar tics y al reanudar solo cuenta lo que se mueve el
+  reloj).
+- No se espera al temporizador: lo exigible se comprueba llamando a `tic()` a mano y con un espía
+  sobre `pause()` y `resume()` del `Timer`. Un test que mueve el reloj manual y después pulsa una
+  tecla pausa antes el temporizador de la pantalla, para que ningún tic real se cuele entre las dos
+  cosas (V2 R-35). Una espera real (`pilot.pause(…)`) solo vale como prueba complementaria y nunca
+  exige que haya un tic en un plazo.
 - Los intervalos de tiempo que se calculan con `float` (lo que `tic()` pasa a `avanzar`) se comparan
   con `pytest.approx`; el número de pasos, los puntos y las marcas enteras, de forma exacta.
 - **Dependencias:** `tests/test_dependencias.py` lleva escrita la lista de dependencias permitidas
@@ -331,15 +371,39 @@ a abrir la ventana de fin (`tests/pantallas/test_juego.py`).
 - **V2 R-23 · Aviso de fin en Desminado.** El aviso de la ventana de fin, que en Desminado va en el
   panel al lado del tablero, puede ocupar varias líneas (ajuste de línea dentro del panel). En
   80×24 se ve completo y la ventana no se solapa con el tablero (T-08).
-- **V2 R-24 y V2 R-26 · Reloj al día y fin una sola vez.** Dos reglas generales de «Pantalla de
-  juego», no arreglos sueltos: un único `poner_al_dia()` antes de cada acción y antes de detener la
-  partida (R-03 y R-24 son casos suyos), y el fin procesado en un solo sitio y una sola vez, con una
-  señal (R-26 es un caso suyo) (T-04 y T-08).
-- **V2 R-24 a V2 R-26 · La revisión de cierre encontró bloqueantes.** Pedro dio su OK a cerrar la
-  ronda 2 con una revisión corta. Esa revisión encontró dos bloqueantes nuevos en los arreglos: V2
-  R-34 (la puesta al día antes de detener la partida puede terminarla, y no se dice qué pasa con la
-  pausa, la ayuda o la confirmación) y V2 R-35 (el test de fin en la puesta al día no es
-  determinista). R-24, R-25 y R-26 siguen abiertos y la especificación vuelve a `/crear-spec`.
+- **V2 R-24 y V2 R-26 · Reloj al día y fin una sola vez.** Ya no son reglas aparte: poner al día y
+  el fin son pasos de la tabla de «Estados de la partida» (R-03 y R-24 son filas de poner al día;
+  R-26, la de una tecla cuya puesta al día termina el juego) (T-04 y T-08).
+- **V2 R-34 · La pantalla de juego es una tabla de estados.** La revisión de cierre de la ronda 2
+  vio que poner al día antes de detener la partida puede terminarla, y no se decía qué pasa entonces
+  con la pausa, la ayuda o la confirmación. Pedro decide que la pantalla de juego no converge con
+  reglas sueltas: se describe con una tabla de tres estados (en marcha, detenida y terminada), y
+  cada tecla o evento dice qué hace y a qué estado lleva. Si al poner al día el juego termina, manda
+  el fin: la tecla no abre nada más; si lo que llegó fue encoger la terminal, el aviso sale igual,
+  encima de todo. T-04 recorre la tabla con un test parametrizado; T-08 solo añade la ventana de fin
+  al estado terminada.
+- **V2 R-35 · Temporizador pausado en los tests de teclas.** El test del fin al poner al día no era
+  determinista: un tic real podía colarse entre mover el reloj y pulsar la tecla. Un test que mueve
+  el reloj y después pulsa una tecla pausa antes el temporizador de la pantalla («Pruebas»).
+- **V2 R-27 · Vista previa sin recortar.** Basta con que su región mida al menos 4 filas y 8
+  columnas (una pieza de 4×4), sin leer el texto dibujado (T-04).
+- **V2 R-28 · Tiempo sobrante en Derrumbe: descartada.** Ya lo cubre el test de `avanzar(5)` frente
+  a cien de 0,05 (T-07).
+- **V2 R-29 · Bytes que no son UTF-8** cuentan como fichero dañado, y la copia apartada queda byte a
+  byte igual (T-02).
+- **V2 R-30 · Sentido de Desminado de punta a punta.** El recorrido de Desminado empieza con una
+  marca peor ya guardada («99,9 s») y comprueba que la nueva queda delante, en la ventana de fin y
+  en «Récords» (T-08).
+- **V2 R-31 · Lo que se ve bajo una superpuesta.** Se corrige la frase de `../diseno.md` («Textual:
+  lo que usa recreativa») que decía que solo se dibuja la pantalla de arriba: solo ella recibe
+  teclas, pero una superpuesta que no tapa toda la pantalla deja ver la de debajo. Es la corrección
+  de un dato, no un cambio de decisión: la fase 5 no se reabre. T-08 comprueba las minas en lo que se
+  ve con `Fin` abierto.
+- **V2 R-32 · Victoria de Desminado de menos de una décima:** resuelta sin test nuevo. «0 puntos» es
+  solo de Víbora y Derrumbe (V2 R-20); en Desminado la marca 0 se escribe «0,0 s» y no entra (V1
+  R-18).
+- **V2 R-33 · Con «Agranda la terminal» no responde ninguna tecla**, en ninguna pantalla, hasta
+  recuperar 80×24 (T-03, T-04 y T-08).
 
 ## Validación funcional
 
@@ -353,7 +417,7 @@ a abrir la ventana de fin (`tests/pantallas/test_juego.py`).
 - ✅ Tabla de récords: top 10, empates y marca 0 — `uv run --frozen pytest tests/reglas/test_records.py`
 - ✅ Almacén: ruta, formato, ausente, dañado, ilegible, no escribible y una sola ventana — `uv run --frozen pytest tests/test_almacen.py`
 - ✅ App y menú, teclas de Textual desactivadas y terminal pequeña — `uv run --frozen pytest tests/pantallas/test_menu.py`
-- ✅ Pantalla de juego: temporizador, pausa, confirmación, ayuda y, al acabar, temporizador detenido y ventana de fin abierta — `uv run --frozen pytest tests/pantallas/test_juego.py`
+- ✅ Pantalla de juego: tabla de estados (en marcha, detenida y terminada), temporizador y, al acabar, ventana de fin abierta — `uv run --frozen pytest tests/pantallas/test_juego.py`
 - ✅ Reglas de Víbora — `uv run --frozen pytest tests/reglas/test_serpiente.py`
 - ✅ Reglas de Desminado — `uv run --frozen pytest tests/reglas/test_buscaminas.py`
 - ✅ Reglas de Derrumbe — `uv run --frozen pytest tests/reglas/test_bloques.py`

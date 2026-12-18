@@ -66,7 +66,9 @@ Resumen para las sesiones automáticas, que no pueden leer la documentación de 
   `self.dismiss(resultado)` la cierra y pasa `resultado` al `callback` de `push_screen`. No se espera
   (`await`) el `dismiss` dentro de un manejador de la propia pantalla que se cierra: da `ScreenError`
   (<https://textual.textualize.io/api/screen/#textual.screen.Screen.dismiss>).
-- La pantalla de abajo sigue en la pila sin destruirse; solo la de arriba recibe teclas y se dibuja.
+- La pantalla de abajo sigue en la pila sin destruirse; solo la de arriba recibe teclas. Lo que se ve
+  es otra cosa: una superpuesta que no tapa toda la pantalla deja ver la de debajo (así se ve el
+  tablero de Desminado con `Fin` al lado); lo comprueba T-08 en lo que se ve.
 - `App.exit(result=None, return_code=0)` termina el programa
   (<https://textual.textualize.io/api/app/#textual.app.App.exit>); se arranca con `App().run()`.
 
