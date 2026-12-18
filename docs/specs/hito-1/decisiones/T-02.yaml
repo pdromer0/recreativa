@@ -1,0 +1,139 @@
+tarea: T-02
+decisiones:
+  - id: T-02-D1
+    decision: "Una tabla es una tupla de Entrada(marca: int, fecha: datetime.date), una dataclass congelada de reglas/records.py; `tablas` es un Mapping de solo lectura (MappingProxyType de una copia) de id a esa tupla."
+    motivo: "La spec dice «lista de marcas con fecha» sin fijar el tipo; T-08 recibe `hoy() -> datetime.date` y enseña la fecha como DD/MM/AAAA, así que la fecha ya validada viaja como date. Tuplas y Mapping de solo lectura impiden que la pantalla cambie la memoria del almacén sin pasar por guardar_marca."
+    alternativas:
+      - "Diccionarios {\"marca\", \"fecha\"} con la fecha como texto, tal como en el fichero."
+      - "Listas mutables y el dict interno expuesto tal cual."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es la forma interna de un dato que la spec describe; la interfaz (cargar, tablas, guardar_marca con cuatro argumentos) es la fijada."
+
+  - id: T-02-D2
+    decision: "Cuenta como fichero dañado, además de lo que dice la spec: claves de más en la raíz o en una entrada, claves repetidas en cualquier objeto JSON, un id de juego que no se puede escribir en UTF-8 (un sustituto suelto como \\ud800), y cualquier codificación que no sea UTF-8 sin BOM (UTF-16, UTF-32, o UTF-8 con BOM)."
+    motivo: "Aceptarlos haría perder datos en silencio al reescribir (una clave de más o repetida no se escribiría), o haría lanzar UnicodeEncodeError a guardar_marca (lo vio el revisor del plan). Apartarlo conserva el fichero intacto y avisa."
+    alternativas:
+      - "Aceptar claves de más y descartarlas al escribir."
+      - "Aceptar el BOM y otras codificaciones que admite json.loads con bytes."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es lo más conservador con los datos: nunca se sobrescribe nada que no se haya entendido, y el contenido queda apartado byte a byte."
+
+  - id: T-02-D3
+    decision: "La fecha se valida con re.fullmatch('[0-9]{4}-[0-9]{2}-[0-9]{2}') y después con date.fromisoformat."
+    motivo: "date.fromisoformat acepta en Python 3.11+ formas como 20261217; la expresión exige la forma AAAA-MM-DD exacta y la segunda comprobación, que la fecha exista (2026-02-30 no)."
+    alternativas:
+      - "Solo date.fromisoformat."
+      - "datetime.strptime con %Y-%m-%d (acepta meses y días sin cero)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Aplica literalmente la forma AAAA-MM-DD de «Datos»."
+
+  - id: T-02-D4
+    decision: "El fichero dañado se aparta con os.rename tras buscar un nombre libre con os.path.lexists (un enlace roto también ocupa el nombre). Entre la comprobación y el renombrado queda una carrera si otro programa crea ese nombre a la vez."
+    motivo: "Es lo que nombran los criterios (os.rename u os.replace al apartar). La carrera solo existe con dos programas a la vez, que ya es la limitación conocida de «una sola ventana»."
+    alternativas:
+      - "os.link seguido de os.unlink, que falla si el destino existe, pero no funciona en todos los sistemas de ficheros."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "No cambia lo que fija la spec y la carrera queda dentro de una limitación que Pedro ya aceptó (V1 R-37)."
+
+  - id: T-02-D5
+    decision: "La hora del apartado es un parámetro opcional de cargar(ahora: datetime | None = None), hora local; sin él, datetime.now(). Una segunda llamada a cargar() no vuelve a leer y devuelve el mismo aviso."
+    motivo: "La spec pide la hora como parámetro opcional de «lo que fecha el fichero apartado», que es cargar; T-04 y T-08 llaman a cargar() sin argumentos. Releer en una segunda llamada contradiría «una sola vez»."
+    alternativas:
+      - "La hora (o un reloj) en el constructor."
+      - "Que la segunda llamada vuelva a leer el fichero."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "La interfaz de cargar sigue devolviendo str | None, como fija V1 R-19."
+
+  - id: T-02-D6
+    decision: "Si se llama a guardar_marca sin un cargar() previo, primero carga (y su aviso, si lo hay, va en el de guardar_marca)."
+    motivo: "Escribir sin haber leído sustituiría un fichero que no se ha leído, que es justo lo que «Datos» prohíbe."
+    alternativas:
+      - "Lanzar una excepción de programación."
+      - "Escribir sin leer."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es una protección para un uso que la spec no contempla (T-08 llama a cargar al arrancar)."
+
+  - id: T-02-D7
+    decision: "guardar_marca escribe solo si la memoria tiene algo que el fichero no tiene: si la marca no entra y no queda nada pendiente de un guardado fallido, no escribe y devuelve (None, None). Si queda algo pendiente, escribe aunque la marca nueva no entre."
+    motivo: "Una marca de 0 con el fichero ausente no debe crear la carpeta ni un fichero vacío («la carpeta se crea al guardar la primera marca»). Lo pendiente se sigue escribiendo en el siguiente guardado que funcione, como pide V3 R-17."
+    alternativas:
+      - "Escribir siempre, en cada guardar_marca."
+      - "Escribir solo si la marca nueva entra."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "No hay pérdida de datos posible y lo cubren los tests de pendientes."
+
+  - id: T-02-D8
+    decision: "Textos de los avisos: «El fichero de récords estaba dañado: se ha apartado como NOMBRE y se empieza con las tablas vacías.»; «El fichero de récords está dañado y no se ha podido apartar a NOMBRE. Las marcas de esta sesión no se guardarán.» (el de referencia de T-08); «No se ha podido leer el fichero de récords. Las marcas de esta sesión no se guardarán.»; en cada guardado de esa sesión, «El fichero de récords no se pudo leer o apartar al arrancar. Las marcas de esta sesión no se guardarán.»; al no poder escribir, «No se ha podido escribir el fichero de récords. La marca queda en memoria y se intentará guardar con la siguiente.»; y si la marca nueva no ha entrado pero quedaban pendientes que siguen sin escribirse, «No se ha podido escribir el fichero de récords. Las marcas pendientes siguen en memoria y se intentará guardarlas con la siguiente.» (lo pidió la revisión propia). Ninguno lleva la ruta completa."
+    motivo: "Son textos para el jugador; T-08 fija como el más largo el de «dañado sin apartar» (143 caracteres) y un test comprueba que los demás no lo pasan. La ruta completa podría no caber en el panel de fin de Desminado."
+    alternativas:
+      - "Incluir la ruta completa del fichero en los avisos."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es texto de pantalla que Pedro juzga en la demo; cambiarlo solo toca las constantes de almacen.py."
+
+  - id: T-02-D9
+    decision: "Escritura: el temporal se crea con tempfile.mkstemp en la misma carpeta que el destino (.records.json.XXXX.tmp), se escribe, flush y os.fsync, toma los permisos del fichero que sustituye si existe (si no, se queda en 0o600) y se renombra con os.replace; si algo falla, se cierra el descriptor y se borra el temporal. Si la ruta es un enlace simbólico, se escribe en su destino real (os.path.realpath) y el enlace sigue. No se hace fsync de la carpeta."
+    motivo: "Es la escritura atómica de «Datos»; copiar los permisos evita cambiar los del jugador (lo señaló el revisor del plan). Sustituir el enlace por un fichero normal cortaría en silencio un fichero sincronizado (lo vio la revisión propia). El fsync de la carpeta no lo pide la spec."
+    alternativas:
+      - "Dejar siempre 0o600."
+      - "Sustituir el enlace por un fichero normal (era la primera versión)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "No cambia nada de lo que fija la spec y es reversible tocando _escribir."
+
+  - id: T-02-D10
+    decision: "ruta() ignora RECREATIVA_RECORDS y XDG_DATA_HOME vacías, y XDG_DATA_HOME relativa; expande un ~ inicial de RECREATIVA_RECORDS; se calcula al llamarla. Almacen fija al crearse su ruta, ya absoluta, y su catálogo (leído como catalogo.CATALOGO)."
+    motivo: "La norma XDG dice que una XDG_DATA_HOME vacía o relativa se ignora; una variable vacía no es una ruta. El ~ y la ruta absoluta los pidió la revisión propia: sin ellos, una ruta relativa leería y escribiría ficheros distintos si cambia la carpeta de trabajo. Leer CATALOGO a través del módulo hace que monkeypatch sobre catalogo.CATALOGO funcione, como pide el criterio."
+    alternativas:
+      - "Usar las variables aunque estén vacías o sean relativas."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Solo cambia casos de configuración rara que la spec no menciona."
+
+  - id: T-02-D11
+    decision: "tests/conftest.py, además del fixture autouse (HOME y XDG_DATA_HOME en tmp_path_factory.mktemp, fuera de tmp_path), pone RECREATIVA_RECORDS en una carpeta temporal desde pytest_configure, antes de importar ningún test, y la borra al terminar. test_aislamiento.py lo comprueba y además falla si algún test llama a monkeypatch.undo(), que desharía el fixture."
+    motivo: "Durante las versiones incorrectas de esta tarea, una ruta calculada al importar (la versión incorrecta 11) escribió de verdad en ~/.local/share/recreativa del runner de Actions (era efímero y se borró). La red de seguridad cubre lo que temía R-14 y monkeypatch.undo() es la otra forma de perder el aislamiento."
+    alternativas:
+      - "Solo el fixture autouse que pide la spec."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es más estricto que la spec sin contradecirla y protege los récords reales de Pedro, que es el motivo de que la tarea sea crítica."
+
+  - id: T-02-D12
+    decision: "Los tests con permisos reales (carpeta 0o500, fichero 0o000) se saltan si se ejecutan como root; cada caso tiene también su variante con OSError simulado, que siempre se ejecuta. Los permisos se devuelven en un finally."
+    motivo: "root ignora los permisos de ficheros y el test fallaría sin que el código estuviera mal; los criterios aceptan permisos u OSError simulado."
+    alternativas:
+      - "Solo OSError simulado."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Los criterios permiten cualquiera de las dos formas."
+
+  - id: T-02-D13
+    decision: "El almacén empieza sin poder escribir y solo una carga que termina bien (fichero ausente, válido o dañado y apartado) lo permite: si cargar() lanza una excepción (MemoryError, por ejemplo), la sesión no escribe. guardar_marca lanza TypeError con una marca que no es un entero (también bool) y ValueError con un id que no se puede escribir en UTF-8, sin tocar la memoria; una fecha que es un datetime se guarda solo con su día."
+    motivo: "Lo vio la revisión propia: con la marca de «cargado» puesta antes de leer, una excepción al leer dejaba escribir encima de un fichero no leído; y un datetime o una marca decimal se escribían y el siguiente arranque apartaba todo el fichero como dañado. Un id imposible en memoria hacía fallar todos los guardados siguientes."
+    alternativas:
+      - "Devolver un aviso en vez de lanzar con argumentos imposibles."
+      - "Convertir la marca a entero."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Son errores de programa (T-08 pasa juego.marca, un entero, y hoy(), un date); lanzar los hace visibles en sus tests sin perder datos."
