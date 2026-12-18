@@ -159,9 +159,20 @@ recibido y termina con una acción; se configura si termina ganando o no y con q
   desde la pausa abre la ayuda; en los dos casos, al cerrarla queda en la pausa; si la terminal se
   encoge, pausa con el aviso, y al agrandarla sigue en pausa hasta `P`; si se encoge con la ayuda o
   la confirmación abiertas, al agrandarla se retira solo el aviso y sigue lo que había. Las flechas y las teclas
-  propias llaman a `juego.accion`; antes, `PantallaJuego` llama a `tic()`, para que el juego reciba
-  todo el tiempo transcurrido hasta ese momento.
-- **Fin de la partida** (`juego.terminada`), en T-04: se detiene el temporizador, el tablero queda
+  propias llaman a `juego.accion`, tras poner al día el reloj («Reloj al día»).
+- **Reloj al día**: `PantallaJuego.poner_al_dia()` es el único método que pone al día el reloj: si
+  la partida está en marcha (ni detenida ni terminada), llama a `tic()`; si no, no hace nada. Se
+  llama antes de pasar cualquier acción al juego y antes de detener la partida (pausa, ayuda,
+  confirmación, terminal pequeña), una sola vez aunque se apilen varias cosas encima: con la partida
+  ya detenida no hace nada. Así el juego recibe todo el tiempo hasta ese momento y el detenido no
+  cuenta.
+- **Fin, una sola vez**: el fin de la partida se procesa en un solo sitio y una sola vez, con una
+  señal en `PantallaJuego` que se activa al procesarlo. Lo llaman tanto `avanzar` como el paso de
+  una acción al juego, cuando ven `juego.terminada`. Tras procesarlo, no llega ninguna acción al
+  juego, no se llama otra vez a `guardar_marca` y no se abre otra ventana de fin (T-08). Si la
+  puesta al día previa a una tecla termina la partida, esa tecla ya no se pasa al juego.
+- **Fin de la partida** (`juego.terminada`), en T-04, en el sitio único de «Fin, una sola vez»: se
+  detiene el temporizador, el tablero queda
   quieto y visible, y `Esc` vuelve al menú sin confirmación. T-08 lo sustituye por la ventana de fin.
 
 ## Juegos
@@ -320,6 +331,10 @@ a abrir la ventana de fin (`tests/pantallas/test_juego.py`).
 - **V2 R-23 · Aviso de fin en Desminado.** El aviso de la ventana de fin, que en Desminado va en el
   panel al lado del tablero, puede ocupar varias líneas (ajuste de línea dentro del panel). En
   80×24 se ve completo y la ventana no se solapa con el tablero (T-08).
+- **V2 R-24 y V2 R-26 · Reloj al día y fin una sola vez.** Dos reglas generales de «Pantalla de
+  juego», no arreglos sueltos: un único `poner_al_dia()` antes de cada acción y antes de detener la
+  partida (R-03 y R-24 son casos suyos), y el fin procesado en un solo sitio y una sola vez, con una
+  señal (R-26 es un caso suyo) (T-04 y T-08).
 
 ## Validación funcional
 
