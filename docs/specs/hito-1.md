@@ -636,3 +636,38 @@ a abrir la ventana de fin (`tests/pantallas/test_juego.py`).
   si ya hay uno pendiente es lo que pide la spec; un `avanzar` enorme termina en la pared en
   menos de 30 pasos porque la dirección es fija; la copia de la lista en cada paso cuesta lo
   mismo que 540 casillas.
+
+### T-06 · Desminado (buscaminas)
+
+- **Qué se hizo:** `reglas/buscaminas.py` (`Buscaminas(semilla)`, 16×16, 40 minas, cursor en
+  (7, 7); cumple `Juego`, Python puro) y la entrada `buscaminas` («Desminado») en `CATALOGO`,
+  con `space` → `DESCUBRIR`, `m`/`M` → `MARCAR` y `formato_decimas` («73,4 s»). Tests en
+  `tests/reglas/test_buscaminas.py` (86). La pantalla de juego no cambia: `test_tamano.py` ya
+  recorría `CATALOGO` y comprueba que Desminado cabe en 80×24.
+- **Para las tareas siguientes:** T-08 lee `marca` solo con la partida terminada: `None` al
+  perder y mientras se juega, y las décimas enteras al ganar (0 si dura menos de una décima, que
+  no entra en la tabla, V2 R-32). `Buscaminas.minas()` da las minas tras la primera apertura (la
+  usa el recorrido de T-08). `formato_decimas`, `decimas`, `vecinas` y `Casilla` se pueden importar
+  de `reglas/buscaminas.py`. La ventana de fin de Desminado debe dejar ver el tablero con las
+  minas: al terminar, todas son `MINA`, también las que tenían bandera.
+- **Reglas:** las minas salen de `random.Random(semilla).sample` entre las casillas fuera de la
+  apertura y sus vecinas, en orden de filas, al primer `DESCUBRIR` sobre una casilla sin bandera
+  (V1 R-25). La cascada sigue las 8 vecinas desde cada casilla sin minas alrededor y no abre ni
+  atraviesa banderas. El cronómetro corre desde esa primera apertura y se para al terminar; la marca
+  es `floor(t × 10 + 1e-9)` (73,45 s → 734, 73,46 s → 734). El marcador da «Tiempo» y «Minas» (40
+  menos banderas, puede ser negativo). Al perder, las banderas sobre casillas sin mina siguen
+  siendo `BANDERA`.
+- **Decisiones:** 5, todas del agente, en `hito-1/decisiones/T-06.yaml` (marca y formato,
+  tolerancia del tiempo, colocación de las minas, banderas falsas al perder, tamaño fijo y tests
+  con minas fijadas a mano).
+- **Versiones incorrectas comprobadas** (cada una hizo fallar su test): proteger solo la casilla
+  abierta; cascada que abre banderas, sin cascada o solo en cruz; números sin diagonales;
+  `DESCUBRIR` que abre una bandera o que cuenta como primera apertura; cronómetro que corre antes de
+  empezar o tras terminar; marca con `round`, con `ceil` o sin tolerancia; marcador sin restar
+  banderas o recortado a 0; minas con bandera sin verse como `MINA` al terminar; marca al perder;
+  cursor que da la vuelta; azar global; `MARCAR` sobre una casilla abierta; mover el cursor tras
+  terminar; minas que nunca caen en una fila; cursor inicial, 39 minas, victoria con una casilla
+  menos y `minas()` lleno antes de empezar.
+- **Revisión propia** (`/code-review medium`): 3 menores, sin cambios. Las minas que faltan
+  negativas y la cascada que no abre las banderas de la zona protegida son lo que pide la spec;
+  la marca 0 no entra en la tabla (`insertar` rechaza `marca < 1`).
