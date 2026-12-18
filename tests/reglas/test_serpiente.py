@@ -124,6 +124,8 @@ def test_un_tablero_demasiado_pequeno_da_error(columnas: int, filas: int) -> Non
         ([0.5], 4),
         ([0.124], 0),
         ([0.025] * 5, 1),
+        # En coma flotante, diez veces 0,0125 suma 0,12499999999999999.
+        ([0.0125] * 10, 1),
         ([0.1, 0.1, 0.1], 2),
         ([0.0], 0),
     ],
