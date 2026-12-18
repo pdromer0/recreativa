@@ -1,0 +1,66 @@
+tarea: T-07
+decisiones:
+  - id: T-07-D1
+    decision: "`Bloques.marca` es `None` mientras se juega y los puntos (también 0) al terminar; `ganada` es siempre `False`. La pieza que no cabe al aparecer cuenta como sacada de la bolsa y no se dibuja en `tablero()`; las filas completas se borran antes de sacarla."
+    motivo: "Es lo mismo que hace Víbora (T-05) y lo que T-08 espera: lee `marca` solo con la partida terminada. Dibujar la pieza que no cabe la solaparía con bloques ya fijados; borrar antes de sacar la siguiente evita un fin de partida falso cuando la última pieza completa la fila de arriba."
+    alternativas:
+      - "Dibujar la pieza que no cupo sobre las casillas libres."
+      - "`marca` siempre igual a los puntos, también jugando."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "La spec dice que la partida termina con `marca` igual a los puntos y no hay otra lectura de `marca` antes del fin; lo cubren tests (fin, borrar antes de sacar y nada cambia tras terminar)."
+
+  - id: T-07-D2
+    decision: "El estado y los datos de las formas se exponen como tipos del módulo (`Forma`, `Pieza`, `Bolsa`, `FORMAS`, `periodo`, `girada`) y `Bloques` añade la propiedad `fijadas` (piezas fijadas). Los tests con situaciones concretas fijan `_pozo`, `_pieza`, `_siguiente`, `_lineas` y `_puntos`, como T-05 con `_comida` y T-06 con `_minas`."
+    motivo: "El test de «un avance largo equivale a muchos cortos» tiene que comprobar cuántas piezas se han fijado, y los de giro con paredes y bloques, la regla de desplazamiento, necesitan colocar la pieza y el pozo sin depender de qué piezas da cada semilla. `periodo` suelto se prueba con 0, 10 y 140 líneas sin construir partidas."
+    alternativas:
+      - "Contar los bloques del tablero en el test para deducir las piezas fijadas."
+      - "Buscar semillas cuya secuencia dé justo cada situación."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "No cambia la interfaz `Juego` ni nada que lea T-08; `fijadas` es un extra de solo lectura."
+
+  - id: T-07-D3
+    decision: "El giro prueba la caja donde está y, si choca, los desplazamientos de `DESPLAZAMIENTOS = (-1, 1, -2, 2)`, en ese orden. «Cabe» exige solo que las casillas ocupadas estén dentro del pozo (fila ≥ 0, columnas y suelo) y libres; la parte vacía de la caja puede salir por los lados o por abajo."
+    motivo: "Es V2 R-22 al pie de la letra. Una pieza con su caja en la columna −1 es válida si sus casillas ocupadas están dentro; así la T girada llega a la pared y la I vertical se pega a ella. Los tests recorren el orden de los cuatro desplazamientos con una T y bloques, y la I junto a las dos paredes, al suelo y recién aparecida."
+    alternativas:
+      - "Exigir que toda la caja quepa en el pozo."
+      - "Probar primero +1 (otras implementaciones del juego)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Lo dicta la spec (V2 R-22 y los criterios de T-07); solo se eligió cómo comprobarlo."
+
+  - id: T-07-D4
+    decision: "El panel de Derrumbe existe solo si `vista_previa()` no es `None`: `#mesa` (marco y `#panel`), con un título «Siguiente», la vista previa (`#vista`, 8×4) y la línea de marca (`#marca`, la misma de siempre, con su texto) dentro de `#panel`, de 36 columnas. Sin vista previa, la disposición no cambia. `VistaPrevia` reutiliza `dibujar`, así que usa los mismos colores y la misma tapa que el tablero."
+    motivo: "La spec pide la marca y la vista previa a la derecha del pozo (22×22 más el panel, 23 filas con la ayuda) y que un juego sin vista previa no la muestre. 36 columnas dan sitio a la marca con cifras grandes («Puntos: 9999999   Líneas: 99999», un test) sin cambiar `texto_marca`."
+    alternativas:
+      - "Una línea por par en el panel."
+      - "Un panel fijo también para Víbora y Desminado, vacío."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "No contradice la spec; mantiene `id=\"marca\"` y su texto, que leen los tests de T-04 y `test_tamano.py`."
+
+  - id: T-07-D5
+    decision: "Los colores son un `dict[Celda, str]` (`COLORES`) en `tablero.py` con la paleta de la spec, aplicado como estilo de Rich a los dos caracteres de cada casilla; la casilla del cursor sigue en vídeo inverso. Se adapta el test de T-04 que exigía que ninguna celda llevara estilo: ahora solo las siete formas lo llevan."
+    motivo: "Es lo que pide V3 R-19 y no hay otra manera de que el pozo, la pieza y la vista previa pinten igual que pasar todo por `dibujar`. El test de T-04 comprobaba lo que valía antes de que existieran los colores; sigue comprobando el dibujo y el cursor de cada celda, y cada color se prueba leyendo `render_lines` de los tres widgets."
+    alternativas:
+      - "Colorear con clases CSS de Textual por celda."
+      - "Un `DIBUJO` distinto por forma (letras) en vez de color."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "La paleta y su uso son V3 R-19; el único cambio fuera de T-07 es una aserción de un test de T-04 que la propia spec vuelve obsoleta."
+
+  - id: T-07-D6
+    decision: "La línea de ayuda corta de la partida («Flechas: mover · P: pausa…») no cambia en Derrumbe, aunque `↑` gire: la ayuda completa (`?`) sí lo dice, sin «Mover arriba» y con «Girar» y «Soltar»."
+    motivo: "La línea corta es común y fija desde T-04 (y T-04 la prueba); la spec de T-07 no pide cambiarla y los criterios de aceptación piden la ayuda completa por `texto_ayuda`, que ya sustituye la tecla común."
+    alternativas:
+      - "Poner a cada juego su propia línea corta."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Cambiarla toca la pantalla común y los tests de T-04; queda anotada en el anexo para que Pedro decida si quiere una línea por juego."
