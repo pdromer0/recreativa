@@ -122,3 +122,13 @@ decisiones:
     reversibilidad: reversible
     decidido_por: agente
     por_que_no_escalo: "Es una ayuda de los tests."
+
+  - id: T-04-D13
+    decision: "La referencia de tiempo se toma ya al crear la `PantallaJuego`; detener, reanudar y terminar no tocan el temporizador si aún no existe, y `on_mount` lo crea pausado (o lo para) si la partida ya no está en marcha. `temporizador` es una propiedad que lo devuelve desde que se monta."
+    motivo: "La revisión propia vio que la App puede atender un `Resize` entre `push_screen` y el `on_mount` de la partida: `al_encoger()` habría pasado al juego el tiempo desde 0 y `detener()` habría fallado por no existir el temporizador."
+    alternativas:
+      - "Que la App no avise a una partida sin montar (se quedaría en marcha bajo el aviso)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Corrige un fallo sin cambiar la tabla de estados; lo prueba `test_encoger_antes_de_montarse_la_partida`."
