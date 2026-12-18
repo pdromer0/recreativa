@@ -34,6 +34,10 @@ AVISO_NO_ESCRITO = (
     "No se ha podido escribir el fichero de récords. La marca queda en memoria y se "
     "intentará guardar con la siguiente."
 )
+AVISO_PENDIENTES_NO_ESCRITAS = (
+    "No se ha podido escribir el fichero de récords. Las marcas pendientes siguen en "
+    "memoria y se intentará guardarlas con la siguiente."
+)
 
 _FECHA = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 
@@ -41,13 +45,13 @@ _FECHA = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 def ruta() -> Path:
     """La ruta del fichero de récords, calculada al llamarla.
 
-    `RECREATIVA_RECORDS` si está (y no vacía); si no, `$XDG_DATA_HOME/recreativa/
-    records.json` si está, no vacía y es absoluta; si no, `~/.local/share/recreativa/
-    records.json`, con `~` sacado de `HOME`.
+    `RECREATIVA_RECORDS` si está (y no vacía; un `~` inicial se expande); si no,
+    `$XDG_DATA_HOME/recreativa/records.json` si está, no vacía y es absoluta; si no,
+    `~/.local/share/recreativa/records.json`, con `~` sacado de `HOME`.
     """
     explicita = os.environ.get("RECREATIVA_RECORDS")
     if explicita:
-        return Path(explicita)
+        return Path(explicita).expanduser()
     datos = os.environ.get("XDG_DATA_HOME")
     if datos and Path(datos).is_absolute():
         base = Path(datos)
@@ -164,14 +168,16 @@ class Almacen:
         Del catálogo sale qué juegos se conocen y su `menor_es_mejor`, para ordenar sus
         tablas al cargar; las de los demás juegos se conservan tal cual.
         """
-        self._ruta = ruta if ruta is not None else _ruta_predeterminada()
+        elegida = ruta if ruta is not None else _ruta_predeterminada()
+        self._ruta = elegida.absolute()
         entradas = _catalogo.CATALOGO if catalogo is None else catalogo
         self._sentidos = {entrada.id: entrada.menor_es_mejor for entrada in entradas}
         self._tablas: dict[str, Tabla] = {}
         self._cargado = False
         self._aviso_carga: str | None = None
-        self._sin_guardar = False
-        """La sesión no escribe: el fichero no se pudo leer o apartar al arrancar."""
+        self._sin_guardar = True
+        """La sesión no escribe: el fichero aún no se ha cargado bien, o al arrancar no
+        se pudo leer o apartar. Solo una carga que termina bien lo pasa a `False`."""
         self._pendiente = False
         """La memoria tiene marcas que el fichero todavía no tiene."""
 
@@ -185,7 +191,7 @@ class Almacen:
 
         `ahora` es la hora local con la que se nombra un fichero dañado apartado (por
         defecto, la del reloj). Una segunda llamada no vuelve a leer: devuelve el mismo
-        aviso que la primera.
+        aviso que la primera. Si la carga lanza una excepción, la sesión no escribe.
         """
         if not self._cargado:
             self._cargado = True
@@ -193,17 +199,19 @@ class Almacen:
         return self._aviso_carga
 
     def _cargar(self, ahora: datetime | None) -> str | None:
+        """Lee el fichero; solo los caminos que terminan bien permiten escribir."""
         try:
             contenido = self._ruta.read_bytes()
         except FileNotFoundError:
+            self._sin_guardar = False
             return None
         except OSError:
-            self._sin_guardar = True
             return AVISO_ILEGIBLE
         try:
             leidas = _leer(contenido)
         except _Danado:
             return self._apartar(ahora if ahora is not None else datetime.now())
+        self._sin_guardar = False
         self._tablas = {
             id_juego: (
                 ordenar(tabla, self._sentidos[id_juego])
@@ -225,8 +233,8 @@ class Almacen:
         try:
             os.rename(self._ruta, self._ruta.with_name(nombre))
         except OSError:
-            self._sin_guardar = True
             return aviso_sin_apartar(nombre)
+        self._sin_guardar = False
         return aviso_apartado(nombre)
 
     def guardar_marca(
@@ -237,7 +245,19 @@ class Almacen:
         No vuelve a leer el fichero. Si la marca no entra y no hay nada sin escribir, no
         escribe. Nunca lanza por no poder escribir: avisa y la marca sigue en `tablas`.
         Sin un `cargar()` previo, carga antes, para no sobrescribir lo que no ha leído.
+        Una marca que no es un entero (`TypeError`) o un id que no se puede escribir en
+        UTF-8 (`ValueError`) son errores de programa y no tocan la memoria. Una fecha
+        que es un `datetime` se guarda solo con su día.
         """
+        if not _es_entero(marca):
+            raise TypeError(f"la marca tiene que ser un entero, no {marca!r}")
+        try:
+            id_juego.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError(
+                f"id de juego que no se puede escribir: {id_juego!r}"
+            ) from None
+        fecha = date(fecha.year, fecha.month, fecha.day)
         aviso_carga = None if self._cargado else self.cargar()
         tabla, puesto = insertar(
             self._tablas.get(id_juego, ()), marca, fecha, menor_es_mejor
@@ -247,37 +267,51 @@ class Almacen:
             self._pendiente = True
         if self._sin_guardar:
             return puesto, aviso_carga or AVISO_SESION_SIN_GUARDAR
-        aviso_escritura = self._escribir() if self._pendiente else None
+        aviso_escritura = None
+        if self._pendiente and not self._escribir():
+            aviso_escritura = (
+                AVISO_NO_ESCRITO if puesto is not None else AVISO_PENDIENTES_NO_ESCRITAS
+            )
         avisos = [a for a in (aviso_carga, aviso_escritura) if a]
         return puesto, " ".join(avisos) or None
 
-    def _escribir(self) -> str | None:
-        """Escribe las tablas de memoria de forma atómica; si falla, da el aviso."""
+    def _escribir(self) -> bool:
+        """Escribe las tablas de memoria de forma atómica; dice si lo ha conseguido.
+
+        Si la ruta es un enlace simbólico, se escribe en su destino y el enlace sigue.
+        """
         try:
             contenido = _a_bytes(self._tablas)
         except ValueError:
-            return AVISO_NO_ESCRITO
+            return False
+        destino = Path(os.path.realpath(self._ruta))
         temporal: str | None = None
         try:
-            self._ruta.parent.mkdir(parents=True, exist_ok=True)
+            destino.parent.mkdir(parents=True, exist_ok=True)
             descriptor, temporal = tempfile.mkstemp(
-                dir=self._ruta.parent, prefix=f".{self._ruta.name}.", suffix=".tmp"
+                dir=destino.parent, prefix=f".{destino.name}.", suffix=".tmp"
             )
-            with os.fdopen(descriptor, "wb") as fichero:
+            try:
+                fichero = os.fdopen(descriptor, "wb")
+            except OSError:
+                os.close(descriptor)
+                raise
+            with fichero:
                 fichero.write(contenido)
                 fichero.flush()
                 os.fsync(fichero.fileno())
-            self._copiar_permisos(temporal)
-            os.replace(temporal, self._ruta)
+            _copiar_permisos(destino, temporal)
+            os.replace(temporal, destino)
         except OSError:
             if temporal is not None:
                 with contextlib.suppress(OSError):
                     os.unlink(temporal)
-            return AVISO_NO_ESCRITO
+            return False
         self._pendiente = False
-        return None
+        return True
 
-    def _copiar_permisos(self, temporal: str) -> None:
-        """Da al temporal los permisos del fichero que sustituye, si existe."""
-        with contextlib.suppress(OSError):
-            os.chmod(temporal, stat.S_IMODE(os.stat(self._ruta).st_mode))
+
+def _copiar_permisos(destino: Path, temporal: str) -> None:
+    """Da al temporal los permisos del fichero que sustituye, si existe."""
+    with contextlib.suppress(OSError):
+        os.chmod(temporal, stat.S_IMODE(os.stat(destino).st_mode))

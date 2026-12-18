@@ -158,6 +158,28 @@ def test_almacen_sin_ruta_la_calcula_al_crearse(
     assert not (tmp_path / "records.json").exists()
 
 
+def test_recreativa_records_con_virgulilla_usa_home(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path / "casa"))
+    monkeypatch.setenv("RECREATIVA_RECORDS", "~/r.json")
+    assert ruta() == tmp_path / "casa" / "r.json"
+
+
+def test_una_ruta_relativa_se_fija_al_crear_el_almacen(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    (tmp_path / "a").mkdir()
+    (tmp_path / "b").mkdir()
+    monkeypatch.chdir(tmp_path / "a")
+    almacen = _almacen(Path("relativa.json"))
+    almacen.cargar()
+    monkeypatch.chdir(tmp_path / "b")
+    almacen.guardar_marca("puntos", 5, DIA, False)
+    assert (tmp_path / "a" / "relativa.json").exists()
+    assert list((tmp_path / "b").iterdir()) == []
+
+
 # --- Fichero ausente ---
 
 
@@ -173,6 +195,7 @@ def test_fichero_ausente_no_crea_nada(tmp_path: Path) -> None:
 # --- Fichero dañado ---
 
 BIEN = _entradas((5, "2026-12-17"))
+BIEN_9 = _entradas((9, "2026-12-17"))
 ONCE = _entradas(*((n, "2026-12-17") for n in range(11, 0, -1)))
 
 
@@ -638,6 +661,62 @@ def test_se_conservan_los_permisos_del_fichero(fichero: Path) -> None:
     assert stat.S_IMODE(fichero.stat().st_mode) == 0o640
 
 
+def test_un_enlace_simbolico_sigue_siendolo_y_se_escribe_su_destino(
+    fichero: Path, tmp_path: Path
+) -> None:
+    destino = tmp_path / "sincronizada" / "records.json"
+    destino.parent.mkdir()
+    destino.write_bytes(VALIDO)
+    fichero.symlink_to(destino)
+    almacen = _almacen()
+    assert almacen.cargar() is None
+    assert almacen.guardar_marca("puntos", 9, DIA, False) == (1, None)
+    assert fichero.is_symlink()
+    assert _json(destino) == {"version": 1, "juegos": {"puntos": [*BIEN_9, *BIEN]}}
+    assert _temporales(tmp_path) == [] and _temporales(destino.parent) == []
+
+
+def test_si_no_se_puede_abrir_el_temporal_se_cierra_su_descriptor(
+    monkeypatch: pytest.MonkeyPatch, fichero: Path, tmp_path: Path
+) -> None:
+    almacen = _almacen()
+    almacen.cargar()
+    descriptores: list[int] = []
+    crear = tempfile.mkstemp
+
+    def espia(*args: object, **kwargs: object) -> tuple[int, str]:
+        descriptor, nombre = crear(*args, **kwargs)  # type: ignore[call-overload]
+        descriptores.append(descriptor)
+        return descriptor, nombre
+
+    monkeypatch.setattr(tempfile, "mkstemp", espia)
+    monkeypatch.setattr(os, "fdopen", _falla)
+    assert almacen.guardar_marca("puntos", 9, DIA, False)[1]
+    [descriptor] = descriptores
+    with pytest.raises(OSError):
+        os.fstat(descriptor)
+    assert _temporales(tmp_path) == []
+
+
+def test_una_excepcion_al_cargar_deja_la_sesion_sin_escribir(
+    monkeypatch: pytest.MonkeyPatch, fichero: Path
+) -> None:
+    fichero.write_bytes(VALIDO)
+
+    def sin_memoria(*_: object, **__: object) -> NoReturn:
+        raise MemoryError
+
+    almacen = _almacen()
+    with monkeypatch.context() as m:
+        m.setattr(json, "loads", sin_memoria)
+        with pytest.raises(MemoryError):
+            almacen.cargar()
+    puesto, aviso = almacen.guardar_marca("puntos", 9, DIA, False)
+    assert puesto == 1
+    assert aviso is not None and NO_SE_GUARDARAN in aviso
+    assert fichero.read_bytes() == VALIDO
+
+
 # --- No escribible ---
 
 
@@ -668,13 +747,36 @@ def test_no_escribible_por_permisos_avisa_sin_excepcion(tmp_path: Path) -> None:
     assert list(carpeta.iterdir()) == []
 
 
-def test_un_id_que_no_se_puede_escribir_avisa_sin_excepcion(fichero: Path) -> None:
+@pytest.mark.parametrize(
+    ("id_juego", "marca", "error"),
+    [
+        ("\ud800", 4, ValueError),
+        ("puntos", 7.5, TypeError),
+        ("puntos", True, TypeError),
+        ("puntos", "7", TypeError),
+    ],
+)
+def test_argumentos_que_no_se_pueden_guardar_no_tocan_la_memoria(
+    fichero: Path, id_juego: str, marca: int, error: type[Exception]
+) -> None:
+    """Un id o una marca imposibles son un error de programa: no envenenan la sesión."""
     almacen = _almacen()
     almacen.cargar()
-    puesto, aviso = almacen.guardar_marca("\ud800", 4, DIA, False)
-    assert puesto == 1
-    assert aviso
+    with pytest.raises(error):
+        almacen.guardar_marca(id_juego, marca, DIA, False)
+    assert almacen.tablas == {}
     assert not fichero.exists()
+    assert almacen.guardar_marca("puntos", 9, DIA, False) == (1, None)
+    assert _json(fichero) == {"version": 1, "juegos": {"puntos": BIEN_9}}
+
+
+def test_una_fecha_con_hora_se_guarda_solo_con_el_dia(fichero: Path) -> None:
+    almacen = _almacen()
+    almacen.cargar()
+    assert almacen.guardar_marca("puntos", 9, datetime(2026, 12, 17, 23, 59), False)
+    assert almacen.tablas == {"puntos": (Entrada(9, DIA),)}
+    assert _json(fichero) == {"version": 1, "juegos": {"puntos": BIEN_9}}
+    assert _almacen().cargar() is None
 
 
 def test_marca_no_escrita_entra_en_el_siguiente_guardado(
@@ -697,7 +799,16 @@ def test_lo_pendiente_se_escribe_aunque_la_marca_siguiente_no_entre(
     almacen = _almacen()
     almacen.cargar()
     with _con_fallo(monkeypatch, os, "replace"):
-        assert almacen.guardar_marca("puntos", 4, DIA, False)[1]
+        assert almacen.guardar_marca("puntos", 4, DIA, False) == (
+            1,
+            modulo_almacen.AVISO_NO_ESCRITO,
+        )
+        # Sigue sin poder escribir y la marca nueva no entra: el aviso habla de las
+        # pendientes, no de una marca que no ha entrado.
+        assert almacen.guardar_marca("puntos", 0, OTRO_DIA, False) == (
+            None,
+            modulo_almacen.AVISO_PENDIENTES_NO_ESCRITAS,
+        )
     assert not fichero.exists()
     assert almacen.guardar_marca("puntos", 0, OTRO_DIA, False) == (None, None)
     assert _json(fichero) == {
@@ -903,6 +1014,7 @@ def test_los_avisos_caben_como_el_de_referencia_de_t08() -> None:
         modulo_almacen.AVISO_ILEGIBLE,
         modulo_almacen.AVISO_SESION_SIN_GUARDAR,
         modulo_almacen.AVISO_NO_ESCRITO,
+        modulo_almacen.AVISO_PENDIENTES_NO_ESCRITAS,
         modulo_almacen.aviso_apartado(f"{APARTADO}-2"),
     ):
         assert len(aviso) <= len(referencia), aviso
