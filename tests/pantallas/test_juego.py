@@ -14,7 +14,7 @@ from typing import Any
 
 import pytest
 from almacen_espia import AlmacenEspia
-from dibujado import lineas_dibujadas
+from dibujado import linea_entera, lineas_dibujadas
 from juego_falso import JuegoFalso, entrada_falsa, tablero_de
 from reloj_manual import RelojManual
 from textual import events
@@ -130,12 +130,7 @@ def _pares(texto: str) -> dict[str, str]:
 
 def _marca_visible(pantalla: PantallaJuego) -> str:
     """El texto que dibuja la línea `id="marca"`, entero y en una sola línea."""
-    linea = pantalla.query_one("#marca", Static)
-    primera, *resto = lineas_dibujadas(linea)
-    texto = primera.strip()
-    assert texto == str(linea.content), "la línea de marca no se dibuja entera"
-    assert all(not otra.strip() for otra in resto)
-    return texto
+    return linea_entera(pantalla.query_one("#marca", Static))
 
 
 def _texto_de_la_captura(app: Recreativa) -> str:

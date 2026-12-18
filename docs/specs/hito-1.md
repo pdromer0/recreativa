@@ -594,8 +594,9 @@ a abrir la ventana de fin (`tests/pantallas/test_juego.py`).
   guarda; tablero tapado que dibuja (en `dibujar` y, desde la revisión, en `Tablero.render`);
   encoger sin poner al día o sin abrir la pausa; flecha sustituida que pasa `ARRIBA`; periodo
   0,1; `setattr` sobre `monotonic`; marca sin actualizar; `Esc` en terminada; la App sin abrir
-  la partida; cursor sin marcar; referencia a 0 y temporizador en marcha al montarse. Cada una hizo fallar su test. Solo la guarda de `tic`
-  sin la de `avanzar` sobrevive: las dos se cubren (decisión D5).
+  la partida; cursor sin marcar; referencia a 0 y temporizador en marcha al montarse. Cada una
+  hizo fallar su test. Solo la guarda de `tic` sin la de `avanzar` sobrevive: las dos se
+  cubren (decisión D5).
 - **Revisión propia** (`/code-review medium`): 2 hallazgos. Corregido 1: un `Resize` atendido
   antes del `on_mount` de la partida pasaba al juego el tiempo desde 0 y fallaba al detener
   (D13). Sin cambio: la línea de ayuda corta y el texto de la pausa son fijos (D10); la ayuda

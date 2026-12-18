@@ -6,7 +6,7 @@ comprueba T-07 (V3 R-19).
 """
 
 import pytest
-from dibujado import lineas_dibujadas
+from dibujado import linea_entera
 from juego_falso import entrada_falsa
 from reloj_manual import RelojManual
 from textual.geometry import Region, Size
@@ -44,10 +44,7 @@ async def test_el_juego_cabe_en_80_por_24(entrada: EntradaJuego) -> None:
         assert marco.region.contains_region(tablero.region)
         assert marco.content_region.contains_region(tablero.region)
 
-        primera, *resto = lineas_dibujadas(marca)
-        texto = primera.strip()
-        assert texto == str(marca.content), "la línea de marca no se dibuja entera"
-        assert all(not otra.strip() for otra in resto)
+        texto = linea_entera(marca)
         for etiqueta, valor in pantalla.juego.marcador():
             assert etiqueta in texto
             assert valor in texto
