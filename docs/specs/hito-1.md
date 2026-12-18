@@ -604,4 +604,6 @@ a abrir la ventana de fin (`tests/pantallas/test_juego.py`).
 - **Ajustes de la revisión (ronda 1):** el test del tablero tapado y la línea de marca leen lo
   que dibuja el widget, no la captura ni `content` (versiones incorrectas: `Tablero.render` sin
   `tapado` y una marca recortada, que fallan); el caso `terminar` con el juego terminado sin
-  procesar pausa antes el temporizador, porque un tic real se colaba (V2 R-35).
+  procesar pausa antes el temporizador, porque un tic real se colaba (V2 R-35). Revisión propia
+  de la ronda: 3 menores, corregidos (recorte con `outer_size`, `linea_entera` compartida y una
+  línea larga del anexo).
