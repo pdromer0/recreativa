@@ -691,6 +691,21 @@ def test_marca_no_escrita_entra_en_el_siguiente_guardado(
     }
 
 
+def test_lo_pendiente_se_escribe_aunque_la_marca_siguiente_no_entre(
+    monkeypatch: pytest.MonkeyPatch, fichero: Path
+) -> None:
+    almacen = _almacen()
+    almacen.cargar()
+    with _con_fallo(monkeypatch, os, "replace"):
+        assert almacen.guardar_marca("puntos", 4, DIA, False)[1]
+    assert not fichero.exists()
+    assert almacen.guardar_marca("puntos", 0, OTRO_DIA, False) == (None, None)
+    assert _json(fichero) == {
+        "version": 1,
+        "juegos": {"puntos": _entradas((4, "2026-12-17"))},
+    }
+
+
 def test_marcas_iguales_son_dos_entradas(
     monkeypatch: pytest.MonkeyPatch, fichero: Path
 ) -> None:
