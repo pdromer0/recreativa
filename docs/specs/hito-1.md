@@ -424,6 +424,9 @@ a abrir la ventana de fin (`tests/pantallas/test_juego.py`).
 - **V3 R-20 · Tiempo del recorrido ganador de Desminado.** El recorrido descubre solo las casillas
   sin mina que siguen ocultas tras cada cascada. T-08 mide lo que tarda y le pone a ese test un
   límite propio de `pytest-timeout`, el triple de lo medido, y anota la medida en su anexo.
+- **V3 R-21, R-22 y R-23 · Cierre de la ronda 2.** Pedro dio su OK a cerrar la ronda 2 con una
+  revisión corta: se arreglaron los tres bloqueantes (T-04, T-08 y T-02) y la revisión de cierre,
+  sobre ese diff, salió limpia (2026-12-18).
 
 ## Validación funcional
 

@@ -17,11 +17,11 @@
 - **R-06** · `docs/specs/hito-1.tareas.yaml` § T-02 — La prueba de fichero ausente exige que no se cree la carpeta y la de primer guardado exige que se cree. La ruta predeterminada del fixture es `tmp_path / "records.json"`, cuya carpeta ya existe antes de ambas pruebas. Con esa preparación no se puede demostrar ninguno de los dos comportamientos.
   **Cambio:** Usar en esos casos una ruta explícita bajo una subcarpeta inicialmente inexistente de `tmp_path` y comprobar su existencia antes y después de cada operación. **Estado:** resuelto
 - **R-21** · `docs/specs/hito-1.tareas.yaml` § T-04 — La corrección de R-09 introduce una comprobación incompatible con el marcador nuevo. Tras la acción, el texto visible debe contener «5» y no el valor anterior «0», pero el mismo marcador muestra «Tiempo» con «0,0» mientras el reloj manual siga quieto. Buscar «0» en toda la línea falla aunque los puntos se actualicen correctamente.
-  **Cambio:** Comprobar cada valor junto a su etiqueta. Tras la acción, exigir «Puntos» con valor «5» y «Tiempo» con valor «0,0». Tras el avance, exigir «Tiempo» con valor «0,5». **Estado:** abierto
+  **Cambio:** Comprobar cada valor junto a su etiqueta. Tras la acción, exigir «Puntos» con valor «5» y «Tiempo» con valor «0,0». Tras el avance, exigir «Tiempo» con valor «0,5». **Estado:** resuelto
 - **R-22** · `docs/specs/hito-1.tareas.yaml` § T-08 — La corrección de R-20 exige descubrir las casillas ocultas «sin volver a pasar por las que abrió una cascada». T-06 solo permite mover el cursor con flechas y la primera apertura protege las ocho vecinas, por lo que la cascada inicial abre todas las casillas por las que el cursor puede salir. Si la prohibición incluye el desplazamiento, el recorrido ganador no puede continuar.
-  **Cambio:** Permitir que el cursor atraviese cualquier casilla y limitar la prohibición a pulsar `space` sobre una casilla ya descubierta. **Estado:** abierto
+  **Cambio:** Permitir que el cursor atraviese cualquier casilla y limitar la prohibición a pulsar `space` sobre una casilla ya descubierta. **Estado:** resuelto
 - **R-23** · `docs/specs/hito-1.tareas.yaml` § T-02 — La corrección de R-06 exige que el primer guardado cree una subcarpeta inexistente y, en el mismo criterio, que conserve los juegos desconocidos tal como se leyeron. En esa ruta no puede haber un fichero previo del que leerlos. La conservación ya tiene un criterio independiente con un fichero preparado.
-  **Cambio:** Limitar el criterio de primer guardado a la creación de la carpeta, la escritura y la lectura posterior. Dejar la conservación de juegos desconocidos en su prueba independiente. **Estado:** abierto
+  **Cambio:** Limitar el criterio de primer guardado a la creación de la carpeta, la escritura y la lectura posterior. Dejar la conservación de juegos desconocidos en su prueba independiente. **Estado:** resuelto
 
 ## Mejoras
 
