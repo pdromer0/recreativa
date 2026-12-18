@@ -218,7 +218,8 @@ Solo se guardan los récords.
   }
   ```
 
-  Cada lista va ordenada de mejor a peor, con 10 elementos como mucho. `fecha` es la fecha local
+  Cada lista va ordenada de mejor a peor, con 10 elementos como mucho (si la de un juego conocido
+  llega desordenada, se ordena al cargar; no es fichero dañado). `fecha` es la fecha local
   `AAAA-MM-DD`. La marca es un entero mayor o igual que 1: puntos o, en el buscaminas, décimas de
   segundo (734 = 73,4 s); una marca de 0 no es récord y no se guarda.
 - **Lectura:** una sola vez, al arrancar; después el programa no vuelve a leer el fichero. Si falta,

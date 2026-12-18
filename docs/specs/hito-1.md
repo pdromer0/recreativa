@@ -57,30 +57,34 @@ Lo que usan todas las demás piezas, en `src/recreativa/`:
   puesto (1 a 10) o `None` si no entra. En un empate va delante la más antigua (igualar la décima no
   entra), y una marca de 0 no entra nunca.
 - **`almacen.py`**: implementa «Datos» de `../diseno.md` (ruta, formato JSON con `"version": 1`,
-  fichero ausente, dañado o no escribible, relectura antes de guardar, escritura atómica).
-  `ruta() -> Path`. `Almacen(ruta=None)` guarda en memoria las tablas de la sesión:
-  `cargar() -> str | None` lee el fichero y devuelve el aviso, si lo hay; `tablas` da las tablas en
-  memoria: lo leído más las marcas de la sesión (es lo que enseña la pantalla de récords);
-  `guardar_marca(id_juego, marca, fecha, menor_es_mejor) -> tuple[int | None, str | None]` vuelve a
-  leer el fichero, inserta, escribe y devuelve el puesto y el aviso. Los avisos son textos en español
+  fichero ausente, dañado, ilegible o no escribible, una sola ventana, escritura atómica).
+  `ruta() -> Path`. `Almacen(ruta=None, catalogo=None)` guarda en memoria las tablas de la sesión;
+  `catalogo` (por defecto, `None`: usa `CATALOGO`) dice qué juegos conoce y su `menor_es_mejor`.
+  Al cargar, la tabla de un juego del catálogo que venga desordenada **no** es fichero dañado: se
+  ordena según su `menor_es_mejor` (en un empate, delante la fecha más antigua), sin aviso. Las de
+  juegos que no están en el catálogo se validan igual salvo el orden y se conservan y escriben tal
+  cual. Lo demás que no cumpla «Datos» (estructura, fechas, marcas, más de 10) sí es fichero dañado
+  (R-35):
+  `cargar() -> str | None` lee el fichero, una sola vez, al arrancar, y devuelve el aviso, si lo hay;
+  `tablas` da las tablas en memoria: lo leído más las marcas de la sesión (es lo que enseña la
+  pantalla de récords); `guardar_marca(id_juego, marca, fecha, menor_es_mejor) -> tuple[int | None,
+  str | None]` inserta la marca en memoria, escribe todas las tablas de memoria **sin volver a leer
+  el fichero** y devuelve el puesto y el aviso. Los juegos que no conoce se escriben tal como se
+  leyeron. Los avisos son textos en español
   para mostrar al jugador. Lo que fecha el fichero apartado recibe la hora como parámetro opcional,
   para poder probarlo. Si ya existe un fichero con el nombre apartado, se añade `-2`, `-3`… hasta
   dar con uno libre: nunca se sustituye una copia existente.
 - **Sin pérdida de datos** (además de «Datos» de `../diseno.md`):
-  - Si no puede escribir, la marca queda **pendiente** en memoria, en una lista aparte de las
-    marcas ya escritas; en el siguiente guardado que sí escribe, las pendientes se insertan en lo
-    releído y la lista se vacía. No se eliminan duplicados: dos partidas con la misma marca y la
-    misma fecha son dos entradas.
+  - Si no puede escribir, avisa y la marca sigue en `tablas`. Como cada guardado escribe todas las
+    tablas de memoria, el siguiente que funcione la incluye: no hay lista aparte de pendientes. No se
+    eliminan duplicados: dos partidas con la misma marca y la misma fecha son dos entradas.
   - Un fichero que existe y no se ha podido leer o validar **nunca se sobrescribe**: si está dañado
-    y no se puede apartar, o no se puede leer (por ejemplo, por permisos), se avisa y la sesión sigue
-    en memoria, sin escribir en él. Cada guardado posterior lo vuelve a intentar desde la relectura:
-    si el impedimento ha desaparecido, escribe (ver «Decisiones de Pedro», R-24).
-  - Si al releer antes de guardar el fichero resulta dañado, se aparta igual que al cargar, se avisa
-    y se escribe uno nuevo con las tablas de la sesión. Al apartarlo, todas las marcas de `tablas`
-    (también las que se leyeron de él al cargar) pasan a la lista de **pendientes**, y lo siguen
-    siendo hasta que se escriba con éxito el fichero nuevo: si esa escritura falla, el siguiente
-    guardado relee (fichero ausente, o el que haya escrito otra ventana) e inserta todas ellas, cada
-    una una sola vez.
+    y no se puede apartar, o no se puede leer (por ejemplo, por permisos), la sesión entera sigue en
+    memoria y no escribe el fichero, aunque el impedimento desaparezca durante la sesión. El aviso de
+    `cargar()` y el de cada `guardar_marca` de esa sesión contienen «Las marcas de esta sesión no se guardarán» (ver
+    «Decisiones de Pedro», R-24). Se vuelve a intentar al abrir de nuevo el programa.
+  - **Una sola ventana** (ver «Datos» de `../diseno.md`): lo que otro programa escriba en el fichero
+    después de `cargar()` se pierde en el siguiente guardado; gana el último que guarda.
 - **Aislamiento de las pruebas:** `tests/conftest.py` define un fixture `autouse` que, en cada test,
   apunta `RECREATIVA_RECORDS`, `XDG_DATA_HOME` y `HOME` a carpetas temporales. Ningún test puede
   escribir en los récords reales de Pedro.
@@ -96,7 +100,8 @@ Lo que usan todas las demás piezas, en `src/recreativa/`:
   función sin argumentos que devuelve segundos y que la App pasa a cada `PantallaJuego`; y
   `almacen`, cualquier objeto con los tres miembros de la interfaz de `Almacen` de «Récords»
   (`cargar()`, `tablas` y `guardar_marca`) (en T-04, por defecto `None`, y ninguna partida guarda;
-  T-08 pone por defecto un `Almacen()` real, llama a `cargar()` al arrancar, lee `tablas` en
+  T-08 pone por defecto un `Almacen(catalogo=catalogo)` real, con el catálogo de la App, llama a
+  `cargar()` al arrancar, lee `tablas` en
   «Récords» y llama a `guardar_marca` al terminar la partida); y `hoy`,
   que añade T-08: una función sin argumentos que devuelve un `datetime.date` (por defecto,
   `datetime.date.today`), de la que sale la fecha con la que se guarda cada marca.
@@ -121,7 +126,8 @@ el reloj se los da la App (`random.SystemRandom` y `time.monotonic`, o los fijos
 prueba con un juego de mentira (`tests/pantallas/juego_falso.py`) que cumple `Juego`, cuenta el tiempo
 recibido y termina con una acción.
 
-- **Disposición**: marco alrededor del tablero; línea de marca (con `marcador()`); línea de ayuda
+- **Disposición**: marco alrededor del tablero; línea de marca (`id="marca"`, con las etiquetas y
+  valores de `marcador()`, que se actualiza tras cada acción y cada avance); línea de ayuda
   corta con las teclas. Cada casilla ocupa 2 columnas. En Derrumbe, la marca y la vista previa van en
   un panel a la derecha del pozo. Comprobado con Textual 8.2.8 en 80×24: Víbora ocupa 62×20 (más
   marca y ayuda, 22 filas), Desminado 34×18 (20 filas) y Derrumbe 22×22 con el panel al lado (23
@@ -144,7 +150,9 @@ recibido y termina con una acción.
   `timer.resume()`: el tiempo detenido no cuenta.
 - **Teclas en la partida**: las de `../diseno.md` («Flujo de pantallas y teclas»): `P` pausa y
   reanuda; `R` y `Esc` piden confirmación (también desde la pausa) y «sí» reinicia con una semilla
-  nueva o vuelve al menú, «no» vuelve a donde estaba; `?` en la partida pausa y abre la ayuda, y
+  nueva o vuelve al menú. **Reiniciar sustituye la `PantallaJuego` por una nueva** (también con `R`
+  en la ventana de fin): no reutiliza la misma con otro juego, para que Textual pare el temporizador
+  de la anterior al retirarla. «No» vuelve a donde estaba; «no» vuelve a donde estaba; `?` en la partida pausa y abre la ayuda, y
   desde la pausa abre la ayuda; en los dos casos, al cerrarla queda en la pausa; si la terminal se
   encoge, pausa con el aviso, y al agrandarla sigue en pausa hasta `P`; si se encoge con la ayuda o
   la confirmación abiertas, al agrandarla se retira solo el aviso y sigue lo que había. Las flechas y las teclas
@@ -177,8 +185,9 @@ a abrir la ventana de fin (`tests/pantallas/test_juego.py`).
   «Sin marcas». `←` y `→` pasan al juego anterior y al siguiente y se paran en los extremos (T-08
   las añade a `teclas.py` para esta pantalla). Las 10 marcas de un juego caben en 80×24. `Esc`
   vuelve al menú.
-- **Aviso al arrancar**: si `cargar()` devuelve un aviso (fichero dañado), se ve en la línea de aviso
-  del menú.
+- **Aviso al arrancar**: si `cargar()` devuelve un aviso (fichero dañado, o ilegible o sin poder
+  apartarlo), se ve en la línea de aviso del menú. Si la sesión no puede guardar (R-24), la ventana
+  de fin muestra «Las marcas de esta sesión no se guardarán» cada vez que una marca no se guarda.
 
 ## Pruebas
 
@@ -220,26 +229,68 @@ a abrir la ventana de fin (`tests/pantallas/test_juego.py`).
   Pulsar `ABAJO` cuando no puede bajar no hace nada: la pieza aún se mueve a los lados hasta el
   siguiente periodo (T-07).
 - **R-22 · Piezas de Derrumbe al aparecer.** Matrices de su caja, filas de arriba abajo (`#`
-  ocupada, `.` libre): I (4×4) `####` / `....` / `....` / `....`; O `.##` / `.##` / `...`;
+  ocupada, `.` libre): I (4×4) `####` / `....` / `....` / `....`; O (2×2) `##` / `##`;
   T `.#.` / `###` / `...`; S `.##` / `##.` / `...`; Z `##.` / `.##` / `...`; J `#..` / `###` /
-  `...`; L `..#` / `###` / `...`. Con la caja desde la columna 3, la O ocupa las columnas 4 y 5
-  (centrada). `GIRAR` gira esa matriz dentro de su caja. La vista previa es la misma matriz, con
-  `VACIA` en las casillas libres (T-07).
+  `...`; L `..#` / `###` / `...` (las cinco últimas, 3×3). La caja aparece en la fila 0, desde la
+  columna 3, salvo la de la O, desde la columna 4: la O ocupa las columnas 4 y 5 (centrada).
+  `GIRAR` gira la matriz en sentido horario dentro de su caja, con la misma regla para las siete
+  formas, sin excepciones: la O, con su caja de 2×2 llena, queda igual (R-33). La vista previa es
+  la misma matriz, con `VACIA` en las casillas libres (T-07).
 - **R-23 · Recuperar el tamaño con algo encima.** Si la terminal se encoge con la ayuda o la
   confirmación abiertas, al recuperar el tamaño se retira solo el aviso y queda la pila que había
   (la ayuda o la confirmación, con la partida detenida). Nada reanuda la partida solo por el cambio
   de tamaño (T-04).
-- **R-24 · Reintentar tras un fichero ilegible.** Cada guardado vuelve a leer el fichero: si ahora
-  es válido, inserta y escribe, con las pendientes; si está dañado y se puede apartar, lo aparta y
-  escribe uno nuevo; si sigue sin poder leerse o apartarse, no lo toca, avisa y sigue en memoria.
-  No hay bloqueo hasta reiniciar (T-02).
+- **R-24 · Fichero ilegible o que no se puede apartar.** Cambia con R-37: como el almacén no
+  vuelve a leer el fichero, no se reintenta durante la sesión. Si al arrancar no se puede leer o no
+  se puede apartar, la sesión entera sigue en memoria y no escribe el fichero, aunque el impedimento
+  desaparezca; se vuelve a intentar al abrir el programa otra vez. El aviso lo dice claro:
+  «Las marcas de esta sesión no se guardarán». Se ve en el menú al arrancar y en la ventana de fin cada vez que una marca
+  no se guarda, y lo comprueban tests de T-02 y T-08.
 - **R-25 · Primer descubrimiento en Desminado.** Solo cuenta la primera apertura efectiva de una
   casilla sin bandera: `DESCUBRIR` sobre una bandera antes de empezar no coloca minas ni arranca el
   cronómetro (T-06).
-- **Cierre de la ronda 2.** Pedro dio su OK a cerrar los bloqueantes R-26, R-27 y R-28 con una
-  revisión corta. La revisión de cierre encontró un bloqueante nuevo, R-37: las marcas pendientes
-  que vienen de un fichero apartado no tienen con qué ordenarse (se relaciona con R-35). R-26, R-27
-  y R-28 siguen abiertos y la especificación vuelve a `/crear-spec`.
+- **R-29 · Lo que dice la línea de marca.** Se comprueba su texto, no solo su sitio: en T-04, con el
+  juego falso, al abrir la partida y tras una acción que cambia `marcador()`; en `test_tamano.py`,
+  con cada juego del catálogo real al abrirlo (incluidos los puntos y las líneas del panel de
+  Derrumbe).
+- **R-30 · El temporizador, comprobado.** Un espía sobre `PantallaJuego.set_interval`, que llama al
+  original, comprueba un registro por partida (también tras reiniciar), con periodo 0,05 y la
+  función `tic`, e invoca la función registrada con el reloj manual para ver que el juego recibe lo
+  que se movió el reloj (T-04). Para que nunca haya dos temporizadores a la vez, reiniciar sustituye
+  la `PantallaJuego` por una nueva y la anterior sale de la pila: Textual para sus temporizadores al
+  retirarla (T-04; `R` en la ventana de fin, T-08).
+- **R-31 · «Salir» en el recorrido.** El recorrido de T-08, tras ver la marca en «Récords», vuelve al
+  menú, elige «Salir» con `Pilot`, comprueba que la primera App ha terminado y abre la segunda con la
+  misma ruta de récords, donde sigue viendo la marca.
+- **R-32 · T-02 sigue dependiendo de T-01.** El hito 1 se hace con paralelismo 1, así que quitar la
+  dependencia no permite hacer T-01 y T-02 a la vez; y T-02, crítica, se beneficia de tener la base y
+  `test_capas.py`.
+- **R-33 · La O gira sin excepción.** La O tiene su propia caja de 2×2 (`##` / `##`) desde la
+  columna 4: ocupa las mismas columnas que antes y girarla la deja igual con la regla común. El test
+  parametrizado de giro cubre las siete formas con la misma regla (R-22, T-07).
+- **R-34 · Escribir tras un fichero ilegible.** La resolvieron R-37 y R-24: sin relectura no hay
+  reintento en la sesión, y `../diseno.md` («Datos») y este documento («Récords» y R-24) dicen lo
+  mismo: la sesión entera no escribe el fichero y se vuelve a intentar al abrir el programa.
+- **R-35 · Validar las tablas al cargar.** `Almacen(ruta=None, catalogo=None)`; con `None` usa
+  `CATALOGO`, y la App le pasa el suyo. En los juegos del catálogo, una tabla desordenada no es
+  fichero dañado: se ordena al cargar según su `menor_es_mejor`, y en un empate va delante la fecha
+  más antigua; la estructura, las fechas, las marcas y más de 10 entradas siguen siendo fichero
+  dañado. Los juegos desconocidos se validan igual salvo el orden y se conservan y escriben tal cual.
+  Lo prueba T-02 con un catálogo de prueba de los dos sentidos.
+- **R-36 · Tiempo al cambiar de pieza en Derrumbe.** `SOLTAR` fija la pieza y la siguiente empieza
+  con el acumulador a 0 (un periodo completo). En la caída automática, `avanzar` consume el tiempo de
+  periodo en periodo: en cada uno la pieza baja una fila o, si no puede, se fija, se borran líneas,
+  sale la siguiente y se recalcula el periodo; lo que sobra sigue contando para la pieza nueva con el
+  periodo nuevo, así que un `avanzar` largo equivale a muchos cortos. `ABAJO` no toca el acumulador
+  (T-07).
+- **R-37 · Una sola ventana** (también resuelve R-27). La revisión de cierre de la ronda 2 vio que
+  las marcas pendientes que venían de un fichero apartado no tenían con qué ordenarse. Pedro decide
+  que el almacén funciona con una sola ventana: lee el fichero al arrancar y, al guardar, escribe lo
+  que tiene en memoria, sin volver a leer. Si el programa se abre dos veces a la vez, gana el último
+  que guarde: es una limitación conocida («Datos» y «Riesgos» de `../diseno.md`). Se mantienen el
+  apartado del fichero dañado sin sobrescribirlo (`-2`, `-3`…), la escritura atómica y las marcas en
+  memoria cuando no se puede escribir, que entran en el siguiente guardado que funcione. Desaparecen
+  la relectura, la lista de pendientes y el fichero dañado al releer (T-02).
 
 ## Validación funcional
 
@@ -250,7 +301,7 @@ a abrir la ventana de fin (`tests/pantallas/test_juego.py`).
 - ✅ Ningún test escribe en los récords reales — `uv run --frozen pytest tests/test_aislamiento.py`
 - ✅ Interfaz `Juego`, catálogo y mapa de teclas — `uv run --frozen pytest tests/test_base.py`
 - ✅ Tabla de récords: top 10, empates y marca 0 — `uv run --frozen pytest tests/reglas/test_records.py`
-- ✅ Almacén: ruta, formato, ausente, dañado, no escribible y relectura — `uv run --frozen pytest tests/test_almacen.py`
+- ✅ Almacén: ruta, formato, ausente, dañado, ilegible, no escribible y una sola ventana — `uv run --frozen pytest tests/test_almacen.py`
 - ✅ App y menú, teclas de Textual desactivadas y terminal pequeña — `uv run --frozen pytest tests/pantallas/test_menu.py`
 - ✅ Pantalla de juego: temporizador, pausa, confirmación, ayuda y, al acabar, temporizador detenido y ventana de fin abierta — `uv run --frozen pytest tests/pantallas/test_juego.py`
 - ✅ Reglas de Víbora — `uv run --frozen pytest tests/reglas/test_serpiente.py`

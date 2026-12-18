@@ -1,6 +1,6 @@
 # Lo escribe «menairos spec»: no se edita a mano.
 version = 1
-fase_actual = 8
+fase_actual = 9
 
 [fase.1]
 estado = "cerrada"
@@ -31,6 +31,5 @@ estado = "cerrada"
 resumen = "Hito 0 entorno; hito 1 «Tres clásicos con récords»: plataforma + serpiente, buscaminas y bloques en 8 tareas como máximo (récords crítica), demo con 4 ✅ y 7 👁; hito 2 «Marcianos»: primero decisión escrita sobre teclas mantenidas, después marcianos; mejoras (dificultad, iniciales, ratón, sonido) en abiertas.md, sin hito, se deciden al cerrar el hito 1; el almacén del hito 1 es de una sola ventana (lee solo al arrancar)"
 
 [fase.8]
-estado = "a_revisar"
-resumen = "Hito 1 «Tres clásicos con récords» especificado: contratos comunes en hito-1.md (Juego, Celda con FORMA_I..L y paleta propia, catálogo con Víbora/Desminado/Derrumbe, teclas, Almacen sin pérdida de datos, reloj inyectado, pantallas) y 8 tareas con criterios comprobables sin red ni terminal (T-01 y T-04 delicadas, T-02 crítica); 17 ✅ y 7 👁"
-por = [5]
+estado = "cerrada"
+resumen = "Hito 1 «Tres clásicos con récords»: contratos comunes en hito-1.md y 8 tareas (T-01 y T-04 delicadas, T-02 crítica); almacén de una sola ventana (lee al arrancar, escribe toda la memoria sin releer, ilegible o no apartable: la sesión no guarda y lo avisa), Almacen(ruta, catalogo) que ordena al cargar las tablas desordenadas de juegos conocidos; reiniciar sustituye la PantallaJuego; O con caja 2×2; tiempo heredado en Derrumbe; decisiones R-18 a R-37 anotadas; 17 ✅ y 7 👁"
