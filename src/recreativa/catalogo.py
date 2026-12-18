@@ -7,6 +7,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from recreativa.reglas.juego import Accion, Juego
+from recreativa.reglas.serpiente import Serpiente
 
 
 @dataclass(frozen=True)
@@ -36,5 +37,19 @@ class EntradaJuego:
     """De marca a texto para mostrar."""
 
 
-CATALOGO: tuple[EntradaJuego, ...] = ()
+def formato_puntos(marca: int) -> str:
+    """«1 punto» o «N puntos» (también «0 puntos»): Víbora y Derrumbe (V2 R-20)."""
+    return "1 punto" if marca == 1 else f"{marca} puntos"
+
+
+CATALOGO: tuple[EntradaJuego, ...] = (
+    EntradaJuego(
+        id="serpiente",
+        nombre="Víbora",
+        crear=Serpiente,
+        menor_es_mejor=False,
+        teclas=(),
+        formato_marca=formato_puntos,
+    ),
+)
 """Los juegos, en el orden del menú, con ids únicos."""

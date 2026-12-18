@@ -1,0 +1,44 @@
+tarea: T-05
+decisiones:
+  - id: T-05-D1
+    decision: "`Serpiente.marca` es `None` mientras se juega y los puntos (también 0) al terminar. `formato_puntos` («1 punto» y «N puntos», también «0 puntos») vive en `catalogo.py`, para que T-07 lo reutilice."
+    motivo: "El protocolo `Juego` dice «`None` si no la hay», y la marca de una partida sin terminar no existe todavía; la spec pide `marca` igual a los puntos al chocar. Las reglas no pueden importar `catalogo` (T-01), así que el formato no puede estar en `reglas/serpiente.py`."
+    alternativas:
+      - "`marca` igual a los puntos siempre."
+      - "`formato_puntos` en `reglas/` y `catalogo.py` lo importa."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "No contradice la spec y la ventana de fin (T-08) solo lee `marca` con la partida terminada."
+
+  - id: T-05-D2
+    decision: "El tiempo se acumula con una tolerancia de 1e-9 s: se da un paso mientras `acumulado + 1e-9 >= 0,125`. Al terminar la partida se descarta el tiempo sobrante."
+    motivo: "En coma flotante, diez avances de 0,0125 s suman 0,12499999999999999 y no darían el paso que sí dan 0,125 s de golpe; con la tolerancia, un avance largo equivale a muchos cortos."
+    alternativas:
+      - "Comparar sin tolerancia."
+      - "Contar el tiempo en enteros (microsegundos)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "El error posible es de una milmillonésima de segundo, invisible para quien juega, y lo cubre un test."
+
+  - id: T-05-D3
+    decision: "`Serpiente` lanza `ValueError` si `columnas < 4` o `filas < 1`. La comida se elige con `random.Random(semilla).choice` entre las casillas libres en orden de filas."
+    motivo: "Con menos de 4 columnas el cuerpo inicial no cabe a la izquierda de la cabeza; el orden fijo de las libres hace que la misma semilla dé la misma comida."
+    alternativas:
+      - "Aceptar cualquier tamaño y dejar que el cuerpo salga del tablero."
+      - "Elegir la comida con `randrange` y repetir si está ocupada."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Solo afecta a tamaños que el juego real (30×18) no usa; el mínimo cubre el tablero de 4×2 de la spec."
+
+  - id: T-05-D4
+    decision: "Las pruebas que necesitan la comida en un sitio fijo la colocan con `_comida`; la victoria en 4×2 se prueba sin tocar nada, con una serpiente que recorre un ciclo por las ocho casillas con varias semillas."
+    motivo: "Colocar la comida a mano hace deterministas el crecimiento, el choque consigo misma y la regla de la cola; el ciclo comprueba la victoria solo con la interfaz pública."
+    alternativas:
+      - "Buscar semillas cuya comida caiga en el sitio que cada test necesita."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es una ayuda de los tests; el comportamiento con comida al azar lo cubren los tests de las 200 semillas."
