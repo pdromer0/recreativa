@@ -33,3 +33,6 @@ resumen = "Hito 0 entorno; hito 1 «Tres clásicos con récords»: plataforma + 
 [fase.8]
 estado = "cerrada"
 resumen = "Hito 1 «Tres clásicos con récords»: 8 tareas (T-01 y T-04 delicadas, T-02 crítica); la pantalla de juego es una tabla de estados (en marcha, detenida, terminada) con poner al día y fin como pasos, que T-04 recorre con un test parametrizado (temporizador pausado en los tests de teclas); si poner al día termina el juego, manda el fin; con «Agranda la terminal» no responde ninguna tecla; decisiones hasta V2 R-35 anotadas; informe sin abiertos"
+
+[hito.1]
+aprobado = "2026-12-18"
