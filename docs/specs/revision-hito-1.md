@@ -1,6 +1,6 @@
 # Revisión del hito 1 — Tres clásicos con récords
 
-> **Estado:** 2026-12-18, ronda 1. La escribe el revisor de `/validar-spec`.
+> **Estado:** 2026-12-18, ronda 2. La escribe el revisor de `/validar-spec`.
 
 ## Bloqueantes
 
@@ -16,6 +16,12 @@
   **Cambio:** Encargar a T-06 un auxiliar de pruebas que devuelva las coordenadas de las minas de una partida ya iniciada y reutilizarlo en T-08 sin ampliar el protocolo común. **Estado:** resuelto
 - **R-06** · `docs/specs/hito-1.tareas.yaml` § T-02 — La prueba de fichero ausente exige que no se cree la carpeta y la de primer guardado exige que se cree. La ruta predeterminada del fixture es `tmp_path / "records.json"`, cuya carpeta ya existe antes de ambas pruebas. Con esa preparación no se puede demostrar ninguno de los dos comportamientos.
   **Cambio:** Usar en esos casos una ruta explícita bajo una subcarpeta inicialmente inexistente de `tmp_path` y comprobar su existencia antes y después de cada operación. **Estado:** resuelto
+- **R-21** · `docs/specs/hito-1.tareas.yaml` § T-04 — La corrección de R-09 introduce una comprobación incompatible con el marcador nuevo. Tras la acción, el texto visible debe contener «5» y no el valor anterior «0», pero el mismo marcador muestra «Tiempo» con «0,0» mientras el reloj manual siga quieto. Buscar «0» en toda la línea falla aunque los puntos se actualicen correctamente.
+  **Cambio:** Comprobar cada valor junto a su etiqueta. Tras la acción, exigir «Puntos» con valor «5» y «Tiempo» con valor «0,0». Tras el avance, exigir «Tiempo» con valor «0,5». **Estado:** abierto
+- **R-22** · `docs/specs/hito-1.tareas.yaml` § T-08 — La corrección de R-20 exige descubrir las casillas ocultas «sin volver a pasar por las que abrió una cascada». T-06 solo permite mover el cursor con flechas y la primera apertura protege las ocho vecinas, por lo que la cascada inicial abre todas las casillas por las que el cursor puede salir. Si la prohibición incluye el desplazamiento, el recorrido ganador no puede continuar.
+  **Cambio:** Permitir que el cursor atraviese cualquier casilla y limitar la prohibición a pulsar `space` sobre una casilla ya descubierta. **Estado:** abierto
+- **R-23** · `docs/specs/hito-1.tareas.yaml` § T-02 — La corrección de R-06 exige que el primer guardado cree una subcarpeta inexistente y, en el mismo criterio, que conserve los juegos desconocidos tal como se leyeron. En esa ruta no puede haber un fichero previo del que leerlos. La conservación ya tiene un criterio independiente con un fichero preparado.
+  **Cambio:** Limitar el criterio de primer guardado a la creación de la carpeta, la escritura y la lectura posterior. Dejar la conservación de juegos desconocidos en su prueba independiente. **Estado:** abierto
 
 ## Mejoras
 
@@ -37,6 +43,16 @@
   **Cambio:** Distinguir la comprobación de las rutas predeterminadas de la garantía sobre toda la batería y añadir una prueba que detecte la captura de la ruta antes de aplicar el fixture. **Estado:** descartado: `ruta()` se calcula al usarla, no al importar, así que no hay ruta capturada antes del fixture
 - **R-15** · `docs/specs/hito-1.md` § Validación funcional — La demo pide conseguir una marca y verla al reabrir, pero una marca de cero o una que no supere la décima de una tabla llena no se guarda. El paso puede fallar aunque CU-08 y CU-09 funcionen correctamente.
   **Cambio:** Pedir una marca que haya mostrado «Nuevo récord: puesto N» y anotar juego, valor y fecha antes de cerrar. **Estado:** resuelto
+- **R-24** · `docs/diseno.md` § Datos — R-17 sigue parcialmente sin resolver. «Escritura» garantiza que el siguiente guardado correcto incluye las marcas que no se pudieron escribir antes. «Almacén de récords» y V1 R-37 de `docs/specs/hito-1.md` repiten esa garantía sin la excepción que ya establece V3 R-17 y prueba T-02.
+  **Cambio:** Precisar en los tres pasajes que solo se recuperan las marcas que sigan entre las diez mejores de su juego. **Estado:** abierto
+- **R-25** · `docs/hitos.md` § Demo funcional — R-15 sigue sin resolver en el paso 8 de esta demo. Basta con conseguir una marca y buscarla al reabrir, aunque sea cero o quede fuera de la tabla. La validación funcional de `docs/specs/hito-1.md` ya exige que aparezca «Nuevo récord: puesto N».
+  **Cambio:** Aplicar al paso 8 la misma condición y anotar juego, marca y fecha antes de cerrar. **Estado:** abierto
+- **R-26** · `docs/specs/hito-1.tareas.yaml` § T-04 — La matriz comprueba `Tablero.tapado` y el registro del juego, pero ningún criterio exige comprobar que el widget deje de dibujar las casillas cuando está tapado. Un indicador que cambia sin modificar el dibujo supera esas pruebas y deja incumplido CU-04 cuando la superpuesta permite ver el fondo.
+  **Cambio:** Con un tablero falso de contenido reconocible, comprobar que al detener la partida desaparecen sus dibujos del contenido renderizado y que al reanudar vuelven a aparecer. **Estado:** abierto
+- **R-27** · `docs/specs/hito-1.tareas.yaml` § T-06 — El criterio del marcador solo exige el tiempo inicial «0,0 s». La prueba de victoria comprueba la marca final y la de R-09 usa el juego falso. Un `Buscaminas.marcador()` que devuelva siempre «0,0 s» puede superar ambas aunque el cronómetro visible de CU-03 esté congelado.
+  **Cambio:** Tras la primera apertura efectiva, avanzar 1,25 s y comprobar que `marcador()` muestra «1,2 s» durante la partida. **Estado:** abierto
+- **R-28** · `docs/specs/hito-1.tareas.yaml` § T-04 — La tabla exige abrir la ayuda desde la partida y la pausa, pero su prueba comprueba la pila y el estado sin leer el contenido. T-03 solo comprueba el texto desde el menú. Una ayuda de pausa vacía o correspondiente a otro juego pasaría las comprobaciones automáticas de CU-02.
+  **Cambio:** Abrir la ayuda desde ambos estados con un juego que tenga una tecla propia y comparar el texto visible con la ayuda de su entrada de catálogo. **Estado:** abierto
 
 ## Preguntas para Pedro
 
@@ -46,6 +62,8 @@
   **Cambio:** Recomiendo que prevalezca el límite de diez y que la recuperación incluya únicamente las marcas pendientes que sigan clasificadas. Añadir una prueba de expulsión antes de recuperar la escritura. **Estado:** resuelto
 - **R-18** · `docs/specs/hito-1.md` § Estados de la partida — El estado terminada exige que el tablero quede visible. «Fin de partida y récords» y T-08 solamente exigen que la ventana no tape el tablero en Desminado. En Víbora el marco ocupa 62 de las 80 columnas, lo que deja 18 para un panel lateral con el título, la marca, el puesto y el aviso.
   **Cambio:** Recomiendo exigir que el tablero quede destapado en los tres juegos y reservar la obligación de que la ventana no se solape con él para Desminado. **Estado:** resuelto
+- **R-29** · `docs/specs/hito-1.tareas.yaml` § T-07 — Al trasladar el panel de Derrumbe en R-19 queda sin decidir si la vista previa se tapa durante la pausa. CU-04 de `docs/producto.md` justifica ocultar el tablero para impedir pensar la jugada con el tiempo parado. La vista previa muestra la pieza siguiente fuera del tablero y T-04 solo exige tapar `Tablero`.
+  **Cambio:** Recomiendo ocultar también la vista previa siempre que la partida esté detenida y comprobar en T-07 que reaparece al reanudar. **Estado:** abierto
 
 ## Predicción de paradas
 
