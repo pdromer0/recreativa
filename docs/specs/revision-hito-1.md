@@ -1,6 +1,6 @@
 # Revisión del hito 1 — Tres clásicos con récords
 
-> **Estado:** 2026-12-18, ronda 1. La escribe el revisor de `/validar-spec`.
+> **Estado:** 2026-12-18, ronda 2. La escribe el revisor de `/validar-spec`.
 
 ## Bloqueantes
 
@@ -18,6 +18,12 @@
   **Cambio:** definir un sufijo incremental para las colisiones, exigir que nunca se sustituya una copia existente y probar dos apartados con la misma hora inyectada. **Estado:** resuelto
 - **R-07** · `docs/specs/hito-1.tareas.yaml` § T-02 — La prueba de marcas pendientes exige guardarlas «sin duplicados», pero el formato solo identifica una marca por puntuación y fecha. Dos partidas legítimas pueden tener ambos valores iguales y `insertar` admite empates. Eliminar duplicados por esos campos perdería partidas válidas.
   **Cambio:** distinguir las operaciones pendientes de las entradas ya persistidas, conservar la multiplicidad de marcas iguales y probar dos partidas idénticas en fecha y puntuación, con fallo de escritura y posterior recuperación. **Estado:** resuelto
+- **R-26** · `docs/specs/hito-1.md` § Aplicación y menú — El contrato de `almacen` admite cualquier objeto con `guardar_marca`, pero T-08 necesita llamar a `cargar()` al arrancar y consultar `tablas` al abrir «Récords». Un espía que cumpla el contrato declarado puede provocar una excepción antes de iniciar la partida. R-19 no resolvió el contrato de la inyección.
+  **Cambio:** exigir al almacén inyectado en T-08 los tres miembros de la interfaz y adaptar el espía de T-04 para que los implemente. **Estado:** abierto
+- **R-27** · `docs/specs/hito-1.tareas.yaml` § T-02 — La recuperación tras apartar un fichero dañado puede perder marcas. Si se carga una tabla válida, el fichero se daña, se aparta y falla la escritura del nuevo, en el siguiente guardado el fichero está ausente. Insertar solo las pendientes en lo releído pierde las marcas anteriores que estaban en memoria. Las pruebas de fichero dañado y escritura fallida cubren esos sucesos por separado.
+  **Cambio:** conservar la tabla que debe reconstruirse hasta que se complete la escritura y probar la secuencia completa, comprobando que se recuperan las marcas anteriores y las nuevas con su multiplicidad. **Estado:** abierto
+- **R-28** · `docs/specs/hito-1.tareas.yaml` § T-08 — R-04 sigue parcialmente pendiente. El criterio reutiliza la prueba de T-04, cuyo juego falso solo tiene que registrar acciones y tiempo y terminar con `SOLTAR`. Ninguna de las dos tareas exige que la partida abandonada tenga puntos ni comprueba que las tablas permanezcan intactas. Un guardado condicionado a tener puntos podría pasar ambas pruebas.
+  **Cambio:** dar puntos al juego falso antes de abandonar y comprobar tanto la ausencia de llamadas como la igualdad de las tablas antes y después, en las cuatro combinaciones de acción y estado. **Estado:** abierto
 
 ## Mejoras
 
@@ -41,6 +47,14 @@
   **Cambio:** ampliar los casos parametrizados a estructuras incorrectas, campos obligatorios ausentes, fechas inexistentes y valores booleanos usados como enteros. **Estado:** resuelto
 - **R-17** · `docs/specs/hito-1.tareas.yaml` § T-08 — El recorrido comprueba la fecha de hoy con una App nueva, pero la App solo permite inyectar el reloj monotónico. Si cambia el día entre el guardado y la comprobación, puede fallar una ejecución correcta.
   **Cambio:** fijar la fecha local mediante una función sustituible en la prueba o capturar la fecha de la operación de guardado para comprobarla al reabrir. **Estado:** resuelto
+- **R-29** · `docs/specs/hito-1.tareas.yaml` § T-04 — La prueba de tamaño comprueba las regiones de la línea de marca y de la ayuda, pero no su contenido. CU-03 exige ver la marca en curso. Una línea vacía o que conserve el valor inicial puede ocupar la región correcta y superar las pruebas.
+  **Cambio:** comprobar el texto visible de `marcador()` al abrir la partida y después de una acción o avance que lo cambie, incluidos los valores del panel de Derrumbe. **Estado:** abierto
+- **R-30** · `docs/specs/hito-1.tareas.yaml` § T-04 — R-20 eliminó la exigencia de esperar un tic, pero ninguna prueba comprueba que se registre un único `set_interval(0.05, self.tic)` por partida. Un temporizador con otro periodo o con una función equivocada puede superar las llamadas manuales a `tic()` y las comprobaciones de `pause()` y `resume()`.
+  **Cambio:** registrar con un espía las llamadas a `set_interval` de `PantallaJuego`, comprobar su número, periodo y función, e invocar la función registrada con el reloj manual. **Estado:** abierto
+- **R-31** · `docs/specs/hito-1.tareas.yaml` § T-08 — El recorrido de CU-09 crea una App nueva para comprobar la persistencia, pero no exige cerrar la primera mediante «Salir» después de conseguir la marca. T-03 prueba «Salir» antes de conectar el almacén. Un borrado al ejecutar esa opción podría pasar las dos pruebas.
+  **Cambio:** cerrar la primera App eligiendo «Salir» con `Pilot`, comprobar que termina y abrir la segunda con la misma ruta de récords. **Estado:** abierto
+- **R-32** · `docs/specs/hito-1.tareas.yaml` § T-02 — `depende_de: [T-01]` obliga a esperar a la interfaz de juegos, el catálogo y las teclas. Según «Componentes» de `docs/diseno.md`, la tabla solo depende de la biblioteca estándar y el almacén de esa tabla y la biblioteca estándar. La dependencia explícita en los criterios es ejecutar `test_capas.py`, creado por T-01.
+  **Cambio:** trasladar la comprobación conjunta de capas a la integración de ambas tareas y quitar la dependencia si T-02 no utiliza código de T-01. **Estado:** abierto
 
 ## Preguntas para Pedro
 
@@ -52,6 +66,10 @@
   **Cambio:** comprobar de forma determinista la llamada a `tic()`, el estado de pausa del temporizador y la referencia de reanudación. Dejar cualquier espera real como prueba complementaria sin exigir que se produzca un tic en un plazo concreto. **Estado:** resuelto
 - **R-21** · `docs/specs/hito-1.tareas.yaml` § T-07 — `ABAJO` debe no hacer nada si no cabe, pero también se dice que una pieza se fija cuando le toca bajar y no puede. No se distingue en esa segunda regla la bajada manual de la automática.
   **Cambio:** establecer que solo la caída automática bloqueada y `SOLTAR` fijan la pieza. Probar que pulsar `ABAJO` contra el suelo todavía permite moverla antes del próximo periodo. **Estado:** resuelto
+- **R-33** · `docs/specs/hito-1.md` § Decisiones de Pedro — R-22 fija la O en las dos primeras filas de las columnas 1 y 2 de una caja de 3×3 y exige girar esa matriz. Un giro horario la desplaza a las dos últimas filas. T-07 exige a la vez que la O no cambie y que se compruebe el giro de la matriz para cada forma.
+  **Cambio:** hacer explícita la excepción de la O en R-22 y en la prueba parametrizada. Recomiendo que `GIRAR` conserve exactamente sus cuatro coordenadas. **Estado:** abierto
+- **R-34** · `docs/diseno.md` § Datos — R-24 establece en `docs/specs/hito-1.md` que cada guardado reintenta la lectura y puede volver a escribir durante la sesión. «Lectura» de diseño todavía dice que, si no se puede leer o apartar el fichero, la sesión sigue en memoria «sin escribir en él». T-02 remite a ambos textos.
+  **Cambio:** mantener la decisión de R-24 y limitar expresamente la prohibición de escritura en diseño al tiempo durante el que siga siendo imposible leer o apartar el fichero. **Estado:** abierto
 
 ## Predicción de paradas
 
@@ -63,3 +81,7 @@
   **Cambio:** ¿Debe T-02 bloquear la escritura hasta reiniciar el programa o reintentar en cada guardado? Recomiendo reintentar la lectura y permitir la escritura únicamente tras validar el fichero existente o apartarlo sin pérdida, con una prueba de recuperación de permisos. **Estado:** resuelto
 - **R-25** · `docs/specs/hito-1.tareas.yaml` § T-06 — El primer `DESCUBRIR` coloca las minas e inicia el cronómetro, pero `DESCUBRIR` sobre una bandera no hace nada. Se permite marcar antes de descubrir y no se fija si ese intento consume la protección de la primera casilla.
   **Cambio:** ¿Cuenta como primer descubrimiento pulsar espacio sobre una bandera? Recomiendo que solo cuente la primera apertura efectiva de una casilla sin bandera y comprobar que el intento anterior no coloca minas ni inicia el cronómetro. **Estado:** resuelto
+- **R-35** · `docs/specs/hito-1.tareas.yaml` § T-02 — Se exige conservar los juegos desconocidos y considerar dañado un fichero con una lista desordenada. El JSON de `docs/diseno.md` no guarda el sentido de comparación y `guardar_marca` solo recibe el del juego que se está guardando. Para un identificador desconocido falta el dato que permite validar el orden.
+  **Cambio:** ¿Qué validación se aplica a las tablas de juegos desconocidos? Recomiendo validar su estructura, fechas, marcas y límite de diez entradas, conservar su orden y comprobar el sentido de ordenación solo para los juegos conocidos. **Estado:** abierto
+- **R-36** · `docs/specs/hito-1.tareas.yaml` § T-07 — Se especifican la acumulación de tiempo y la fijación inmediata con `SOLTAR`, pero falta decidir qué ocurre con el tiempo acumulado al cambiar de pieza. Con 0,79 s acumulados y un periodo de 0,8 s, la pieza siguiente podría bajar tras 0,01 s o tras 0,8 s. También falta determinar si un `avanzar` que fija una pieza consume el tiempo sobrante en la siguiente.
+  **Cambio:** ¿Qué tiempo hereda la pieza nueva tras `SOLTAR` y tras una fijación automática? Recomiendo reiniciar el acumulador con `SOLTAR` y consumir el tiempo sobrante de una caída automática en la pieza siguiente, aplicando el periodo actualizado. **Estado:** abierto
