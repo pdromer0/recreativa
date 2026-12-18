@@ -33,6 +33,8 @@ class Recreativa(App[None], inherit_bindings=False):
         self.ultimo_juego: EntradaJuego | None = None
         self._menu_abierto = False
         self._aviso: PantallaPequena | None = None
+        self._tamano = Size(ANCHO_MINIMO, ALTO_MINIMO)
+        """El último tamaño de terminal que se ha visto."""
 
     def on_mount(self) -> None:
         self.push_screen(Menu(self.catalogo, self.abrir_juego))
@@ -43,17 +45,22 @@ class Recreativa(App[None], inherit_bindings=False):
         # `self.size` aún no tiene el tamaño nuevo: la App lo actualiza después.
         self._ajustar_aviso(evento.size)
 
+    def _aviso_visible_otra_vez(self) -> None:
+        """El aviso vuelve a estar arriba (se cerró lo que había encima): ¿ya cabe?"""
+        self._ajustar_aviso(self._tamano)
+
     def abrir_juego(self, entrada: EntradaJuego) -> None:
         """Elegir un juego en el menú. En T-03 solo guarda la entrada elegida."""
         self.ultimo_juego = entrada
 
     def _ajustar_aviso(self, tamano: Size) -> None:
         """Pone «Agranda la terminal» encima de todo si no cabe, y lo quita si cabe."""
+        self._tamano = tamano
         if not self._menu_abierto:
             return
         if tamano.width < ANCHO_MINIMO or tamano.height < ALTO_MINIMO:
             if self._aviso is None:
-                self._aviso = PantallaPequena()
+                self._aviso = PantallaPequena(self._aviso_visible_otra_vez)
                 self.push_screen(self._aviso)
         elif self._aviso is not None and self.screen is self._aviso:
             self._aviso = None

@@ -534,3 +534,30 @@ a abrir la ventana de fin (`tests/pantallas/test_juego.py`).
   fichero que el siguiente arranque apartaba; un id imposible bloqueaba los guardados; aviso
   de pendientes; enlaces; descriptor; `~` y rutas relativas. Sin cambio: el aviso de carga
   repetido si se guarda antes de cargar (uso no previsto). Segunda revisión ligera, limpia.
+
+### T-03 · Aplicación, menú y terminal pequeña
+
+- **Qué se hizo:** `app.py` (`Recreativa(App, inherit_bindings=False)` con `ENABLE_COMMAND_PALETTE =
+  False`; parámetros `catalogo`, `semilla` y `reloj`; `abrir_juego`, `ultimo_juego`; `main()`),
+  `__main__.py`, el script `recreativa` en `pyproject.toml` y `pantallas/` (`menu.py`,
+  `ayuda.py`, `pequena.py`). Tests: `tests/pantallas/test_menu.py` (48).
+- **Para las tareas siguientes:** `Menu(catalogo, abrir_juego)` guarda la selección en
+  `Menu.seleccion` (índice; la última opción es «Salir») y tiene la línea `#aviso`, vacía, sin
+  método para escribirla (la usa T-08). `PantallaAyuda(entrada)` es la ayuda: T-04 la abre con
+  `push_screen` desde la partida. «Agranda la terminal» es `PantallaPequena`, una pantalla que la
+  App apila con `ANCHO_MINIMO`×`ALTO_MINIMO` (80×24) y retira sola; no tiene teclas ni foco, así
+  que nada llega a las pantallas de debajo. Si hay otra encima, se retira al quedar arriba. T-04
+  añade `almacen` y T-08 `hoy`; T-04 cambia `abrir_juego` para abrir la partida.
+- **Textual 8.2.8:** el `on_resize` de la App corre antes de que `self.size` cambie: se usa
+  `event.size`. `ctrl+c` sin quitar los enlaces de la App solo muestra una notificación, y
+  `ctrl+q` cierra: el test de teclas mira ambas (`app._notifications`).
+- **Decisiones:** 5, todas del agente, en `hito-1/decisiones/T-03.yaml` (solo tres parámetros de
+  la App, el aviso como pantalla, `event.size`, el menú sin widgets con foco, la línea de aviso).
+- **Versiones incorrectas comprobadas:** App sin `inherit_bindings=False` (falla `ctrl+q` y
+  `ctrl+c`); `ENABLE_COMMAND_PALETTE = True` (`ctrl+p`); selección que da la vuelta, hacia
+  abajo y hacia arriba; `?` sobre «Salir» que abre ayuda; aviso que no se retira; umbral de alto
+  23; `reloj` por defecto `time.time`; aviso que no se retira al quedar arriba. Cada una hizo
+  fallar su test. `tab` y `shift+tab` no se pueden distinguir: el menú no tiene widgets con foco.
+- **Revisión propia** (`/code-review medium`): 3 hallazgos. Corregido 1: un aviso con otra
+  pantalla encima no se retiraba al cerrarla con la terminal ya grande. Sin cambio: `?` sobre
+  «Salir» no hace nada (lo pide la spec) y el tamaño al montar (los tests con 60×20 lo cubren).

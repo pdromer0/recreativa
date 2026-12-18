@@ -11,7 +11,7 @@ decisiones:
     por_que_no_escalo: "Es el alcance que fijan los criterios de aceptación de la tarea; añadir los otros dos es compatible hacia delante."
 
   - id: T-03-D2
-    decision: "«Agranda la terminal» es una pantalla (`PantallaPequena`) que la App apila encima de todo, sin teclas ni widgets con foco; se retira solo si es la de arriba."
+    decision: "«Agranda la terminal» es una pantalla (`PantallaPequena`) que la App apila encima de todo, sin teclas ni widgets con foco; se retira solo si es la de arriba; si hay otra encima, lo hace cuando el aviso vuelve a quedar arriba (`on_screen_resume`)."
     motivo: "Una pantalla en la pila detiene las teclas de las de debajo (V2 R-33) sin que cada pantalla tenga que mirar el tamaño, y es lo que dice «Estados de la partida» (abrir el aviso encima; al agrandar queda lo de debajo). Si hubiera otra encima del aviso, se espera a que quede arriba antes de retirarlo, para no sacar una pantalla ajena."
     alternativas:
       - "Un widget en una capa de la App, con un filtro de teclas en cada pantalla."

@@ -350,6 +350,34 @@ async def test_agrandar_con_la_ayuda_debajo_retira_solo_el_aviso() -> None:
         assert len(app.screen_stack) == 3
 
 
+async def test_si_algo_se_abre_encima_del_aviso_se_retira_al_quedar_arriba() -> None:
+    app = Recreativa(catalogo=CATALOGO_PRUEBA)
+    async with app.run_test(size=(60, 20)) as pilot:
+        await pilot.pause()
+        assert _se_ve_el_aviso(app)
+        await app.push_screen(PantallaAyuda(UNO))
+        await pilot.resize_terminal(80, 24)
+        await pilot.pause()
+        # Con la ayuda arriba, el aviso espera debajo.
+        assert isinstance(app.screen, PantallaAyuda)
+        assert len(app.screen_stack) == 4
+        await pilot.press("escape")
+        await pilot.pause()
+        assert app.screen is _menu(app)
+        assert len(app.screen_stack) == 2
+
+
+async def test_si_algo_se_cierra_con_la_terminal_aun_pequena_sigue_el_aviso() -> None:
+    app = Recreativa(catalogo=CATALOGO_PRUEBA)
+    async with app.run_test(size=(60, 20)) as pilot:
+        await pilot.pause()
+        await app.push_screen(PantallaAyuda(UNO))
+        await pilot.press("escape")
+        await pilot.pause()
+        assert _se_ve_el_aviso(app)
+        assert len(app.screen_stack) == 3
+
+
 TECLAS_CON_AVISO = [
     "down",
     "up",

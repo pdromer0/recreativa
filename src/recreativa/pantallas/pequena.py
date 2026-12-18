@@ -1,5 +1,7 @@
 """El aviso «Agranda la terminal», por encima de todo (V2 R-33)."""
 
+from collections.abc import Callable
+
 from textual.app import ComposeResult
 from textual.screen import Screen
 from textual.widgets import Static
@@ -19,6 +21,14 @@ class PantallaPequena(Screen[None], inherit_bindings=False):
         height: auto;
     }
     """
+
+    def __init__(self, al_reanudar: Callable[[], None]) -> None:
+        super().__init__()
+        self._al_reanudar = al_reanudar
+
+    def on_screen_resume(self) -> None:
+        """Vuelve a estar arriba, porque se cerró lo que se abrió encima."""
+        self._al_reanudar()
 
     def compose(self) -> ComposeResult:
         yield Static(TEXTO, id="pequena", markup=False)
