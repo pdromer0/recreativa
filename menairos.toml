@@ -41,3 +41,6 @@ critica = { modelo = "opus", esfuerzo = "high" }
 [modulos]
 orquestador = "piloto"
 auto_merge = "piloto"
+
+[guardarrailes]
+sesiones_dia = 20
