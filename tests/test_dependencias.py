@@ -36,8 +36,8 @@ def declaradas(pyproject: Path) -> tuple[set[str], set[str]]:
     """Las dependencias de ejecución y de desarrollo de un `pyproject.toml`.
 
     De ejecución: `[project] dependencies` y, si las hubiera, las opcionales. De
-    desarrollo: todos los grupos de `[dependency-groups]`; un `include-group` no es una
-    dependencia.
+    desarrollo: todos los grupos de `[dependency-groups]` (un `include-group` no es una
+    dependencia) y, si las hubiera, las `dev-dependencies` antiguas de `[tool.uv]`.
     """
     with pyproject.open("rb") as fichero:
         datos: dict[str, Any] = tomllib.load(fichero)
@@ -45,11 +45,10 @@ def declaradas(pyproject: Path) -> tuple[set[str], set[str]]:
     ejecucion = {normalizar(r) for r in proyecto.get("dependencies", [])}
     for extra in proyecto.get("optional-dependencies", {}).values():
         ejecucion |= {normalizar(r) for r in extra}
+    grupos = [*datos.get("dependency-groups", {}).values()]
+    grupos.append(datos.get("tool", {}).get("uv", {}).get("dev-dependencies", []))
     desarrollo = {
-        normalizar(r)
-        for grupo in datos.get("dependency-groups", {}).values()
-        for r in grupo
-        if isinstance(r, str)
+        normalizar(r) for grupo in grupos for r in grupo if isinstance(r, str)
     }
     return ejecucion, desarrollo
 
@@ -133,6 +132,13 @@ def test_un_pyproject_con_las_permitidas_pasa(tmp_path: Path) -> None:
                 "[dependency-groups]",
             ),
             ["sobra de ejecución: flask"],
+        ),
+        (
+            (
+                "[dependency-groups]",
+                '[tool.uv]\ndev-dependencies = ["black"]\n\n[dependency-groups]',
+            ),
+            ["sobra de desarrollo: black"],
         ),
     ],
 )
