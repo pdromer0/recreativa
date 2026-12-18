@@ -77,7 +77,7 @@ decisiones:
     por_que_no_escalo: "No hay pérdida de datos posible y lo cubren los tests de pendientes."
 
   - id: T-02-D8
-    decision: "Textos de los avisos: «El fichero de récords estaba dañado: se ha apartado como NOMBRE y se empieza con las tablas vacías.»; «El fichero de récords está dañado y no se ha podido apartar a NOMBRE. Las marcas de esta sesión no se guardarán.» (el de referencia de T-08); «No se ha podido leer el fichero de récords. Las marcas de esta sesión no se guardarán.»; en cada guardado de esa sesión, «El fichero de récords no se pudo leer o apartar al arrancar. Las marcas de esta sesión no se guardarán.»; y al no poder escribir, «No se ha podido escribir el fichero de récords. La marca queda en memoria y se intentará guardar con la siguiente.» Ninguno lleva la ruta completa."
+    decision: "Textos de los avisos: «El fichero de récords estaba dañado: se ha apartado como NOMBRE y se empieza con las tablas vacías.»; «El fichero de récords está dañado y no se ha podido apartar a NOMBRE. Las marcas de esta sesión no se guardarán.» (el de referencia de T-08); «No se ha podido leer el fichero de récords. Las marcas de esta sesión no se guardarán.»; en cada guardado de esa sesión, «El fichero de récords no se pudo leer o apartar al arrancar. Las marcas de esta sesión no se guardarán.»; al no poder escribir, «No se ha podido escribir el fichero de récords. La marca queda en memoria y se intentará guardar con la siguiente.»; y si la marca nueva no ha entrado pero quedaban pendientes que siguen sin escribirse, «No se ha podido escribir el fichero de récords. Las marcas pendientes siguen en memoria y se intentará guardarlas con la siguiente.» (lo pidió la revisión propia). Ninguno lleva la ruta completa."
     motivo: "Son textos para el jugador; T-08 fija como el más largo el de «dañado sin apartar» (143 caracteres) y un test comprueba que los demás no lo pasan. La ruta completa podría no caber en el panel de fin de Desminado."
     alternativas:
       - "Incluir la ruta completa del fichero en los avisos."
@@ -87,19 +87,19 @@ decisiones:
     por_que_no_escalo: "Es texto de pantalla que Pedro juzga en la demo; cambiarlo solo toca las constantes de almacen.py."
 
   - id: T-02-D9
-    decision: "Escritura: el temporal se crea con tempfile.mkstemp en la misma carpeta (.records.json.XXXX.tmp), se escribe, flush y os.fsync, toma los permisos del fichero que sustituye si existe (si no, se queda en 0o600) y se renombra con os.replace; si algo falla, se borra el temporal. No se hace fsync de la carpeta ni se tratan aparte los enlaces simbólicos (os.replace sustituye el enlace por un fichero normal)."
-    motivo: "Es la escritura atómica de «Datos»; copiar los permisos evita cambiar los del jugador (lo señaló el revisor del plan). El fsync de la carpeta y los enlaces no los pide la spec y añaden casos que no se pueden probar bien aquí."
+    decision: "Escritura: el temporal se crea con tempfile.mkstemp en la misma carpeta que el destino (.records.json.XXXX.tmp), se escribe, flush y os.fsync, toma los permisos del fichero que sustituye si existe (si no, se queda en 0o600) y se renombra con os.replace; si algo falla, se cierra el descriptor y se borra el temporal. Si la ruta es un enlace simbólico, se escribe en su destino real (os.path.realpath) y el enlace sigue. No se hace fsync de la carpeta."
+    motivo: "Es la escritura atómica de «Datos»; copiar los permisos evita cambiar los del jugador (lo señaló el revisor del plan). Sustituir el enlace por un fichero normal cortaría en silencio un fichero sincronizado (lo vio la revisión propia). El fsync de la carpeta no lo pide la spec."
     alternativas:
       - "Dejar siempre 0o600."
-      - "Resolver los enlaces y escribir en el destino real."
+      - "Sustituir el enlace por un fichero normal (era la primera versión)."
     impacto: bajo
     reversibilidad: reversible
     decidido_por: agente
     por_que_no_escalo: "No cambia nada de lo que fija la spec y es reversible tocando _escribir."
 
   - id: T-02-D10
-    decision: "ruta() ignora RECREATIVA_RECORDS y XDG_DATA_HOME vacías, y XDG_DATA_HOME relativa; se calcula al llamarla. Almacen fija su ruta y su catálogo (leído como catalogo.CATALOGO) al crearse."
-    motivo: "La norma XDG dice que una XDG_DATA_HOME vacía o relativa se ignora; una variable vacía no es una ruta. Leer CATALOGO a través del módulo hace que monkeypatch sobre catalogo.CATALOGO funcione, como pide el criterio."
+    decision: "ruta() ignora RECREATIVA_RECORDS y XDG_DATA_HOME vacías, y XDG_DATA_HOME relativa; expande un ~ inicial de RECREATIVA_RECORDS; se calcula al llamarla. Almacen fija al crearse su ruta, ya absoluta, y su catálogo (leído como catalogo.CATALOGO)."
+    motivo: "La norma XDG dice que una XDG_DATA_HOME vacía o relativa se ignora; una variable vacía no es una ruta. El ~ y la ruta absoluta los pidió la revisión propia: sin ellos, una ruta relativa leería y escribiría ficheros distintos si cambia la carpeta de trabajo. Leer CATALOGO a través del módulo hace que monkeypatch sobre catalogo.CATALOGO funcione, como pide el criterio."
     alternativas:
       - "Usar las variables aunque estén vacías o sean relativas."
     impacto: bajo
@@ -126,3 +126,14 @@ decisiones:
     reversibilidad: reversible
     decidido_por: agente
     por_que_no_escalo: "Los criterios permiten cualquiera de las dos formas."
+
+  - id: T-02-D13
+    decision: "El almacén empieza sin poder escribir y solo una carga que termina bien (fichero ausente, válido o dañado y apartado) lo permite: si cargar() lanza una excepción (MemoryError, por ejemplo), la sesión no escribe. guardar_marca lanza TypeError con una marca que no es un entero (también bool) y ValueError con un id que no se puede escribir en UTF-8, sin tocar la memoria; una fecha que es un datetime se guarda solo con su día."
+    motivo: "Lo vio la revisión propia: con la marca de «cargado» puesta antes de leer, una excepción al leer dejaba escribir encima de un fichero no leído; y un datetime o una marca decimal se escribían y el siguiente arranque apartaba todo el fichero como dañado. Un id imposible en memoria hacía fallar todos los guardados siguientes."
+    alternativas:
+      - "Devolver un aviso en vez de lanzar con argumentos imposibles."
+      - "Convertir la marca a entero."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Son errores de programa (T-08 pasa juego.marca, un entero, y hoy(), un date); lanzar los hace visibles en sus tests sin perder datos."

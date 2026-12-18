@@ -494,3 +494,43 @@ a abrir la ventana de fin (`tests/pantallas/test_juego.py`).
   ayuda (test sobre `CATALOGO`); `dev-dependencies` de `[tool.uv]`. Sin cambio: nombres de
   tecla poco frecuentes en crudo (ningún juego los usa) y un `malo.py` vacío sin seguimiento
   en la copia de trabajo (ver el PR). El anexo era el paso siguiente.
+
+### T-02 · Tabla y almacén de récords
+
+- **Qué se hizo:** `reglas/records.py` (`MAXIMO = 10`; `Entrada(marca, fecha: date)`,
+  congelada; `Tabla`, tupla de entradas; `insertar` y `ordenar`, estable y solo por la marca);
+  `almacen.py` (`ruta()`, `Almacen(ruta=None, catalogo=None)` con `cargar(ahora=None)`,
+  `tablas` de solo lectura y `guardar_marca`, y las constantes de los avisos). Tests:
+  `tests/reglas/test_records.py`, `test_almacen.py`, `test_aislamiento.py` y
+  `tests/conftest.py`.
+- **Para las tareas siguientes:** T-08 llama a `cargar()` al arrancar (sin argumentos) y pasa
+  a `guardar_marca` el `id` del catálogo, `juego.marca` (un `int`; otro tipo lanza
+  `TypeError`) y `hoy()` (un `date`; un `datetime` se guarda con su día). `tablas[id]` es una
+  tupla de `Entrada` de mejor a peor; un juego sin marcas no aparece (`tablas.get(id, ())`).
+  Todo aviso de una sesión que no guarda contiene `NO_SE_GUARDARAN`; el más largo es el de
+  referencia de T-08 (143 caracteres) y un test comprueba que los demás no lo pasan. En los
+  tests, `monkeypatch.context()` y nunca `monkeypatch.undo()`, que deshace el fixture
+  `autouse` (`test_aislamiento.py` lo comprueba).
+- **Aislamiento:** además del fixture `autouse`, `pytest_configure` pone `RECREATIVA_RECORDS`
+  en una carpeta temporal antes de importar los tests. Motivo: al comprobar la versión
+  incorrecta «ruta calculada al importar», los tests escribieron en `~/.local/share/recreativa`
+  del runner de Actions (efímero; se borró). Con la red, esa versión escribe en la temporal.
+- **Decisiones:** 13, todas del agente, en `hito-1/decisiones/T-02.yaml` (formato estricto:
+  claves de más o repetidas, BOM y UTF-16 son fichero dañado; textos de los avisos; la sesión
+  no escribe hasta cargar bien; enlaces simbólicos; red de seguridad de los tests).
+- **Versiones incorrectas comprobadas:** empate delante de la igual; tabla sin cortar a 10;
+  marca 0 que entra; ordenar por marca y fecha; `bool` como entero; fecha solo con
+  `fromisoformat`; apartar sin buscar nombre libre; `guardar_marca` que relee; escritura
+  directa sin temporal; bloqueo solo en `cargar`; ruta y `CATALOGO` fijados al importar;
+  desconocidos ordenados; `cargar` que crea la carpeta; pendiente olvidada tras un fallo; sin
+  copiar permisos; conftest sin `HOME` y sin la red; sesión que empieza pudiendo escribir;
+  enlace sustituido; `datetime` sin recortar; descriptor sin cerrar. Cada una hizo fallar su
+  test.
+- **Revisión del plan** (`revisor-plan`, ronda 1, sin bloqueantes): un id con un sustituto
+  suelto hacía lanzar `UnicodeEncodeError` al guardar (ahora es fichero dañado); decodificar
+  UTF-8 antes de `json.loads`; probar «misma carpeta»; conservar los permisos.
+- **Revisión propia** (`/code-review high`): 8 hallazgos. Corregidos 7: una excepción al
+  cargar dejaba escribir sobre un fichero no leído; `datetime` y marcas no enteras daban un
+  fichero que el siguiente arranque apartaba; un id imposible bloqueaba los guardados; aviso
+  de pendientes; enlaces; descriptor; `~` y rutas relativas. Sin cambio: el aviso de carga
+  repetido si se guarda antes de cargar (uso no previsto). Segunda revisión ligera, limpia.
