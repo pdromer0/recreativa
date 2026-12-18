@@ -1,8 +1,27 @@
 """Fixtures comunes de los tests."""
 
+import os
+import shutil
+import tempfile
 from pathlib import Path
 
 import pytest
+
+_CARPETA_DE_LA_SESION: Path | None = None
+"""Carpeta temporal de la red de seguridad de `pytest_configure`."""
+
+
+def pytest_configure(config: pytest.Config) -> None:
+    """Red de seguridad: antes de importar ningún módulo de tests, la ruta de récords
+    ya es temporal, así que ni una ruta calculada al importar sería la real."""
+    global _CARPETA_DE_LA_SESION
+    _CARPETA_DE_LA_SESION = Path(tempfile.mkdtemp(prefix="recreativa-records-"))
+    os.environ["RECREATIVA_RECORDS"] = str(_CARPETA_DE_LA_SESION / "records.json")
+
+
+def pytest_unconfigure(config: pytest.Config) -> None:
+    if _CARPETA_DE_LA_SESION is not None:
+        shutil.rmtree(_CARPETA_DE_LA_SESION, ignore_errors=True)
 
 
 @pytest.fixture(autouse=True)

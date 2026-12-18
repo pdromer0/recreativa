@@ -6,6 +6,7 @@ estos, que no lo piden.
 
 import ast
 import os
+import tempfile
 from datetime import date
 from pathlib import Path
 
@@ -13,9 +14,19 @@ import pytest
 
 from recreativa.almacen import Almacen, ruta
 
+RUTA_AL_IMPORTAR = ruta()
+"""La ruta que vería un módulo que la calculara al importarse, antes de los fixtures."""
+
 
 def _dentro(ruta_hija: Path, carpeta: Path) -> bool:
     return ruta_hija.resolve().is_relative_to(carpeta.resolve())
+
+
+def test_una_ruta_calculada_al_importar_tampoco_es_la_real() -> None:
+    """La red de seguridad de `pytest_configure` (`tests/conftest.py`)."""
+    assert _dentro(RUTA_AL_IMPORTAR, Path(tempfile.gettempdir()))
+    assert RUTA_AL_IMPORTAR.parent.name.startswith("recreativa-records-")
+    assert RUTA_AL_IMPORTAR.name == "records.json"
 
 
 def test_ruta_es_el_fichero_de_tmp_path(tmp_path: Path) -> None:
