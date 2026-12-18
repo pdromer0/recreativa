@@ -132,3 +132,14 @@ decisiones:
     reversibilidad: reversible
     decidido_por: agente
     por_que_no_escalo: "Corrige un fallo sin cambiar la tabla de estados; lo prueba `test_encoger_antes_de_montarse_la_partida`."
+
+  - id: T-04-D14
+    decision: "Lo tapado del tablero y el texto de la línea de marca se comprueban en lo que dibuja el propio widget (`render_lines` sobre su región, `tests/pantallas/dibujado.py`); la captura de `export_screenshot()` queda solo como comprobación añadida con la partida en marcha."
+    motivo: "La revisión del PR vio que la pausa, la ayuda y la confirmación son cajas opacas que cubren el tablero del juego falso: la captura no distinguía un tablero tapado de uno que sigue dibujando. `render_lines` da lo que el compositor pinta en la región del widget, sin lo de encima, y en la marca muestra si el texto se recorta."
+    alternativas:
+      - "Llamar a `Tablero.render()` (prueba el texto, no lo recortado a la región)."
+      - "Hacer transparentes las superpuestas para que la captura deje ver el tablero."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Solo cambia cómo leen los tests lo dibujado; el criterio admite «el texto renderizado»."
