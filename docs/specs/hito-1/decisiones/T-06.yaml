@@ -1,0 +1,57 @@
+tarea: T-06
+decisiones:
+  - id: T-06-D1
+    decision: "`Buscaminas.marca` es `None` mientras se juega y al perder, y las décimas enteras (también 0) al ganar. `formato_decimas` («73,4 s», «0,0 s») vive en `reglas/buscaminas.py` y `catalogo.py` lo importa para `formato_marca`; el marcador usa la misma función."
+    motivo: "El protocolo `Juego` dice «`None` si no la hay» y la spec pide `marca` `None` al perder; una victoria de menos de una décima da 0 (V2 R-32). Las reglas no pueden importar `catalogo` (T-01), pero `catalogo` sí puede importar de `reglas`: así el marcador y la marca comparten un solo formato."
+    alternativas:
+      - "`formato_decimas` en `catalogo.py`, con una copia en las reglas para el marcador."
+      - "Una marca mínima de 1 décima al ganar."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "No contradice la spec: V2 R-32 ya dice que la marca 0 se escribe «0,0 s» y no entra, y T-08 solo lee `marca` con la partida terminada."
+
+  - id: T-06-D2
+    decision: "El cronómetro suma los segundos recibidos y los convierte a décimas con `floor(t * 10 + 1e-9)`, tanto para el marcador como para la marca."
+    motivo: "En coma flotante, diez avances de 0,1 s suman 0,9999999999999999 y darían 9 décimas; la tolerancia de una milmillonésima (la misma de T-05 D2) lo corrige sin cambiar el redondeo hacia abajo (73,45 s → 734; 73,46 s → 734)."
+    alternativas:
+      - "`floor(t * 10)` sin tolerancia."
+      - "Acumular en enteros (microsegundos)."
+      - "`round`, que daría 735 para 73,46 s."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "La spec fija el redondeo hacia abajo; la tolerancia es invisible para quien juega y la cubre un test."
+
+  - id: T-06-D3
+    decision: "Las 40 minas salen de `random.Random(semilla).sample` entre las casillas fuera de la apertura y sus vecinas, en orden de filas. Con una bandera antes de empezar, `DESCUBRIR` sobre ella no hace nada y la primera apertura sin bandera sigue protegida; una bandera puesta antes puede caer en la zona protegida o fuera de ella, y se respeta."
+    motivo: "El orden fijo de las candidatas hace que la misma semilla y la misma casilla den las mismas minas (T-06 y V1 R-25); la zona protegida garantiza que la primera apertura sea `LIBRE` y abra a sus vecinas."
+    alternativas:
+      - "Colocar las minas en el constructor, y mover la mina si la primera apertura cae en ella."
+      - "Elegir con `randrange` y repetir si la casilla está ocupada."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Lo pide la spec («con la semilla, fuera de esa casilla y sus 8 vecinas»); solo se elige el método de muestreo."
+
+  - id: T-06-D4
+    decision: "Las banderas que quedan al perder sobre casillas sin mina siguen dibujándose como `BANDERA`; todas las minas, con o sin bandera, se ven como `MINA` al terminar (ganando o perdiendo)."
+    motivo: "La spec pide que todas las minas se vean como `MINA` en los dos finales y no dice nada de las banderas falsas; dejarlas permite ver el error sin añadir una celda nueva (`Celda` es fija, T-01)."
+    alternativas:
+      - "Quitar las banderas falsas al perder."
+      - "Una celda nueva de bandera errónea."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "No contradice la spec ni toca la interfaz común; es un detalle de dibujo que T-08 no lee."
+
+  - id: T-06-D5
+    decision: "`Buscaminas(semilla)` no tiene parámetros de tamaño: 16×16, 40 minas y cursor en (7, 7) son constantes del módulo. Los tests con minas conocidas fijan `_minas` e `_iniciada`, como T-05 con `_comida`."
+    motivo: "La spec fija un solo tablero y su interfaz (`Clase(semilla)`); un tamaño variable añadiría casos (minas de más, tablero pequeño) que ningún juego real usa. Colocar las minas a mano hace deterministas la cascada, los números y la victoria."
+    alternativas:
+      - "Parámetros `filas`, `columnas` y `minas` como en `Serpiente`."
+      - "Buscar semillas cuyas minas den la forma que cada test necesita."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es una ayuda de los tests y un tamaño que la spec fija; ampliarlo después no rompe nada."
