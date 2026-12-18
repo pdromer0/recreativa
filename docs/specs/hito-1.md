@@ -76,7 +76,11 @@ Lo que usan todas las demás piezas, en `src/recreativa/`:
     en memoria, sin escribir en él. Cada guardado posterior lo vuelve a intentar desde la relectura:
     si el impedimento ha desaparecido, escribe (ver «Decisiones de Pedro», R-24).
   - Si al releer antes de guardar el fichero resulta dañado, se aparta igual que al cargar, se avisa
-    y se escribe uno nuevo con las tablas de la sesión.
+    y se escribe uno nuevo con las tablas de la sesión. Al apartarlo, todas las marcas de `tablas`
+    (también las que se leyeron de él al cargar) pasan a la lista de **pendientes**, y lo siguen
+    siendo hasta que se escriba con éxito el fichero nuevo: si esa escritura falla, el siguiente
+    guardado relee (fichero ausente, o el que haya escrito otra ventana) e inserta todas ellas, cada
+    una una sola vez.
 - **Aislamiento de las pruebas:** `tests/conftest.py` define un fixture `autouse` que, en cada test,
   apunta `RECREATIVA_RECORDS`, `XDG_DATA_HOME` y `HOME` a carpetas temporales. Ningún test puede
   escribir en los récords reales de Pedro.
@@ -90,8 +94,10 @@ Lo que usan todas las demás piezas, en `src/recreativa/`:
   `semilla` (por defecto, `None`: cada partida, una al azar; si se da, la partida k-ésima de la
   sesión, contando desde 0, usa `semilla + k`); y `reloj` (por defecto, `time.monotonic`), una
   función sin argumentos que devuelve segundos y que la App pasa a cada `PantallaJuego`; y
-  `almacen`, cualquier objeto con `guardar_marca` (en T-04, por defecto `None`, y ninguna partida
-  guarda; T-08 pone por defecto un `Almacen()` real y lo usa al terminar la partida); y `hoy`,
+  `almacen`, cualquier objeto con los tres miembros de la interfaz de `Almacen` de «Récords»
+  (`cargar()`, `tablas` y `guardar_marca`) (en T-04, por defecto `None`, y ninguna partida guarda;
+  T-08 pone por defecto un `Almacen()` real, llama a `cargar()` al arrancar, lee `tablas` en
+  «Récords» y llama a `guardar_marca` al terminar la partida); y `hoy`,
   que añade T-08: una función sin argumentos que devuelve un `datetime.date` (por defecto,
   `datetime.date.today`), de la que sale la fecha con la que se guarda cada marca.
 - **Todas las pantallas** se declaran con `inherit_bindings=False`; las únicas teclas activas son las
