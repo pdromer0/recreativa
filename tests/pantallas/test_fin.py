@@ -35,10 +35,11 @@ from recreativa.pantallas.fin import (
 from recreativa.pantallas.juego import EstadoPartida, PantallaJuego
 from recreativa.pantallas.menu import Menu
 from recreativa.pantallas.pequena import PantallaPequena
-from recreativa.pantallas.records import PantallaRecords
+from recreativa.pantallas.records import PantallaRecords, lineas_de
 from recreativa.pantallas.tablero import DIBUJO
 from recreativa.reglas.buscaminas import COLUMNAS, FILAS, Buscaminas
 from recreativa.reglas.juego import Celda
+from recreativa.reglas.records import Entrada
 
 GRANDE = (80, 24)
 PEQUENO = (70, 20)
@@ -151,6 +152,7 @@ async def test_la_ventana_de_fin_dice_como_termina_su_marca_y_su_puesto(
             assert "Nuevo récord: puesto 3" in visto
             assert almacen.guardados == [("falso", 7, HOY, False)]
         assert _texto(fin, "aviso") == ""
+        assert not _visible(fin, "aviso")  # sin aviso, no ocupa sitio
 
 
 async def test_con_marca_0_se_guarda_pero_no_hay_nuevo_record() -> None:
@@ -247,6 +249,7 @@ async def test_el_aviso_de_no_poder_escribir_se_ve_en_la_ventana_de_fin(
         with _no_escribible(monkeypatch):
             fin = await _terminar(pilot)
         assert _texto(fin, "aviso") == AVISO_NO_ESCRITO
+        assert _visible(fin, "aviso")
         assert _texto(fin, "puesto") == "Nuevo récord: puesto 1"
         await pilot.press("escape")
         await pilot.pause()
@@ -332,6 +335,7 @@ async def test_en_desminado_la_ventana_de_fin_va_al_lado_del_tablero(
         # El aviso, entero, en varias líneas dentro del panel.
         linea_de_aviso = fin.query_one("#aviso", Static)
         assert str(linea_de_aviso.content) == aviso
+        assert linea_de_aviso.display
         lineas = [linea.strip() for linea in lineas_dibujadas(linea_de_aviso)]
         lineas = [linea for linea in lineas if linea]
         assert len(lineas) > 1
@@ -506,6 +510,15 @@ async def test_records_pasa_de_juego_con_las_flechas_y_la_decima_cabe() -> None:
             assert records.pagina == esperada
 
 
+def test_las_lineas_de_records_llevan_la_fecha_dd_mm_aaaa_con_cuatro_cifras() -> None:
+    entrada = entrada_falsa()
+    tabla = (Entrada(120, date(2026, 12, 18)), Entrada(7, date(999, 5, 1)))
+    assert lineas_de(entrada, tabla) == [
+        " 1. 120   18/12/2026",
+        " 2. 7     01/05/0999",
+    ]
+
+
 @pytest.mark.parametrize("tecla", ["ctrl+q", "ctrl+c", "ctrl+p", "tab", "shift+tab"])
 async def test_las_teclas_de_textual_no_hacen_nada_en_records(tecla: str) -> None:
     app = Recreativa(catalogo=(entrada_falsa(),), reloj=RelojManual())
@@ -612,5 +625,6 @@ async def test_con_el_fichero_ilegible_no_se_guarda_y_se_avisa_en_menu_y_fin(
             await _abrir(pilot)
             fin = await _terminar(pilot)
             assert SIN_GUARDAR in _texto(fin, "aviso")
+            assert _visible(fin, "aviso")
             assert NO_SE_GUARDARAN in _texto(fin, "aviso")
     assert _ruta().read_bytes() == contenido

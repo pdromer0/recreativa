@@ -19,15 +19,13 @@ from textual.containers import Vertical
 from textual.screen import ModalScreen
 from textual.widgets import Static
 
+from recreativa.pantallas.pequena import ANCHO_MINIMO
 from recreativa.teclas import Orden
 
 GANADA = "Partida ganada"
 TERMINADA = "Fin de la partida"
 SIN_MARCA = "Sin marca"
 TECLAS = "R: otra partida · Esc: menú"
-
-ANCHO_PANTALLA = 80
-"""El ancho mínimo de la terminal (el de «Agranda la terminal»)."""
 
 ANCHO_MINIMO_AL_LADO = len("Nuevo récord: puesto 10")
 """Columnas que necesita la ventana para ir al lado: la línea de puesto más larga."""
@@ -43,7 +41,7 @@ def ancho_al_lado(ancho_partida: int) -> int | None:
 
     Es lo que queda a la derecha de la partida en una terminal de 80 columnas.
     """
-    libre = (ANCHO_PANTALLA - ancho_partida) // 2
+    libre = (ANCHO_MINIMO - ancho_partida) // 2
     return libre if libre >= ANCHO_MINIMO_AL_LADO else None
 
 
@@ -128,7 +126,9 @@ class PantallaFin(ModalScreen[None], inherit_bindings=False):
             )
             puesto.display = self.puesto is not None
             yield puesto
-            yield Static(self.aviso or "", id="aviso", markup=False)
+            aviso = Static(self.aviso or "", id="aviso", markup=False)
+            aviso.display = bool(self.aviso)
+            yield aviso
             yield Static(TECLAS, id="teclas", markup=False)
 
     def on_mount(self) -> None:

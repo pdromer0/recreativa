@@ -17,13 +17,10 @@ from recreativa.pantallas.juego import (
     semilla_al_azar,
 )
 from recreativa.pantallas.menu import Menu
-from recreativa.pantallas.pequena import PantallaPequena
+from recreativa.pantallas.pequena import ALTO_MINIMO, ANCHO_MINIMO, PantallaPequena
 from recreativa.pantallas.records import PantallaRecords
 
 __all__ = ["ALTO_MINIMO", "ANCHO_MINIMO", "AlmacenDeRecords", "Recreativa", "main"]
-
-ANCHO_MINIMO = 80
-ALTO_MINIMO = 24
 
 
 class Recreativa(App[None], inherit_bindings=False):

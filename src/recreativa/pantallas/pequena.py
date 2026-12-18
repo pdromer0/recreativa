@@ -8,6 +8,10 @@ from textual.widgets import Static
 
 TEXTO = "Agranda la terminal"
 
+ANCHO_MINIMO = 80
+ALTO_MINIMO = 24
+"""Por debajo de `ANCHO_MINIMO`×`ALTO_MINIMO` se ve «Agranda la terminal»."""
+
 
 class PantallaPequena(Screen[None], inherit_bindings=False):
     """Sin teclas ni widgets con foco: mientras está arriba, ninguna tecla hace nada."""

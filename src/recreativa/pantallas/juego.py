@@ -101,7 +101,6 @@ class PantallaJuego(Screen[None], inherit_bindings=False):
         height: auto;
     }
     PantallaJuego #panel {
-        width: 36;  /* ANCHO_PANEL */
         height: auto;
         padding: 0 2;
     }
@@ -165,7 +164,9 @@ class PantallaJuego(Screen[None], inherit_bindings=False):
             with Center(), Horizontal(id="mesa"):
                 with Container(id="marco"):
                     yield self.tablero
-                with Vertical(id="panel"):
+                panel = Vertical(id="panel")
+                panel.styles.width = ANCHO_PANEL  # lo usa también `ancho_partida`
+                with panel:
                     yield Static("Siguiente", id="titulo-vista", markup=False)
                     yield self.vista
                     yield self._marca

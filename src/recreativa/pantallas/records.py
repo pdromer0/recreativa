@@ -33,7 +33,9 @@ def lineas_de(entrada: EntradaJuego, tabla: Tabla) -> list[str]:
 
 
 def _fecha(entrada: Entrada) -> str:
-    return f"{entrada.fecha:%d/%m/%Y}"
+    """DD/MM/AAAA, también con años de menos de cuatro cifras (`%Y` no los rellena)."""
+    fecha = entrada.fecha
+    return f"{fecha.day:02}/{fecha.month:02}/{fecha.year:04}"
 
 
 class PantallaRecords(Screen[None], inherit_bindings=False):
