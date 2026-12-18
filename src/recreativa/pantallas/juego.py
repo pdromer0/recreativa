@@ -13,7 +13,7 @@ from enum import Enum, auto
 
 from textual import events
 from textual.app import ComposeResult
-from textual.containers import Center, Container
+from textual.containers import Center, Container, Horizontal, Vertical
 from textual.screen import Screen
 from textual.timer import Timer
 from textual.widgets import Static
@@ -22,7 +22,7 @@ from recreativa.catalogo import EntradaJuego
 from recreativa.pantallas.ayuda import PantallaAyuda
 from recreativa.pantallas.confirmar import PantallaConfirmar
 from recreativa.pantallas.pausa import PantallaPausa
-from recreativa.pantallas.tablero import Tablero
+from recreativa.pantallas.tablero import Tablero, VistaPrevia
 from recreativa.reglas.juego import Accion
 from recreativa.teclas import Orden, Respuesta, mapa_partida
 
@@ -71,6 +71,21 @@ class PantallaJuego(Screen[None], inherit_bindings=False):
         height: 1;
         text-align: center;
     }
+    PantallaJuego #mesa {
+        width: auto;
+        height: auto;
+    }
+    PantallaJuego #panel {
+        width: 36;
+        height: auto;
+        padding: 0 2;
+    }
+    PantallaJuego #panel #marca {
+        text-align: left;
+    }
+    PantallaJuego #panel #vista {
+        margin: 1 0;
+    }
     """
 
     def __init__(
@@ -94,6 +109,12 @@ class PantallaJuego(Screen[None], inherit_bindings=False):
         """Lo que daba `reloj` la última vez que el juego recibió el tiempo."""
         self._temporizador: Timer | None = None
         self.tablero = Tablero(self.juego, id="tablero")
+        self.vista = (
+            VistaPrevia(self.juego, id="vista")
+            if self.juego.vista_previa() is not None
+            else None
+        )
+        """La vista previa del panel, o `None` si el juego no tiene (V3 R-19)."""
         self._marca = Static(
             texto_marca(self.juego.marcador()), id="marca", markup=False
         )
@@ -106,9 +127,18 @@ class PantallaJuego(Screen[None], inherit_bindings=False):
         return self._temporizador
 
     def compose(self) -> ComposeResult:
-        with Center(), Container(id="marco"):
-            yield self.tablero
-        yield self._marca
+        if self.vista is None:
+            with Center(), Container(id="marco"):
+                yield self.tablero
+            yield self._marca
+        else:
+            with Center(), Horizontal(id="mesa"):
+                with Container(id="marco"):
+                    yield self.tablero
+                with Vertical(id="panel"):
+                    yield Static("Siguiente", id="titulo-vista", markup=False)
+                    yield self.vista
+                    yield self._marca
         yield Static(TECLAS, id="teclas", markup=False)
 
     def on_mount(self) -> None:
@@ -140,8 +170,16 @@ class PantallaJuego(Screen[None], inherit_bindings=False):
         self._redibujar()
         self.terminar()
 
+    def _tapar(self, tapado: bool) -> None:
+        """Tapa o destapa el tablero y, si la hay, la vista previa."""
+        self.tablero.tapado = tapado
+        if self.vista is not None:
+            self.vista.tapado = tapado
+
     def _redibujar(self) -> None:
         self.tablero.refresh()
+        if self.vista is not None:
+            self.vista.refresh()
         self._marca.update(texto_marca(self.juego.marcador()))
 
     # Los cuatro pasos de la tabla
@@ -158,7 +196,7 @@ class PantallaJuego(Screen[None], inherit_bindings=False):
         self.estado = EstadoPartida.TERMINADA
         if self._temporizador is not None:
             self._temporizador.stop()
-        self.tablero.tapado = False
+        self._tapar(False)
         self._redibujar()
 
     def detener(self) -> None:
@@ -168,7 +206,7 @@ class PantallaJuego(Screen[None], inherit_bindings=False):
         self.estado = EstadoPartida.DETENIDA
         if self._temporizador is not None:
             self._temporizador.pause()
-        self.tablero.tapado = True
+        self._tapar(True)
 
     def reanudar(self) -> None:
         """Toma una referencia de tiempo nueva, reanuda y destapa (detenida)."""
@@ -178,7 +216,7 @@ class PantallaJuego(Screen[None], inherit_bindings=False):
         self._referencia = self.reloj()
         if self._temporizador is not None:
             self._temporizador.resume()
-        self.tablero.tapado = False
+        self._tapar(False)
 
     # Teclas y eventos
 

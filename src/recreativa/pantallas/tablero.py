@@ -1,7 +1,8 @@
-"""El widget `Tablero`: la cuadrícula neutra de un juego (hito-1.md#pantalla-de-juego).
+"""Los widgets `Tablero` y `VistaPrevia` (hito-1.md#pantalla-de-juego).
 
 Cada `Celda` ocupa dos columnas con su propio dibujo; la casilla del `cursor()` va en
-vídeo inverso. Tapado (partida detenida), no dibuja ninguna casilla.
+vídeo inverso y cada forma de Derrumbe, de su color. Tapado (partida detenida), un
+widget no dibuja ninguna casilla.
 """
 
 from rich.text import Text
@@ -30,7 +31,7 @@ DIBUJO: dict[Celda, str] = {
     Celda.NUMERO_6: " 6",
     Celda.NUMERO_7: " 7",
     Celda.NUMERO_8: " 8",
-    # Las formas de Derrumbe se distinguen por su color, que pone T-07 (V3 R-19).
+    # Las formas de Derrumbe se distinguen por su color (`COLORES`).
     Celda.FORMA_I: "██",
     Celda.FORMA_O: "██",
     Celda.FORMA_T: "██",
@@ -40,6 +41,21 @@ DIBUJO: dict[Celda, str] = {
     Celda.FORMA_L: "██",
 }
 """Los dos caracteres de cada `Celda`."""
+
+COLORES: dict[Celda, str] = {
+    Celda.FORMA_I: "#E07A5F",
+    Celda.FORMA_O: "#F2CC8F",
+    Celda.FORMA_T: "#81B29A",
+    Celda.FORMA_S: "#5DA9E9",
+    Celda.FORMA_Z: "#C77DFF",
+    Celda.FORMA_J: "#F15BB5",
+    Celda.FORMA_L: "#9C6644",
+}
+"""El color de cada forma de Derrumbe, el mismo en el pozo, en la pieza que cae y en la
+vista previa (paleta de hito-1.md#pantalla-de-juego, V3 R-19)."""
+
+LADO_VISTA = 4
+"""Casillas de lado de la vista previa: la mayor pieza (la I) es de 4×4."""
 
 TAPADA = " " * ANCHO_CASILLA
 """Lo que se dibuja en cada casilla con el tablero tapado."""
@@ -64,7 +80,7 @@ def dibujar(
             elif cursor == (f, c):
                 texto.append(DIBUJO[celda], style=ESTILO_CURSOR)
             else:
-                texto.append(DIBUJO[celda])
+                texto.append(DIBUJO[celda], style=COLORES.get(celda))
     return texto
 
 
@@ -85,3 +101,19 @@ class Tablero(Widget):
 
     def render(self) -> Text:
         return dibujar(self._juego.tablero(), self._juego.cursor(), self.tapado)
+
+
+class VistaPrevia(Widget):
+    """La pieza siguiente de un juego con `vista_previa()`."""
+
+    tapado: reactive[bool] = reactive(False)
+    """Con la partida detenida, la vista previa no dibuja la pieza (V3 R-29)."""
+
+    def __init__(self, juego: Juego, *, id: str | None = None) -> None:
+        super().__init__(id=id)
+        self._juego = juego
+        self.styles.width = ANCHO_CASILLA * LADO_VISTA
+        self.styles.height = LADO_VISTA
+
+    def render(self) -> Text:
+        return dibujar(self._juego.vista_previa() or (), None, self.tapado)

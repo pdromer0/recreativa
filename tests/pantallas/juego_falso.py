@@ -2,7 +2,8 @@
 
 Cumple `Juego`, registra en orden lo que recibe (`avanzar` y acciones) y termina con
 `SOLTAR` o, si el test lo pide con `terminar_en_el_siguiente_avanzar()` con la partida
-ya abierta, con el siguiente `avanzar`. Se configura si termina ganando y con qué marca.
+ya abierta, con el siguiente `avanzar`. Se configura si termina ganando, con qué marca
+y, si hace falta, con una vista previa fija (por defecto no tiene, como Víbora).
 """
 
 from recreativa.catalogo import EntradaJuego, TeclaPropia
@@ -44,6 +45,7 @@ class JuegoFalso:
         marca: int | None = 0,
         tablero: tuple[tuple[Celda, ...], ...] | None = None,
         cursor: tuple[int, int] | None = None,
+        vista_previa: tuple[tuple[Celda, ...], ...] | None = None,
     ) -> None:
         self.semilla = semilla
         self.registro: Registro = []
@@ -53,6 +55,7 @@ class JuegoFalso:
         self._marca = marca
         self._tablero = tablero if tablero is not None else tablero_de(Celda.VACIA)
         self._cursor = cursor
+        self._vista_previa = vista_previa
         self._terminada = False
         self._terminar_al_avanzar = False
 
@@ -97,7 +100,7 @@ class JuegoFalso:
         return (("Puntos", puntos), ("Tiempo", formato_tiempo(self.tiempo)))
 
     def vista_previa(self) -> tuple[tuple[Celda, ...], ...] | None:
-        return None
+        return self._vista_previa
 
     @property
     def terminada(self) -> bool:
@@ -122,12 +125,18 @@ def entrada_falsa(
     marca: int | None = 0,
     tablero: tuple[tuple[Celda, ...], ...] | None = None,
     cursor: tuple[int, int] | None = None,
+    vista_previa: tuple[tuple[Celda, ...], ...] | None = None,
 ) -> EntradaJuego:
     """Una entrada de catálogo del juego falso; cada juego creado va a `creados`."""
 
     def crear(semilla: int) -> JuegoFalso:
         juego = JuegoFalso(
-            semilla, ganada=ganada, marca=marca, tablero=tablero, cursor=cursor
+            semilla,
+            ganada=ganada,
+            marca=marca,
+            tablero=tablero,
+            cursor=cursor,
+            vista_previa=vista_previa,
         )
         if creados is not None:
             creados.append(juego)

@@ -17,6 +17,7 @@ from almacen_espia import AlmacenEspia
 from dibujado import linea_entera, lineas_dibujadas
 from juego_falso import JuegoFalso, entrada_falsa, tablero_de
 from reloj_manual import RelojManual
+from rich.text import Text
 from textual import events
 from textual.geometry import Size
 from textual.pilot import Pilot
@@ -37,7 +38,13 @@ from recreativa.pantallas.juego import (
 from recreativa.pantallas.menu import Menu
 from recreativa.pantallas.pausa import PantallaPausa
 from recreativa.pantallas.pequena import PantallaPequena
-from recreativa.pantallas.tablero import DIBUJO, ESTILO_CURSOR, TAPADA, dibujar
+from recreativa.pantallas.tablero import (
+    COLORES,
+    DIBUJO,
+    ESTILO_CURSOR,
+    TAPADA,
+    dibujar,
+)
 from recreativa.reglas.juego import Accion, Celda, Juego
 
 TESTS = Path(__file__).resolve().parents[1]
@@ -973,12 +980,18 @@ def test_cada_celda_tiene_su_dibujo_de_dos_caracteres_y_el_cursor_se_marca(
     con_cursor = dibujar(filas, (0, 1))
     assert sin_cursor.plain == DIBUJO[celda] * 2
     assert con_cursor.plain == DIBUJO[celda] * 2
-    assert sin_cursor.spans == []
-    [marca] = con_cursor.spans
-    assert (marca.start, marca.end, str(marca.style)) == (2, 4, ESTILO_CURSOR)
+    # Solo las formas de Derrumbe llevan color (T-07); el cursor va en la 2.ª casilla.
+    color = COLORES.get(celda)
+    propios = [] if color is None else [(0, 2, color)]
+    assert _spans(sin_cursor) == propios + ([] if color is None else [(2, 4, color)])
+    assert _spans(con_cursor) == propios + [(2, 4, ESTILO_CURSOR)]
     tapado = dibujar(filas, (0, 1), tapado=True)
     assert tapado.plain == TAPADA * 2
     assert tapado.spans == []
+
+
+def _spans(texto: Text) -> list[tuple[int, int, str]]:
+    return [(s.start, s.end, str(s.style)) for s in texto.spans]
 
 
 def test_el_dibujo_tiene_una_linea_por_fila() -> None:
