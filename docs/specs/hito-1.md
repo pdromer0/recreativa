@@ -671,3 +671,46 @@ a abrir la ventana de fin (`tests/pantallas/test_juego.py`).
 - **Revisión propia** (`/code-review medium`): 3 menores, sin cambios. Las minas que faltan
   negativas y la cascada que no abre las banderas de la zona protegida son lo que pide la spec;
   la marca 0 no entra en la tabla (`insertar` rechaza `marca < 1`).
+
+### T-07 · Derrumbe (bloques que caen)
+
+- **Qué se hizo:** `reglas/bloques.py` (`Bloques(semilla)`, pozo de 10×20, cumple `Juego`,
+  Python puro; `Forma`, `FORMAS`, `Pieza`, `Bolsa`, `girada` y `periodo`) y la entrada `bloques`
+  («Derrumbe») en `CATALOGO`, con `up` → `GIRAR`, `space` → `SOLTAR` y `formato_puntos`. En la
+  pantalla: `VistaPrevia` y `COLORES` en `tablero.py`; `PantallaJuego` pone, solo si
+  `vista_previa()` no es `None`, un panel a la derecha del pozo (`#panel`: «Siguiente», `#vista`
+  de 8×4 y `#marca`) y tapa la vista previa con la partida detenida. Tests: `test_bloques.py`
+  (106), `test_derrumbe.py` (19), dos nuevos en `test_tamano.py`; `juego_falso.py` admite una
+  vista previa y `dibujado.py` lee el color de cada casilla.
+- **Para las tareas siguientes:** T-08 lee `marca` solo con la partida terminada (`None` jugando,
+  los puntos después, también 0 → «0 puntos», que no entra en la tabla); `ganada` es siempre
+  `False`. Para llenar el pozo con `Pilot` basta `SOLTAR` repetido (cada pieza cae en las
+  columnas 3-6); el final llega con 10 a 12 piezas (medido con 200 semillas). El panel mide 54×22 con el marco: con la línea
+  de ayuda, 23 filas en 80×24.
+- **Reglas:** el orden de las piezas es una bolsa de 7 que baraja `random.Random(semilla)`; la
+  pieza que cae y la vista previa salen de la misma bolsa. Giro horario con
+  `zip(*reversed(matriz))`; si choca, desplazamientos −1, +1, −2 y +2; «cabe» solo mira las
+  casillas ocupadas. `avanzar` resta periodos recalculando el de cada vuelta (tolerancia de 1e-9
+  s, como T-05 y T-06): un avance de 5 s da el mismo estado que cien de 0,05. Las filas se borran
+  antes de sacar la siguiente pieza; `10 × n²` puntos. La pieza que no cabe no se dibuja.
+- **Textual 8.2.8:** `Strip` de `render_lines` da el color de cada segmento
+  (`style.color.get_truecolor().hex`); las dos columnas de una casilla llevan el mismo.
+  El panel de 36 columnas deja la línea de marca en una línea con 7 cifras de puntos.
+- **Decisiones:** 6, todas del agente, en `hito-1/decisiones/T-07.yaml` (marca y fin, tipos y
+  `fijadas` del módulo, giro y «cabe», disposición del panel, colores y el test de T-04 que se
+  adapta, línea de ayuda corta sin cambios).
+- **Versiones incorrectas comprobadas** (cada una hizo fallar su test): periodo sin `max`, sin
+  decenas o con otra rebaja, inicial o mínimo; bolsa sin barajar, con `choice` suelto o que repite;
+  giro antihorario; la O o la I en otra columna; desplazamientos en otro orden, sin ±2 o sin
+  probar el sitio actual; «cabe» sin fila 0, suelo, paredes o pozo; `ABAJO` que fija o reinicia
+  el acumulador; `SOLTAR` sin reiniciarlo; `avanzar` que lo pone a 0 al fijar o descarta lo que
+  sobra; periodo sin recalcular en la vuelta; sin tolerancia (solo la mata 0,7 + 0,1); puntos 10·n;
+  líneas mal contadas; filas borradas que pierden su forma, solo una o rellenadas por abajo; fin
+  sin detectar o con la fila siguiente; `marca` distinta de los puntos; acciones y tiempo tras el
+  fin; la pieza que no cupo dibujada; vista previa de la pieza actual o `None`; vista previa sin
+  tapar, sin destapar, sin refrescar, sin color o siempre visible; paleta con dos colores iguales;
+  panel sin vista previa, estrecho o ausente.
+- **Revisión propia** (`/code-review medium`): 2 nits, sin cambios. La pieza que no cupo no se
+  dibuja (D1): los bloques que la estorban se ven. La línea de ayuda corta sigue diciendo
+  «Flechas: mover» en Derrumbe (D6); `?` da la ayuda completa con «Girar» y «Soltar». Si Pedro
+  quiere una línea corta por juego, es un cambio de T-04.
