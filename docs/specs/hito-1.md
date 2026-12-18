@@ -464,3 +464,33 @@ a abrir la ventana de fin (`tests/pantallas/test_juego.py`).
 ## Anexo
 
 <!-- Una entrada por tarea, con la plantilla anexo-tarea.md, en el PR de la tarea. -->
+
+### T-01 · Base: interfaz Juego, catálogo y mapa de teclas
+
+- **Qué se hizo:** `reglas/juego.py` (`Accion`, 8 valores; `Celda`, 23 valores; protocolo
+  `Juego`, `@runtime_checkable`, con sus 9 miembros); `catalogo.py` (`TeclaPropia`,
+  `EntradaJuego` y `CATALOGO`, vacío hasta T-05); `teclas.py` (`Tecla[T]`, las tuplas
+  `COMUNES`, `MENU` y `CONFIRMACION`, los `StrEnum` `Orden`, `OrdenMenu` y `Respuesta`, y
+  `mapa`, `teclas_partida`, `mapa_partida`, `nombre_visible` y `texto_ayuda`). Tests:
+  `test_base.py`, `test_capas.py` y `test_dependencias.py`.
+- **Para las tareas siguientes:** las teclas de la partida de un juego salen de
+  `mapa_partida(entrada)` (de tecla a `Accion` u `Orden`); las del menú y de la confirmación,
+  de `mapa(MENU)` y `mapa(CONFIRMACION)`. Los valores de `Orden`, `OrdenMenu` y `Respuesta`
+  (`"pausa"`, `"subir"`, `"si"`…) valen como nombres de acción de Textual. `question_mark` en
+  el menú no está en `MENU`: T-03 lo toma de `COMUNES` (`Orden.AYUDA`). La ayuda de un juego es
+  `texto_ayuda(entrada)`. Cada tarea de juego añade su entrada a `CATALOGO`; un test de
+  `test_base.py` comprueba que sus teclas propias no se repiten ni dejan al juego sin tecla
+  para pausa, reiniciar, salir o ayuda.
+- **Decisiones:** 9, todas del agente, en `hito-1/decisiones/T-01.yaml` (formato de la ayuda,
+  tipos de las teclas, capas y dependencias más estrictas que la spec sin contradecirla).
+- **Versiones incorrectas comprobadas:** protocolo sin `vista_previa`; `EntradaJuego` sin
+  `frozen`; dos entradas con el mismo id; `p` → reiniciar; `mapa_partida` que muta un mapa
+  compartido; la ayuda con la común sustituida; letras en mayúscula en la ayuda; capas por
+  prefijo de texto y sin resolver relativas; un módulo de reglas que importa `..teclas`;
+  dependencias sin `ruff`, sin quitar extras, leyendo `diseno.md` y sin `[tool.uv]`;
+  `JuegoPrueba` sin `marcador` (pyright). Cada una hizo fallar su test.
+- **Revisión propia** (`/code-review medium`): 7 hallazgos. Corregidos: la ayuda con dos «P»
+  si un juego sustituye solo `p`; teclas propias repetidas o que dejan al juego sin salir o sin
+  ayuda (test sobre `CATALOGO`); `dev-dependencies` de `[tool.uv]`. Sin cambio: nombres de
+  tecla poco frecuentes en crudo (ningún juego los usa) y un `malo.py` vacío sin seguimiento
+  en la copia de trabajo (ver el PR). El anexo era el paso siguiente.

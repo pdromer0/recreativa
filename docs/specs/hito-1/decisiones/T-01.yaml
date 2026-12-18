@@ -43,10 +43,11 @@ decisiones:
     por_que_no_escalo: "Sigue la spec al pie de la letra; T-03 decide cómo abre la ayuda."
 
   - id: T-01-D5
-    decision: "Formato de la ayuda: «Teclas comunes» y, si el juego tiene teclas propias, «Teclas de {nombre}»; una línea por grupo de teclas con la misma acción y descripción, con nombres visibles (↑ ↓ ← →, Esc, ?, Espacio, Enter, una letra en mayúscula sin repetir: p y P → P), la columna de teclas alineada y dos espacios de sangría. Solo las teclas de la partida."
-    motivo: "La spec pide comunes y propias con su descripción en español, sin la común sustituida, pero no fija el formato; los nombres de Textual (up, question_mark) no se entienden en pantalla."
+    decision: "Formato de la ayuda: «Teclas comunes» y, si el juego tiene teclas propias, «Teclas de {nombre}»; una línea por grupo de teclas con la misma acción y descripción, con nombres visibles (↑ ↓ ← →, Esc, ?, Espacio, Enter; las letras tal cual: «p, P»), la columna de teclas alineada y dos espacios de sangría. Solo las teclas de la partida."
+    motivo: "La spec pide comunes y propias con su descripción en español, sin la común sustituida, pero no fija el formato; los nombres de Textual (up, question_mark) no se entienden en pantalla. Las letras no se pasan a mayúscula: la revisión propia vio que, si un juego sustituye solo p, la ayuda tendría dos «P» con significados distintos."
     alternativas:
       - "Una línea por tecla con su nombre de Textual."
+      - "Letras en mayúscula sin repetir (p y P → P): era la primera versión."
       - "Incluir también las teclas del menú y de la confirmación."
     impacto: bajo
     reversibilidad: reversible
@@ -75,11 +76,22 @@ decisiones:
     por_que_no_escalo: "Es más estricto que la spec sin contradecirla, y las reglas de esta tarea lo cumplen."
 
   - id: T-01-D8
-    decision: "test_dependencias.py compara por separado ejecución ([project] dependencies, más optional-dependencies si las hubiera) y desarrollo (la unión de los grupos de [dependency-groups], sin contar include-group)."
-    motivo: "Así también falla si una dependencia de desarrollo pasa a ejecución, y una opcional no se cuela sin verse."
+    decision: "test_dependencias.py compara por separado ejecución ([project] dependencies, más optional-dependencies si las hubiera) y desarrollo (la unión de los grupos de [dependency-groups], sin contar include-group, más las dev-dependencies antiguas de [tool.uv] si las hubiera)."
+    motivo: "Así también falla si una dependencia de desarrollo pasa a ejecución, y ni una opcional ni una de [tool.uv] (que uv todavía acepta; lo vio la revisión propia) se cuelan sin verse."
     alternativas:
       - "Comparar la unión de todas con la unión de las permitidas."
     impacto: bajo
     reversibilidad: reversible
     decidido_por: agente
     por_que_no_escalo: "Es más estricto que la spec sin contradecirla, y el pyproject.toml actual lo cumple."
+
+  - id: T-01-D9
+    decision: "Un test de test_base.py recorre CATALOGO y falla si un juego repite una tecla propia o, tras sustituir, se queda sin tecla para alguna orden común (pausa, reiniciar, salir o ayuda). No se valida al crear EntradaJuego."
+    motivo: "La spec permite que una tecla propia sustituya a cualquier común; la revisión propia vio que un juego podría quedarse sin salir al menú o sin ayuda, o con una tecla que hace una cosa y la ayuda dice dos. Como test sobre CATALOGO, sigue valiendo al añadir juegos sin cambiar la interfaz."
+    alternativas:
+      - "Validarlo en EntradaJuego.__post_init__."
+      - "Prohibir sustituir escape y question_mark en teclas.py."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "No cambia ninguna regla de la spec: solo comprueba que los juegos del catálogo la usan sin perder teclas."
