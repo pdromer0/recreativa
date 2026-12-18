@@ -1,0 +1,406 @@
+"""App y menú, teclas de Textual desactivadas y terminal pequeña (T-03).
+
+Ver hito-1.md#aplicación-y-menú y V2 R-33. Todo con `run_test` y `Pilot`: sin terminal.
+"""
+
+import importlib
+import runpy
+import time
+import tomllib
+from pathlib import Path
+
+import pytest
+from textual.widgets import Static
+
+from recreativa.app import Recreativa, main
+from recreativa.catalogo import EntradaJuego
+from recreativa.pantallas.ayuda import PantallaAyuda
+from recreativa.pantallas.menu import Menu
+from recreativa.pantallas.pequena import PantallaPequena
+from recreativa.reglas.juego import Juego
+from recreativa.teclas import texto_ayuda
+
+PYPROJECT = Path(__file__).resolve().parents[2] / "pyproject.toml"
+
+
+def _no_se_crea(semilla: int) -> Juego:
+    raise AssertionError("T-03 no crea partidas")
+
+
+def _entrada(id: str, nombre: str) -> EntradaJuego:
+    return EntradaJuego(
+        id=id,
+        nombre=nombre,
+        crear=_no_se_crea,
+        menor_es_mejor=False,
+        teclas=(),
+        formato_marca=str,
+    )
+
+
+UNO = _entrada("uno", "Primero")
+DOS = _entrada("dos", "Segundo")
+CATALOGO_PRUEBA = (UNO, DOS)
+
+
+def _menu(app: Recreativa) -> Menu:
+    menu = next(p for p in app.screen_stack if isinstance(p, Menu))
+    return menu
+
+
+def _textos(menu: Menu) -> list[str]:
+    """El texto de cada línea de opción, sin la marca de selección."""
+    return [str(w.content)[2:] for w in menu.query(".opcion").results(Static)]
+
+
+def _seleccionadas(menu: Menu) -> list[int]:
+    return [
+        i for i, w in enumerate(menu.query(".opcion")) if w.has_class("seleccionada")
+    ]
+
+
+def _estado(app: Recreativa) -> tuple[object, ...]:
+    """Lo que no puede cambiar con una tecla inerte."""
+    return (
+        app.is_running,
+        app.screen,
+        tuple(app.screen_stack),
+        app.focused,
+        _menu(app).seleccion,
+        app.ultimo_juego,
+    )
+
+
+# main, pyproject y __main__
+
+
+def test_pyproject_declara_el_script_y_main_es_invocable() -> None:
+    with PYPROJECT.open("rb") as fichero:
+        datos = tomllib.load(fichero)
+    destino = datos["project"]["scripts"]["recreativa"]
+    assert destino == "recreativa.app:main"
+    modulo, _, funcion = destino.partition(":")
+    assert callable(getattr(importlib.import_module(modulo), funcion))
+    assert main is getattr(importlib.import_module(modulo), funcion)
+
+
+@pytest.fixture
+def espia_run(monkeypatch: pytest.MonkeyPatch) -> list[Recreativa]:
+    llamadas: list[Recreativa] = []
+
+    def run(self: Recreativa, *args: object, **kwargs: object) -> None:
+        llamadas.append(self)
+
+    monkeypatch.setattr(Recreativa, "run", run)
+    return llamadas
+
+
+def test_main_arranca_la_app_una_vez(espia_run: list[Recreativa]) -> None:
+    main()
+    assert len(espia_run) == 1
+
+
+def test_ejecutar_el_paquete_arranca_la_app_una_vez(
+    espia_run: list[Recreativa],
+) -> None:
+    runpy.run_module("recreativa", run_name="__main__")
+    assert len(espia_run) == 1
+
+
+def test_importar_el_paquete_main_no_arranca_nada(espia_run: list[Recreativa]) -> None:
+    runpy.run_module("recreativa.__main__", run_name="no_es_main")
+    assert espia_run == []
+
+
+# parámetros de la App
+
+
+def test_los_parametros_opcionales_se_guardan() -> None:
+    def reloj() -> float:
+        return 1.5
+
+    app = Recreativa(catalogo=CATALOGO_PRUEBA, semilla=7, reloj=reloj)
+    assert app.catalogo == CATALOGO_PRUEBA
+    assert app.semilla == 7
+    assert app.reloj is reloj
+
+
+def test_sin_parametros_usa_los_de_por_defecto() -> None:
+    from recreativa.catalogo import CATALOGO
+
+    app = Recreativa()
+    assert app.catalogo is CATALOGO
+    assert app.semilla is None
+    assert app.reloj is time.monotonic
+    assert app.ultimo_juego is None
+
+
+# el menú
+
+
+async def test_el_menu_muestra_los_juegos_y_salir_con_el_primero_seleccionado() -> None:
+    app = Recreativa(catalogo=CATALOGO_PRUEBA)
+    async with app.run_test(size=(80, 24)):
+        menu = _menu(app)
+        assert app.screen is menu
+        assert _textos(menu) == ["Primero", "Segundo", "Salir"]
+        assert menu.seleccion == 0
+        assert _seleccionadas(menu) == [0]
+
+
+async def test_el_catalogo_vacio_solo_tiene_salir() -> None:
+    app = Recreativa(catalogo=())
+    async with app.run_test(size=(80, 24)) as pilot:
+        menu = _menu(app)
+        assert _textos(menu) == ["Salir"]
+        await pilot.press("down", "question_mark")
+        assert menu.seleccion == 0
+        assert app.screen is menu
+
+
+async def test_abajo_y_arriba_mueven_la_seleccion_y_se_paran_en_los_extremos() -> None:
+    app = Recreativa(catalogo=CATALOGO_PRUEBA)
+    async with app.run_test(size=(80, 24)) as pilot:
+        menu = _menu(app)
+        await pilot.press("up")
+        assert menu.seleccion == 0
+        await pilot.press("down")
+        assert menu.seleccion == 1
+        assert _seleccionadas(menu) == [1]
+        await pilot.press("down")
+        assert menu.seleccion == 2
+        assert _seleccionadas(menu) == [2]
+        await pilot.press("down", "down")
+        assert menu.seleccion == 2
+        await pilot.press("up")
+        assert menu.seleccion == 1
+        await pilot.press("up", "up", "up")
+        assert menu.seleccion == 0
+        assert _seleccionadas(menu) == [0]
+
+
+async def test_enter_sobre_un_juego_lo_guarda_como_ultimo_juego() -> None:
+    app = Recreativa(catalogo=CATALOGO_PRUEBA)
+    async with app.run_test(size=(80, 24)) as pilot:
+        await pilot.press("enter")
+        assert app.ultimo_juego is UNO
+        await pilot.press("down", "enter")
+        assert app.ultimo_juego is DOS
+        assert app.is_running
+        assert app.screen is _menu(app)
+
+
+async def test_enter_sobre_salir_termina_la_app() -> None:
+    app = Recreativa(catalogo=CATALOGO_PRUEBA)
+    async with app.run_test(size=(80, 24)) as pilot:
+        await pilot.press("down", "down", "enter")
+        await pilot.pause()
+        assert not app.is_running
+        assert app.ultimo_juego is None
+
+
+async def test_el_menu_tiene_la_linea_de_aviso_vacia() -> None:
+    app = Recreativa(catalogo=CATALOGO_PRUEBA)
+    async with app.run_test(size=(80, 24)):
+        aviso = _menu(app).query_one("#aviso", Static)
+        assert str(aviso.content) == ""
+
+
+# la ayuda
+
+
+@pytest.mark.parametrize("cierre", ["escape", "question_mark"])
+@pytest.mark.parametrize("indice", [0, 1])
+async def test_la_ayuda_se_abre_con_el_texto_del_juego_y_se_cierra(
+    indice: int, cierre: str
+) -> None:
+    app = Recreativa(catalogo=CATALOGO_PRUEBA)
+    async with app.run_test(size=(80, 24)) as pilot:
+        menu = _menu(app)
+        for _ in range(indice):
+            await pilot.press("down")
+        await pilot.press("question_mark")
+        assert isinstance(app.screen, PantallaAyuda)
+        assert len(app.screen_stack) == 3
+        ayuda = app.screen.query_one("#ayuda", Static)
+        assert str(ayuda.content) == texto_ayuda(CATALOGO_PRUEBA[indice])
+        await pilot.press(cierre)
+        assert app.screen is menu
+        assert len(app.screen_stack) == 2
+        assert menu.seleccion == indice
+
+
+async def test_con_la_ayuda_abierta_el_menu_no_responde() -> None:
+    app = Recreativa(catalogo=CATALOGO_PRUEBA)
+    async with app.run_test(size=(80, 24)) as pilot:
+        menu = _menu(app)
+        await pilot.press("question_mark")
+        await pilot.press("down", "up", "enter", "p", "s")
+        assert isinstance(app.screen, PantallaAyuda)
+        assert menu.seleccion == 0
+        assert app.ultimo_juego is None
+
+
+async def test_la_ayuda_sobre_salir_no_hace_nada() -> None:
+    app = Recreativa(catalogo=CATALOGO_PRUEBA)
+    async with app.run_test(size=(80, 24)) as pilot:
+        menu = _menu(app)
+        await pilot.press("down", "down")
+        antes = tuple(app.screen_stack)
+        await pilot.press("question_mark")
+        assert app.screen is menu
+        assert tuple(app.screen_stack) == antes
+        assert app.is_running
+
+
+# teclas de Textual desactivadas
+
+
+@pytest.mark.parametrize("tecla", ["ctrl+q", "ctrl+c", "ctrl+p", "tab", "shift+tab"])
+async def test_las_teclas_de_textual_no_hacen_nada_en_el_menu(tecla: str) -> None:
+    app = Recreativa(catalogo=CATALOGO_PRUEBA)
+    async with app.run_test(size=(80, 24)) as pilot:
+        await pilot.press("down")
+        antes = _estado(app)
+        await pilot.press(tecla)
+        await pilot.pause()
+        assert _estado(app) == antes
+        assert app.is_running
+        assert not app.screen.query("CommandPalette")
+
+
+@pytest.mark.parametrize("tecla", ["ctrl+q", "ctrl+c", "ctrl+p", "tab", "shift+tab"])
+async def test_las_teclas_de_textual_no_hacen_nada_en_la_ayuda(tecla: str) -> None:
+    app = Recreativa(catalogo=CATALOGO_PRUEBA)
+    async with app.run_test(size=(80, 24)) as pilot:
+        await pilot.press("question_mark")
+        antes = _estado(app)
+        await pilot.press(tecla)
+        await pilot.pause()
+        assert _estado(app) == antes
+        assert isinstance(app.screen, PantallaAyuda)
+
+
+# terminal pequeña
+
+
+def _se_ve_el_aviso(app: Recreativa) -> bool:
+    return isinstance(app.screen, PantallaPequena) and "Agranda la terminal" in str(
+        app.screen.query_one("#pequena", Static).content
+    )
+
+
+@pytest.mark.parametrize("tamano", [(79, 24), (80, 23)])
+async def test_al_encoger_se_ve_el_aviso_y_al_agrandar_desaparece(
+    tamano: tuple[int, int],
+) -> None:
+    app = Recreativa(catalogo=CATALOGO_PRUEBA)
+    async with app.run_test(size=(80, 24)) as pilot:
+        menu = _menu(app)
+        assert not _se_ve_el_aviso(app)
+        await pilot.resize_terminal(*tamano)
+        await pilot.pause()
+        assert _se_ve_el_aviso(app)
+        assert len(app.screen_stack) == 3
+        await pilot.resize_terminal(80, 24)
+        await pilot.pause()
+        assert not _se_ve_el_aviso(app)
+        assert app.screen is menu
+        assert len(app.screen_stack) == 2
+
+
+async def test_arrancando_en_60_por_20_se_ve_el_aviso_desde_el_principio() -> None:
+    app = Recreativa(catalogo=CATALOGO_PRUEBA)
+    async with app.run_test(size=(60, 20)) as pilot:
+        await pilot.pause()
+        assert _se_ve_el_aviso(app)
+        assert len(app.screen_stack) == 3
+        await pilot.resize_terminal(80, 24)
+        await pilot.pause()
+        assert app.screen is _menu(app)
+        assert len(app.screen_stack) == 2
+
+
+async def test_encoger_varias_veces_no_apila_avisos() -> None:
+    app = Recreativa(catalogo=CATALOGO_PRUEBA)
+    async with app.run_test(size=(80, 24)) as pilot:
+        await pilot.resize_terminal(70, 20)
+        await pilot.pause()
+        await pilot.resize_terminal(60, 20)
+        await pilot.pause()
+        assert len(app.screen_stack) == 3
+        await pilot.resize_terminal(100, 40)
+        await pilot.pause()
+        assert len(app.screen_stack) == 2
+        assert not _se_ve_el_aviso(app)
+
+
+async def test_agrandar_con_la_ayuda_debajo_retira_solo_el_aviso() -> None:
+    app = Recreativa(catalogo=CATALOGO_PRUEBA)
+    async with app.run_test(size=(80, 24)) as pilot:
+        await pilot.press("question_mark")
+        await pilot.resize_terminal(79, 24)
+        await pilot.pause()
+        assert _se_ve_el_aviso(app)
+        assert len(app.screen_stack) == 4
+        await pilot.resize_terminal(80, 24)
+        await pilot.pause()
+        assert isinstance(app.screen, PantallaAyuda)
+        assert len(app.screen_stack) == 3
+
+
+TECLAS_CON_AVISO = [
+    "down",
+    "up",
+    "enter",
+    "escape",
+    "question_mark",
+    "p",
+    "s",
+]
+
+
+@pytest.mark.parametrize("tecla", TECLAS_CON_AVISO)
+async def test_con_el_aviso_a_la_vista_ninguna_tecla_hace_nada(tecla: str) -> None:
+    app = Recreativa(catalogo=CATALOGO_PRUEBA)
+    async with app.run_test(size=(80, 24)) as pilot:
+        await pilot.press("down")
+        await pilot.resize_terminal(79, 24)
+        await pilot.pause()
+        antes = _estado(app)
+        await pilot.press(tecla)
+        await pilot.pause()
+        assert _estado(app) == antes
+        assert _se_ve_el_aviso(app)
+        assert app.is_running
+        await pilot.resize_terminal(80, 24)
+        await pilot.pause()
+        assert _menu(app).seleccion == 1
+        await pilot.press("down")
+        assert _menu(app).seleccion == 2
+
+
+async def test_con_el_aviso_a_la_vista_enter_sobre_salir_no_cierra() -> None:
+    app = Recreativa(catalogo=CATALOGO_PRUEBA)
+    async with app.run_test(size=(80, 24)) as pilot:
+        await pilot.press("down", "down")
+        await pilot.resize_terminal(79, 24)
+        await pilot.pause()
+        await pilot.press("enter")
+        await pilot.pause()
+        assert app.is_running
+        assert _se_ve_el_aviso(app)
+
+
+@pytest.mark.parametrize("tecla", ["ctrl+q", "ctrl+c", "ctrl+p", "tab", "shift+tab"])
+async def test_las_teclas_de_textual_tampoco_hacen_nada_con_el_aviso(
+    tecla: str,
+) -> None:
+    app = Recreativa(catalogo=CATALOGO_PRUEBA)
+    async with app.run_test(size=(60, 20)) as pilot:
+        await pilot.pause()
+        antes = _estado(app)
+        await pilot.press(tecla)
+        await pilot.pause()
+        assert _estado(app) == antes
+        assert _se_ve_el_aviso(app)
