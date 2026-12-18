@@ -32,8 +32,9 @@ Ocho tareas como máximo; cada juego es una sola tarea (reglas, teclas propias, 
 y sus tests) sobre la pantalla de juego común. Reparto previsto, que se ajusta en la fase 8:
 
 1. **Base:** interfaz `Juego`, catálogo y mapa de teclas.
-2. **Tabla y almacén de récords** (crítica): top 10 con empates, fichero JSON versionado, relectura
-   antes de guardar, escritura atómica, fichero ausente, dañado o no escribible.
+2. **Tabla y almacén de récords** (crítica): top 10 con empates, fichero JSON versionado, una sola
+   ventana (se lee solo al arrancar), escritura atómica, fichero ausente, dañado, ilegible o no
+   escribible.
 3. **Aplicación, menú y terminal pequeña:** la App sin las teclas por defecto de Textual, el menú
    (juegos, «Récords», «Salir») y el aviso «Agranda la terminal».
 4. **Pantalla de juego común:** temporizador, pausa con el tablero tapado, confirmación de `R` y
