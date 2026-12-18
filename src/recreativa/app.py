@@ -55,10 +55,9 @@ class Recreativa(App[None], inherit_bindings=False):
             if self._aviso is None:
                 self._aviso = PantallaPequena()
                 self.push_screen(self._aviso)
-        elif self._aviso is not None:
-            aviso, self._aviso = self._aviso, None
-            if self.screen is aviso:
-                self.pop_screen()
+        elif self._aviso is not None and self.screen is self._aviso:
+            self._aviso = None
+            self.pop_screen()
 
 
 def main() -> None:

@@ -1,0 +1,52 @@
+tarea: T-03
+decisiones:
+  - id: T-03-D1
+    decision: "En T-03 la App recibe solo `catalogo`, `semilla` y `reloj`; `almacen` y `hoy` los añaden T-04 y T-08."
+    motivo: "Los criterios de T-03 piden esos tres parámetros y la spec dice que `almacen` (T-04) y `hoy` (T-08) los añaden esas tareas, con su comportamiento. Un parámetro sin uso no se podría probar."
+    alternativas:
+      - "Aceptar ya `almacen` y `hoy` y no usarlos."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es el alcance que fijan los criterios de aceptación de la tarea; añadir los otros dos es compatible hacia delante."
+
+  - id: T-03-D2
+    decision: "«Agranda la terminal» es una pantalla (`PantallaPequena`) que la App apila encima de todo, sin teclas ni widgets con foco; se retira solo si es la de arriba."
+    motivo: "Una pantalla en la pila detiene las teclas de las de debajo (V2 R-33) sin que cada pantalla tenga que mirar el tamaño, y es lo que dice «Estados de la partida» (abrir el aviso encima; al agrandar queda lo de debajo). Si hubiera otra encima del aviso, se espera a que quede arriba antes de retirarlo, para no sacar una pantalla ajena."
+    alternativas:
+      - "Un widget en una capa de la App, con un filtro de teclas en cada pantalla."
+      - "Un filtro de teclas en la App (`check_bindings`) y una capa de superposición."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Sigue el lenguaje de la spec («abrir el aviso encima», «retirar el aviso») y no cambia ninguna interfaz fijada."
+
+  - id: T-03-D3
+    decision: "La App decide el aviso con el tamaño del evento `Resize` (y con `self.size` al montarse), no con `self.size` dentro del manejador."
+    motivo: "En Textual 8.2.8 el manejador `on_resize` de la subclase corre antes de que la App actualice `self.size`; usar `self.size` dejaría el aviso un cambio de tamaño atrasado (comprobado con `pilot.resize_terminal`)."
+    alternativas:
+      - "Esperar a un temporizador y leer `self.size`."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es un detalle de implementación probado por los tests de tamaño; no afecta a la spec."
+
+  - id: T-03-D4
+    decision: "El menú es una pantalla con una línea (`Static`) por opción y la selección como índice entero (`Menu.seleccion`), sin widgets con foco; la elección se la pasa la App como función (`abrir_juego`)."
+    motivo: "Sin widgets enfocables `app.focused` es siempre `None`, así que `tab` y `shift+tab` no tienen nada que mover y el test de foco inalterado es exacto. Pasar la función evita que el menú importe la App (ciclo)."
+    alternativas:
+      - "`OptionList` o `ListView`, que traen sus propias teclas y foco."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "La spec fija el comportamiento (flechas, enter, `?`), no el widget."
+
+  - id: T-03-D5
+    decision: "La línea `id=\"aviso\"` del menú existe y empieza vacía, pero T-03 no añade método para escribirla; lo hace T-08, que es quien recibe el aviso del almacén."
+    motivo: "Los criterios solo piden que exista y esté vacía sin aviso; el contrato para escribirla lo define quien la usa."
+    alternativas:
+      - "Un método `Menu.avisar(texto)` ya en T-03."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es lo mínimo que piden los criterios; T-08 puede añadir lo que necesite."

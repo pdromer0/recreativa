@@ -68,6 +68,7 @@ def _estado(app: Recreativa) -> tuple[object, ...]:
         app.focused,
         _menu(app).seleccion,
         app.ultimo_juego,
+        len(app._notifications),  # `ctrl+c` de Textual avisa con una notificación
     )
 
 
