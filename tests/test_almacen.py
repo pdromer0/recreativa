@@ -773,7 +773,8 @@ def test_argumentos_que_no_se_pueden_guardar_no_tocan_la_memoria(
 def test_una_fecha_con_hora_se_guarda_solo_con_el_dia(fichero: Path) -> None:
     almacen = _almacen()
     almacen.cargar()
-    assert almacen.guardar_marca("puntos", 9, datetime(2026, 12, 17, 23, 59), False)
+    hora = datetime(2026, 12, 17, 23, 59)
+    assert almacen.guardar_marca("puntos", 9, hora, False) == (1, None)
     assert almacen.tablas == {"puntos": (Entrada(9, DIA),)}
     assert _json(fichero) == {"version": 1, "juegos": {"puntos": BIEN_9}}
     assert _almacen().cargar() is None
