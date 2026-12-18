@@ -236,6 +236,10 @@ a abrir la ventana de fin (`tests/pantallas/test_juego.py`).
 - **R-25 · Primer descubrimiento en Desminado.** Solo cuenta la primera apertura efectiva de una
   casilla sin bandera: `DESCUBRIR` sobre una bandera antes de empezar no coloca minas ni arranca el
   cronómetro (T-06).
+- **Cierre de la ronda 2.** Pedro dio su OK a cerrar los bloqueantes R-26, R-27 y R-28 con una
+  revisión corta. La revisión de cierre encontró un bloqueante nuevo, R-37: las marcas pendientes
+  que vienen de un fichero apartado no tienen con qué ordenarse (se relaciona con R-35). R-26, R-27
+  y R-28 siguen abiertos y la especificación vuelve a `/crear-spec`.
 
 ## Validación funcional
 
