@@ -1,18 +1,35 @@
-"""La aplicación: el menú y el aviso de terminal pequeña (hito-1.md)."""
+"""La aplicación: el menú, las partidas y el aviso de terminal pequeña (hito-1.md)."""
 
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
+from datetime import date
+from typing import Protocol
 
 from textual import events
 from textual.app import App
 from textual.geometry import Size
 
 from recreativa.catalogo import CATALOGO, EntradaJuego
+from recreativa.pantallas.juego import PantallaJuego, semilla_al_azar
 from recreativa.pantallas.menu import Menu
 from recreativa.pantallas.pequena import PantallaPequena
+from recreativa.reglas.records import Tabla
 
 ANCHO_MINIMO = 80
 ALTO_MINIMO = 24
+
+
+class AlmacenDeRecords(Protocol):
+    """Lo que la App usa de un almacén: la interfaz de `Almacen` (hito-1.md#récords)."""
+
+    def cargar(self) -> str | None: ...
+
+    @property
+    def tablas(self) -> Mapping[str, Tabla]: ...
+
+    def guardar_marca(
+        self, id_juego: str, marca: int, fecha: date, menor_es_mejor: bool
+    ) -> tuple[int | None, str | None]: ...
 
 
 class Recreativa(App[None], inherit_bindings=False):
@@ -25,12 +42,16 @@ class Recreativa(App[None], inherit_bindings=False):
         catalogo: tuple[EntradaJuego, ...] = CATALOGO,
         semilla: int | None = None,
         reloj: Callable[[], float] = time.monotonic,
+        almacen: AlmacenDeRecords | None = None,
     ) -> None:
+        """`almacen`, en T-04, solo se guarda: ninguna partida guarda (T-08)."""
         super().__init__()
         self.catalogo = catalogo
         self.semilla = semilla
         self.reloj = reloj
-        self.ultimo_juego: EntradaJuego | None = None
+        self.almacen = almacen
+        self._partidas = 0
+        """Partidas empezadas en la sesión: la k-ésima (desde 0) usa `semilla + k`."""
         self._menu_abierto = False
         self._aviso: PantallaPequena | None = None
         self._tamano = Size(ANCHO_MINIMO, ALTO_MINIMO)
@@ -49,9 +70,24 @@ class Recreativa(App[None], inherit_bindings=False):
         """El aviso vuelve a estar arriba (se cerró lo que había encima): ¿ya cabe?"""
         self._ajustar_aviso(self._tamano)
 
+    def siguiente_semilla(self) -> int:
+        """La semilla de la partida siguiente (al azar si no hay `semilla`)."""
+        if self.semilla is None:
+            return semilla_al_azar()
+        semilla = self.semilla + self._partidas
+        self._partidas += 1
+        return semilla
+
     def abrir_juego(self, entrada: EntradaJuego) -> None:
-        """Elegir un juego en el menú. En T-03 solo guarda la entrada elegida."""
-        self.ultimo_juego = entrada
+        """Elegir un juego en el menú: abre su partida encima del menú."""
+        self.push_screen(
+            PantallaJuego(
+                entrada,
+                self.siguiente_semilla(),
+                self.reloj,
+                semillas=self.siguiente_semilla,
+            )
+        )
 
     def _ajustar_aviso(self, tamano: Size) -> None:
         """Pone «Agranda la terminal» encima de todo si no cabe, y lo quita si cabe."""
@@ -60,6 +96,8 @@ class Recreativa(App[None], inherit_bindings=False):
             return
         if tamano.width < ANCHO_MINIMO or tamano.height < ALTO_MINIMO:
             if self._aviso is None:
+                if isinstance(self.screen, PantallaJuego):
+                    self.screen.al_encoger()  # en marcha: pone al día y abre la pausa
                 self._aviso = PantallaPequena(self._aviso_visible_otra_vez)
                 self.push_screen(self._aviso)
         elif self._aviso is not None and self.screen is self._aviso:
