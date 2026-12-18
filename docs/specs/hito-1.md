@@ -714,3 +714,48 @@ a abrir la ventana de fin (`tests/pantallas/test_juego.py`).
   dibuja (D1): los bloques que la estorban se ven. La línea de ayuda corta sigue diciendo
   «Flechas: mover» en Derrumbe (D6); `?` da la ayuda completa con «Girar» y «Soltar». Si Pedro
   quiere una línea corta por juego, es un cambio de T-04.
+
+### T-08 · Fin de partida, pantalla de récords y recorrido completo
+
+- **Qué se hizo:** `pantallas/fin.py` (`PantallaFin`, la ventana de fin: título, marca o «Sin
+  marca», «Nuevo récord: puesto N», `#aviso` y teclas) y `pantallas/records.py`
+  (`PantallaRecords`, un juego por página con `#linea-0…9` y «Sin marcas»). `terminar()` guarda
+  la marca (solo si la hay) con `hoy()` y abre la ventana; `R` en ella sustituye la partida
+  (semilla siguiente) y `Esc` vuelve al menú. La App usa por defecto `Almacen(catalogo=…)`,
+  acepta `hoy`, llama a `cargar()` al montarse y pasa el aviso al menú, que añade «Récords».
+  `teclas.py` añade `OrdenRecords` y `RECORDS`. Tests: `test_fin.py` (45), `test_recorrido.py`
+  (6); `test_juego.py` y `test_menu.py` adaptados.
+- **Para las tareas siguientes:** `PantallaJuego(…, almacen=, hoy=)` por nombre; el Protocol
+  `AlmacenDeRecords` vive en `pantallas/juego.py` y `ANCHO_MINIMO`/`ALTO_MINIMO` en
+  `pantallas/pequena.py` (la App reexporta los tres). La ventana de fin va al lado si a la derecha
+  de la partida, en 80 columnas, quedan 23 o más (`ancho_al_lado`): hoy, solo Desminado; un juego
+  nuevo más estrecho también la tendrá al lado. `almacen_espia.py` admite `puesto`, `aviso`,
+  `aviso_carga` y `tablas`; `texto_de_la_captura` está en `dibujado.py`.
+- **Tabla de estados:** en terminada, `R` lleva a una partida nueva y el resto de teclas y `tic`
+  no hacen nada ni vuelven a guardar (con el espía en todas las filas). `on_key` de la partida ya
+  no atiende nada en terminada: la ventana de fin siempre está encima (D3).
+- **Recorrido de Desminado (V3 R-20):** tras cada `space`, a la oculta sin mina más cercana, con
+  semilla 7 (174 teclas; en serpenteo, 367). Medido en el runner de Actions: **11,4 s** (23,3 s en
+  serpenteo); `@pytest.mark.timeout(35)` y `slow`. Cada tecla de `Pilot` cuesta unos 60 ms.
+- **Textual 8.2.8:** un `Static` con ancho fijo parte un aviso largo en varias líneas y corta las
+  palabras más largas que la línea (el nombre apartado, de 38 caracteres, en 23 columnas). La
+  captura (`export_screenshot`) con la ventana de fin encima sigue dejando ver las 40 minas de
+  Desminado con el fondo por defecto de `ModalScreen`; con `background: black`, no.
+  `pilot.app` es `App[None]` para pyright: el reloj se lee de `PantallaJuego.reloj`.
+- **Decisiones:** 8, todas del agente, en `hito-1/decisiones/T-08.yaml` (dónde va la ventana de
+  fin, `almacen` y `hoy` en la partida, la ventana sin tocar la pila, sus textos, «Récords» con
+  líneas fijas, `cargar()` al montarse, el recorrido de Desminado y las ayudas de los tests).
+- **Versiones incorrectas comprobadas** (cada una hizo fallar su test): `terminar` sin guardar o
+  sin abrir la ventana; guardar con marca `None`; `hoy` sin usar; la tecla que sigue tras el fin
+  al poner al día; `R` que reutiliza la pantalla o repite la semilla; la ventana siempre centrada;
+  el aviso sin ajuste de línea; la ventana con fondo opaco; «Récords» que relee el fichero;
+  flechas que dan la vuelta; «Récords» detrás de «Salir»; `enter` en «Récords» que no la abre;
+  juegos del menú en otro orden; el aviso de `cargar()` sin mostrar; la App que no carga; almacén
+  por defecto `None`; «Nuevo récord» sin puesto; fecha en ISO; la marca con el sentido contrario;
+  el aviso vacío visible; el panel sin su ancho. Sobreviven dos equivalentes: guardar desde
+  `on_key` en terminada (rama muerta, quitada) y la fecha con `%Y` (en este Python ya rellena a
+  cuatro cifras; el formato explícito es por portabilidad).
+- **Revisión propia** (`/code-review medium`): 4 menores. Corregidos 3: el ancho del panel y el
+  mínimo de 80 columnas repetidos en constantes sueltas; el aviso vacío que ocupaba dos filas; la
+  fecha con años de menos de cuatro cifras. Sin cambio: `guardar_marca` escribe en el hilo de la
+  interfaz al terminar (el almacén de T-02 es síncrono y el fichero es local).

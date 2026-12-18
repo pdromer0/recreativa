@@ -3,18 +3,18 @@
 Ver hito-1.md#pantalla-de-juego, #estados-de-la-partida y #pruebas. Todo con el juego
 falso, el reloj manual y `Pilot`; nunca se espera al temporizador: los tests llaman a
 `tic()` y espían `pause()`, `resume()` y `stop()` del `Timer` (V1 R-20, V2 R-35).
+Desde T-08, en el estado terminada está abierta la ventana de fin (`PantallaFin`).
 """
 
 import ast
-import html
-import re
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 from typing import Any
 
 import pytest
 from almacen_espia import AlmacenEspia
-from dibujado import linea_entera, lineas_dibujadas
+from dibujado import linea_entera, lineas_dibujadas, texto_de_la_captura
 from juego_falso import JuegoFalso, entrada_falsa, tablero_de
 from reloj_manual import RelojManual
 from rich.text import Text
@@ -25,10 +25,12 @@ from textual.screen import Screen
 from textual.timer import Timer
 from textual.widgets import Static
 
+from recreativa.almacen import Almacen
 from recreativa.app import Recreativa
 from recreativa.catalogo import EntradaJuego, TeclaPropia
 from recreativa.pantallas.ayuda import PantallaAyuda
 from recreativa.pantallas.confirmar import PantallaConfirmar
+from recreativa.pantallas.fin import PantallaFin
 from recreativa.pantallas.juego import (
     PERIODO,
     SEPARADOR_MARCA,
@@ -59,6 +61,9 @@ MAS_GRANDE = (100, 30)
 
 PASO = 0.03
 """Lo que el test mueve el reloj antes de cada tecla o evento de la tabla."""
+
+HOY = date(2026, 12, 18)
+"""La fecha fija de `hoy` en los tests que guardan."""
 
 
 # Ayudas
@@ -138,15 +143,6 @@ def _pares(texto: str) -> dict[str, str]:
 def _marca_visible(pantalla: PantallaJuego) -> str:
     """El texto que dibuja la línea `id="marca"`, entero y en una sola línea."""
     return linea_entera(pantalla.query_one("#marca", Static))
-
-
-def _texto_de_la_captura(app: Recreativa) -> str:
-    """El texto de `export_screenshot()` (hito-1.md: «Lo que se ve, en un test»)."""
-    svg = app.export_screenshot()
-    trozos = re.findall(r"<text[^>]*>(.*?)</text>", svg, flags=re.DOTALL)
-    return "\n".join(
-        html.unescape(re.sub(r"<[^>]+>", "", t)).replace("\xa0", " ") for t in trozos
-    )
 
 
 def _texto_del_tablero(pantalla: PantallaJuego) -> str:
@@ -300,6 +296,15 @@ async def test_avanzar_pasa_los_segundos_redibuja_y_procesa_el_fin(
         assert pantalla.estado is TERMINADA
         assert llamadas == ["stop"]
         assert _pares(_marca_visible(pantalla))["Tiempo"] == "0,6"
+        await pilot.pause()
+        assert _encima(app, pantalla) == (PantallaFin,)
+        # Terminada, al juego no le llega ningún `avanzar` más (T-08).
+        terminado = len(juego.registro)
+        pantalla.avanzar(0.3)
+        pantalla.tic()
+        await pilot.pause()
+        assert juego.registro[terminado:] == []
+        assert _encima(app, pantalla) == (PantallaFin,)
 
 
 # Los cuatro pasos, en cada estado
@@ -394,6 +399,7 @@ PEQUENA = Preparacion("pequena", encoger=True)
 AYUDA_PEQUENA = Preparacion("ayuda-pequena", ("question_mark",), encoger=True)
 CONF_PEQUENA = Preparacion("confirmar-pequena", ("r",), encoger=True)
 TERMINADA_P = Preparacion("terminada", ("space",))
+"""Terminada: con la ventana de fin abierta (T-08)."""
 TERMINADA_PEQUENA = Preparacion("terminada-pequena", ("space",), encoger=True)
 
 NADA: Encima = ()
@@ -401,6 +407,7 @@ EN_PAUSA: Encima = (PantallaPausa,)
 EN_AYUDA: Encima = (PantallaPausa, PantallaAyuda)
 EN_CONF: Encima = (PantallaConfirmar,)
 EN_PAUSA_CONF: Encima = (PantallaPausa, PantallaConfirmar)
+EN_FIN: Encima = (PantallaFin,)
 
 MENU = "menu"
 NUEVA = "nueva"
@@ -453,7 +460,7 @@ def _filas() -> list[Fila]:
         Fila(m, "m", NADA, EN_MARCHA, NADA, registro=("avanzar", Accion.MARCAR))
     )
     filas.append(
-        Fila(m, "space", NADA, TERMINADA, NADA, ("stop",), ("avanzar", Accion.SOLTAR))
+        Fila(m, "space", NADA, TERMINADA, EN_FIN, ("stop",), ("avanzar", Accion.SOLTAR))
     )
     for tecla in ("p", "P"):
         filas.append(Fila(m, tecla, NADA, DETENIDA, EN_PAUSA, ("pause",), ("avanzar",)))
@@ -518,16 +525,19 @@ def _filas() -> list[Fila]:
         antes = (*debajo, PantallaPequena)
         filas += _nada(c, antes, DETENIDA, "p", "s", "escape", "enter", "up", "tic")
         filas.append(Fila(c, "agrandar", antes, DETENIDA, debajo))
-    # Terminada
+    # Terminada, con la ventana de fin (T-08)
     t = TERMINADA_P
-    filas.append(Fila(t, "escape", NADA, TERMINADA, MENU))
-    filas += _nada(t, NADA, TERMINADA, "r", "R", *FLECHAS, "m", "space", "p", "P")
-    filas += _nada(t, NADA, TERMINADA, "question_mark", "s", "S", "n", "N", "tic")
-    filas.append(Fila(t, "encoger", NADA, TERMINADA, (PantallaPequena,)))
+    filas.append(Fila(t, "escape", EN_FIN, TERMINADA, MENU))
+    for tecla in ("r", "R"):
+        filas.append(Fila(t, tecla, EN_FIN, EN_MARCHA, NUEVA))
+    filas += _nada(t, EN_FIN, TERMINADA, *FLECHAS, "m", "space", "p", "P")
+    filas += _nada(t, EN_FIN, TERMINADA, "question_mark", "s", "S", "n", "N", "tic")
+    filas.append(Fila(t, "encoger", EN_FIN, TERMINADA, (*EN_FIN, PantallaPequena)))
     tp = TERMINADA_PEQUENA
-    antes = (PantallaPequena,)
+    antes = (*EN_FIN, PantallaPequena)
     filas += _nada(tp, antes, TERMINADA, "p", "s", "escape", "enter", "up", "r")
-    filas.append(Fila(tp, "agrandar", antes, TERMINADA, NADA))
+    filas += _nada(tp, antes, TERMINADA, "left", "right")
+    filas.append(Fila(tp, "agrandar", antes, TERMINADA, EN_FIN))
     return filas
 
 
@@ -563,9 +573,16 @@ def _registro_esperado(fila: Fila) -> list[tuple[str, object]]:
     ]
 
 
+def _guardados_esperados(fila: Fila) -> int:
+    """La partida guarda (una vez) solo si termina: al prepararla o con su evento."""
+    termina_antes = fila.desde in (TERMINADA_P, TERMINADA_PEQUENA)
+    return 1 if termina_antes or fila.encima == EN_FIN and fila.antes == NADA else 0
+
+
 @pytest.mark.parametrize("fila", FILAS, ids=lambda f: f.id)
 async def test_tabla_de_estados(fila: Fila, monkeypatch: pytest.MonkeyPatch) -> None:
-    app, reloj = _app()
+    almacen = AlmacenEspia()
+    app, reloj = _app(almacen=almacen, hoy=lambda: HOY)
     async with app.run_test(size=GRANDE) as pilot:
         pantalla = await _abrir(pilot)
         await _preparar(pilot, fila.desde)
@@ -581,6 +598,10 @@ async def test_tabla_de_estados(fila: Fila, monkeypatch: pytest.MonkeyPatch) -> 
 
         assert juego.registro[antes:] == _registro_esperado(fila)
         assert llamadas == list(fila.temporizador)
+        guardados = _guardados_esperados(fila)
+        assert almacen.guardados == [("falso", 0, HOY, False)] * guardados
+        if fila.encima in (MENU, NUEVA):
+            assert not any(isinstance(p, PantallaFin) for p in app.screen_stack)
         if fila.encima == MENU:
             assert isinstance(app.screen, Menu)
             assert _partidas(app) == []
@@ -634,29 +655,34 @@ def test_la_tabla_cubre_cada_tecla_de_cada_fila() -> None:
 async def test_si_al_poner_al_dia_termina_la_tecla_no_hace_nada_mas(
     evento: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    app, _ = _app()
+    """Con la ventana de fin (T-08): el fin se procesa una vez y la tecla no sigue."""
+    almacen = AlmacenEspia()
+    app, reloj = _app(entrada_falsa(marca=5), almacen=almacen, hoy=lambda: HOY)
     async with app.run_test(size=GRANDE) as pilot:
         pantalla = await _abrir(pilot)
         llamadas = _espiar_temporizador(pantalla, monkeypatch)
         juego = _juego(pantalla)
-        juego.terminar_en_el_siguiente_avanzar()
+        juego.terminar_en_el_siguiente_avanzar()  # desde aquí cuenta su registro
         antes = len(juego.registro)
+        reloj.mover(0.1)  # sin tic: lo recibe al poner al día
 
         await _evento(pilot, pantalla, evento)
 
         assert pantalla.estado is TERMINADA
-        assert [q for (q, _) in juego.registro[antes:]] == ["avanzar"]
+        assert juego.registro[antes:] == [("avanzar", pytest.approx(0.1))]
         assert llamadas == ["stop"]
         assert not pantalla.tablero.tapado
+        assert almacen.guardados == [("falso", 5, HOY, False)]
         if evento == "encoger":
-            assert _encima(app, pantalla) == (PantallaPequena,)
+            assert _encima(app, pantalla) == (PantallaFin, PantallaPequena)
             assert "Agranda la terminal" in str(
                 app.screen.query_one("#pequena", Static).content
             )
             await _evento(pilot, pantalla, "agrandar")
-        assert _encima(app, pantalla) == ()
+        assert _encima(app, pantalla) == (PantallaFin,)
         assert pantalla.estado is TERMINADA
         assert llamadas == ["stop"]
+        assert almacen.guardados == [("falso", 5, HOY, False)]
 
 
 # El tablero tapado no dibuja sus casillas
@@ -682,18 +708,18 @@ async def test_el_tablero_tapado_no_dibuja_sus_casillas(
     async with app.run_test(size=GRANDE) as pilot:
         pantalla = await _abrir(pilot)
         assert dibujo in _texto_del_tablero(pantalla)
-        assert dibujo in _texto_de_la_captura(app)
+        assert dibujo in texto_de_la_captura(app)
         await pilot.press(*detener)
         await pilot.pause()
         assert pantalla.estado is DETENIDA
         assert pantalla.tablero.tapado
         assert casilla not in _texto_del_tablero(pantalla)
-        assert dibujo not in _texto_de_la_captura(app)
+        assert dibujo not in texto_de_la_captura(app)
         await pilot.press(*reanudar)
         await pilot.pause()
         assert pantalla.estado is EN_MARCHA
         assert dibujo in _texto_del_tablero(pantalla)
-        assert dibujo in _texto_de_la_captura(app)
+        assert dibujo in texto_de_la_captura(app)
 
 
 async def test_en_pausa_una_espera_real_no_pasa_tiempo_al_juego() -> None:
@@ -831,7 +857,7 @@ async def test_encoger_antes_de_montarse_la_partida(
         assert opciones == [{"pause": True}]
         if termina:
             assert pantalla.estado is TERMINADA
-            assert _encima(app, pantalla) == (PantallaPequena,)
+            assert _encima(app, pantalla) == (PantallaFin, PantallaPequena)
             assert pantalla.temporizador in paradas
         else:
             assert pantalla.estado is DETENIDA
@@ -963,8 +989,8 @@ async def test_la_partida_abandonada_no_guarda_su_marca(
         assert dict(almacen.tablas) == tablas
 
 
-def test_el_almacen_por_defecto_es_ninguno() -> None:
-    assert Recreativa().almacen is None
+def test_el_almacen_por_defecto_es_uno_real() -> None:
+    assert isinstance(Recreativa().almacen, Almacen)
 
 
 # El dibujo del tablero

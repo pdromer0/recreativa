@@ -2,14 +2,17 @@
 
 Sigue la tabla de «Estados de la partida»: cada tecla o evento hace sus pasos (poner al
 día, fin, detener y reanudar), cada uno con un único método que no hace nada fuera de
-su estado. Lo que se abre encima (pausa, ayuda, confirmación) lo apila y lo retira esta
-pantalla; el aviso de terminal pequeña lo pone y lo quita la App.
+su estado. Lo que se abre encima (pausa, ayuda, confirmación y, al terminar, la ventana
+de fin) lo apila y lo retira esta pantalla; el aviso de terminal pequeña lo pone y lo
+quita la App.
 """
 
 import random
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
+from datetime import date
 from enum import Enum, auto
+from typing import Protocol
 
 from textual import events
 from textual.app import ComposeResult
@@ -21,9 +24,11 @@ from textual.widgets import Static
 from recreativa.catalogo import EntradaJuego
 from recreativa.pantallas.ayuda import PantallaAyuda
 from recreativa.pantallas.confirmar import PantallaConfirmar
+from recreativa.pantallas.fin import PantallaFin
 from recreativa.pantallas.pausa import PantallaPausa
-from recreativa.pantallas.tablero import Tablero, VistaPrevia
+from recreativa.pantallas.tablero import ANCHO_CASILLA, Tablero, VistaPrevia
 from recreativa.reglas.juego import Accion
+from recreativa.reglas.records import Tabla
 from recreativa.teclas import Orden, Respuesta, mapa_partida
 
 PERIODO = 0.05
@@ -34,6 +39,26 @@ TECLAS = "Flechas: mover · P: pausa · R: reiniciar · Esc: menú · ?: ayuda"
 
 SEPARADOR_MARCA = "   "
 """Entre dos pares de la línea de marca."""
+
+ANCHO_BORDE = 1
+"""Columnas del borde del marco, a cada lado."""
+
+ANCHO_PANEL = 36
+"""Columnas del panel de la derecha (`#panel`), en los juegos con vista previa."""
+
+
+class AlmacenDeRecords(Protocol):
+    """Lo que la partida y la App usan de un almacén: la interfaz de `Almacen`
+    (hito-1.md#récords)."""
+
+    def cargar(self) -> str | None: ...
+
+    @property
+    def tablas(self) -> Mapping[str, Tabla]: ...
+
+    def guardar_marca(
+        self, id_juego: str, marca: int, fecha: date, menor_es_mejor: bool
+    ) -> tuple[int | None, str | None]: ...
 
 
 class EstadoPartida(Enum):
@@ -76,7 +101,6 @@ class PantallaJuego(Screen[None], inherit_bindings=False):
         height: auto;
     }
     PantallaJuego #panel {
-        width: 36;
         height: auto;
         padding: 0 2;
     }
@@ -95,13 +119,18 @@ class PantallaJuego(Screen[None], inherit_bindings=False):
         reloj: Callable[[], float] = time.monotonic,
         *,
         semillas: Callable[[], int] = semilla_al_azar,
+        almacen: AlmacenDeRecords | None = None,
+        hoy: Callable[[], date] = date.today,
     ) -> None:
-        """`semillas` da la semilla de la partida siguiente, al reiniciar."""
+        """`semillas` da la semilla de la partida siguiente, al reiniciar; al terminar,
+        la marca se guarda en `almacen` (si lo hay) con la fecha de `hoy()`."""
         super().__init__()
         self.entrada = entrada
         self.semilla = semilla
         self.reloj = reloj
         self._semillas = semillas
+        self.almacen = almacen
+        self.hoy = hoy
         self.juego = entrada.crear(semilla)
         self.estado = EstadoPartida.EN_MARCHA
         self._teclas = mapa_partida(entrada)
@@ -135,7 +164,9 @@ class PantallaJuego(Screen[None], inherit_bindings=False):
             with Center(), Horizontal(id="mesa"):
                 with Container(id="marco"):
                     yield self.tablero
-                with Vertical(id="panel"):
+                panel = Vertical(id="panel")
+                panel.styles.width = ANCHO_PANEL  # lo usa también `ancho_partida`
+                with panel:
                     yield Static("Siguiente", id="titulo-vista", markup=False)
                     yield self.vista
                     yield self._marca
@@ -190,7 +221,8 @@ class PantallaJuego(Screen[None], inherit_bindings=False):
             self.tic()
 
     def terminar(self) -> None:
-        """El fin (en marcha y con el juego terminado): para el temporizador."""
+        """El fin (en marcha y con el juego terminado): para el temporizador, guarda la
+        marca si la hay y abre la ventana de fin."""
         if self.estado is not EstadoPartida.EN_MARCHA or not self.juego.terminada:
             return
         self.estado = EstadoPartida.TERMINADA
@@ -198,6 +230,33 @@ class PantallaJuego(Screen[None], inherit_bindings=False):
             self._temporizador.stop()
         self._tapar(False)
         self._redibujar()
+        marca = self.juego.marca
+        puesto, aviso = self._guardar(marca)
+        self.app.push_screen(
+            PantallaFin(
+                ganada=self.juego.ganada,
+                marca=None if marca is None else self.entrada.formato_marca(marca),
+                puesto=puesto,
+                aviso=aviso,
+                ordenes={t: v for t, v in self._teclas.items() if isinstance(v, Orden)},
+                al_orden=self._orden_terminada,
+                ancho_partida=self.ancho_partida(),
+            )
+        )
+
+    def _guardar(self, marca: int | None) -> tuple[int | None, str | None]:
+        """Guarda la marca, solo si la hay, y devuelve el puesto y el aviso."""
+        if marca is None or self.almacen is None:
+            return None, None
+        return self.almacen.guardar_marca(
+            self.entrada.id, marca, self.hoy(), self.entrada.menor_es_mejor
+        )
+
+    def ancho_partida(self) -> int:
+        """Columnas que ocupa la partida centrada: el marco y, si lo hay, el panel."""
+        columnas = max((len(fila) for fila in self.juego.tablero()), default=0)
+        ancho = ANCHO_CASILLA * columnas + 2 * ANCHO_BORDE
+        return ancho + (ANCHO_PANEL if self.vista is not None else 0)
 
     def detener(self) -> None:
         """Pausa el temporizador y tapa el tablero (en marcha)."""
@@ -226,9 +285,7 @@ class PantallaJuego(Screen[None], inherit_bindings=False):
             return
         evento.stop()
         if self.estado is EstadoPartida.TERMINADA:
-            if valor is Orden.SALIR:
-                self.app.pop_screen()
-            return
+            return  # encima está la ventana de fin, que atiende `R` y `Esc`
         self.poner_al_dia()
         if self.estado is not EstadoPartida.EN_MARCHA:
             return  # el juego ha terminado al ponerlo al día: la tecla no hace nada más
@@ -275,24 +332,37 @@ class PantallaJuego(Screen[None], inherit_bindings=False):
         else:
             self._abrir_confirmacion(orden)
 
+    def _orden_terminada(self, orden: Orden) -> None:
+        """`R` y `Esc` con la partida terminada (ventana de fin), sin confirmar."""
+        if orden is Orden.REINICIAR or orden is Orden.SALIR:
+            self._retirar_lo_de_encima()
+            self._salir_o_reiniciar(orden)
+
     def _respuesta(self, orden: Orden, respuesta: Respuesta) -> None:
         if respuesta is Respuesta.SI:
             self._retirar_lo_de_encima()
-            if orden is Orden.REINICIAR:
-                self.app.switch_screen(
-                    PantallaJuego(
-                        self.entrada,
-                        self._semillas(),
-                        self.reloj,
-                        semillas=self._semillas,
-                    )
-                )
-            else:
-                self.app.pop_screen()
+            self._salir_o_reiniciar(orden)
             return
         self.app.pop_screen()
         if self.app.screen is self:
             self.reanudar()  # debajo estaba la partida; si era la pausa, sigue en ella
+
+    def _salir_o_reiniciar(self, orden: Orden) -> None:
+        """Con esta pantalla arriba: la sustituye por una partida nueva del mismo juego,
+        con la semilla siguiente (`R`), o la retira y se vuelve al menú (`Esc`)."""
+        if orden is Orden.REINICIAR:
+            self.app.switch_screen(
+                PantallaJuego(
+                    self.entrada,
+                    self._semillas(),
+                    self.reloj,
+                    semillas=self._semillas,
+                    almacen=self.almacen,
+                    hoy=self.hoy,
+                )
+            )
+        else:
+            self.app.pop_screen()
 
     def _retirar_lo_de_encima(self) -> None:
         """Retira las superpuestas, hasta que esta pantalla queda arriba."""

@@ -1,4 +1,4 @@
-"""El menú: un juego por línea y «Salir» (hito-1.md#aplicación-y-menú)."""
+"""El menú: un juego por línea, «Récords» y «Salir» (hito-1.md#aplicación-y-menú)."""
 
 from collections.abc import Callable
 
@@ -10,6 +10,9 @@ from textual.widgets import Static
 from recreativa.catalogo import EntradaJuego
 from recreativa.pantallas.ayuda import PantallaAyuda
 from recreativa.teclas import COMUNES, MENU, Orden
+
+RECORDS = "Récords"
+"""Texto de la opción de la pantalla de récords, entre los juegos y «Salir» (T-08)."""
 
 SALIR = "Salir"
 """Texto de la última opción."""
@@ -46,7 +49,9 @@ class Menu(Screen[None], inherit_bindings=False):
     }
     Menu #aviso {
         width: 100%;
+        height: auto;
         margin-top: 1;
+        padding: 0 2;
         text-align: center;
     }
     """
@@ -55,23 +60,28 @@ class Menu(Screen[None], inherit_bindings=False):
         self,
         catalogo: tuple[EntradaJuego, ...],
         abrir_juego: Callable[[EntradaJuego], None],
+        abrir_records: Callable[[], None],
+        aviso: str | None = None,
     ) -> None:
+        """`aviso` es el que dio el almacén al arrancar: va en la línea `#aviso`."""
         super().__init__()
         self._catalogo = catalogo
         self._abrir_juego = abrir_juego
+        self._abrir_records = abrir_records
+        self._aviso = aviso or ""
         self.seleccion = 0
-        """Índice de la opción señalada; la última es «Salir»."""
+        """Índice de la opción señalada; las dos últimas son «Récords» y «Salir»."""
 
     @property
     def opciones(self) -> tuple[str, ...]:
-        """Los textos de las opciones, en orden: los juegos y «Salir»."""
-        return (*(e.nombre for e in self._catalogo), SALIR)
+        """Los textos de las opciones, en orden: los juegos, «Récords» y «Salir»."""
+        return (*(e.nombre for e in self._catalogo), RECORDS, SALIR)
 
     def compose(self) -> ComposeResult:
         yield Static("Recreativa", id="titulo", markup=False)
         for i, nombre in enumerate(self.opciones):
             yield Static(nombre, id=f"opcion-{i}", classes="opcion", markup=False)
-        yield Static("", id="aviso", markup=False)
+        yield Static(self._aviso, id="aviso", markup=False)
 
     def on_mount(self) -> None:
         self._pintar()
@@ -83,7 +93,7 @@ class Menu(Screen[None], inherit_bindings=False):
             opcion.set_class(i == self.seleccion, "seleccionada")
 
     def _entrada_seleccionada(self) -> EntradaJuego | None:
-        """El juego señalado, o `None` si lo señalado es «Salir»."""
+        """El juego señalado, o `None` si lo señalado es «Récords» o «Salir»."""
         if self.seleccion < len(self._catalogo):
             return self._catalogo[self.seleccion]
         return None
@@ -98,10 +108,12 @@ class Menu(Screen[None], inherit_bindings=False):
 
     def action_elegir(self) -> None:
         entrada = self._entrada_seleccionada()
-        if entrada is None:
-            self.app.exit()
-        else:
+        if entrada is not None:
             self._abrir_juego(entrada)
+        elif self.seleccion == len(self._catalogo):  # «Récords»
+            self._abrir_records()
+        else:
+            self.app.exit()
 
     def action_ayuda(self) -> None:
         entrada = self._entrada_seleccionada()

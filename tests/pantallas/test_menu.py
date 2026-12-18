@@ -1,12 +1,15 @@
 """App y menú, teclas de Textual desactivadas y terminal pequeña (T-03).
 
 Ver hito-1.md#aplicación-y-menú y V2 R-33. Todo con `run_test` y `Pilot`: sin terminal.
+T-08 añade «Récords» entre los juegos y «Salir», el almacén real por defecto, `hoy` y el
+aviso de `cargar()` en la línea `#aviso`.
 """
 
 import importlib
 import runpy
 import time
 import tomllib
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -15,11 +18,13 @@ from juego_falso import entrada_falsa
 from reloj_manual import RelojManual
 from textual.widgets import Static
 
+from recreativa.almacen import Almacen
 from recreativa.app import Recreativa, main
 from recreativa.pantallas.ayuda import PantallaAyuda
 from recreativa.pantallas.juego import PantallaJuego
 from recreativa.pantallas.menu import Menu
 from recreativa.pantallas.pequena import PantallaPequena
+from recreativa.pantallas.records import PantallaRecords
 from recreativa.teclas import texto_ayuda
 
 PYPROJECT = Path(__file__).resolve().parents[2] / "pyproject.toml"
@@ -106,12 +111,18 @@ def test_los_parametros_opcionales_se_guardan() -> None:
     def reloj() -> float:
         return 1.5
 
+    def hoy() -> date:
+        return date(2026, 12, 18)
+
     almacen = AlmacenEspia()
-    app = Recreativa(catalogo=CATALOGO_PRUEBA, semilla=7, reloj=reloj, almacen=almacen)
+    app = Recreativa(
+        catalogo=CATALOGO_PRUEBA, semilla=7, reloj=reloj, almacen=almacen, hoy=hoy
+    )
     assert app.catalogo == CATALOGO_PRUEBA
     assert app.semilla == 7
     assert app.reloj is reloj
     assert app.almacen is almacen
+    assert app.hoy is hoy
 
 
 def test_sin_parametros_usa_los_de_por_defecto() -> None:
@@ -121,7 +132,12 @@ def test_sin_parametros_usa_los_de_por_defecto() -> None:
     assert app.catalogo is CATALOGO
     assert app.semilla is None
     assert app.reloj is time.monotonic
-    assert app.almacen is None
+    assert isinstance(app.almacen, Almacen)
+    assert app.hoy == date.today
+    # el almacén conoce los juegos del catálogo de la App, no los de `CATALOGO`
+    propio = Recreativa(catalogo=CATALOGO_PRUEBA).almacen
+    assert isinstance(propio, Almacen)
+    assert propio._sentidos == {"uno": False, "dos": False}
 
 
 # el menú
@@ -132,18 +148,20 @@ async def test_el_menu_muestra_los_juegos_y_salir_con_el_primero_seleccionado() 
     async with app.run_test(size=(80, 24)):
         menu = _menu(app)
         assert app.screen is menu
-        assert _textos(menu) == ["Primero", "Segundo", "Salir"]
+        assert _textos(menu) == ["Primero", "Segundo", "Récords", "Salir"]
         assert menu.seleccion == 0
         assert _seleccionadas(menu) == [0]
 
 
-async def test_el_catalogo_vacio_solo_tiene_salir() -> None:
+async def test_el_catalogo_vacio_solo_tiene_records_y_salir() -> None:
     app = Recreativa(catalogo=())
     async with app.run_test(size=(80, 24)) as pilot:
         menu = _menu(app)
-        assert _textos(menu) == ["Salir"]
-        await pilot.press("down", "question_mark")
-        assert menu.seleccion == 0
+        assert _textos(menu) == ["Récords", "Salir"]
+        await pilot.press("question_mark")
+        assert app.screen is menu
+        await pilot.press("down", "down", "question_mark")
+        assert menu.seleccion == 1
         assert app.screen is menu
 
 
@@ -159,11 +177,14 @@ async def test_abajo_y_arriba_mueven_la_seleccion_y_se_paran_en_los_extremos() -
         await pilot.press("down")
         assert menu.seleccion == 2
         assert _seleccionadas(menu) == [2]
+        await pilot.press("down")
+        assert menu.seleccion == 3
+        assert _seleccionadas(menu) == [3]
         await pilot.press("down", "down")
-        assert menu.seleccion == 2
+        assert menu.seleccion == 3
         await pilot.press("up")
-        assert menu.seleccion == 1
-        await pilot.press("up", "up", "up")
+        assert menu.seleccion == 2
+        await pilot.press("up", "up", "up", "up")
         assert menu.seleccion == 0
         assert _seleccionadas(menu) == [0]
 
@@ -193,10 +214,25 @@ async def test_enter_sobre_un_juego_abre_su_partida() -> None:
         assert app.is_running
 
 
+async def test_enter_sobre_records_abre_la_pantalla_de_records() -> None:
+    app = Recreativa(catalogo=CATALOGO_PRUEBA)
+    async with app.run_test(size=(80, 24)) as pilot:
+        menu = _menu(app)
+        await pilot.press("down", "down", "enter")
+        await pilot.pause()
+        assert isinstance(app.screen, PantallaRecords)
+        assert _partidas(app) == []
+        await pilot.press("escape")
+        await pilot.pause()
+        assert app.screen is menu
+        assert menu.seleccion == 2
+        assert app.is_running
+
+
 async def test_enter_sobre_salir_termina_la_app() -> None:
     app = Recreativa(catalogo=CATALOGO_PRUEBA)
     async with app.run_test(size=(80, 24)) as pilot:
-        await pilot.press("down", "down", "enter")
+        await pilot.press("down", "down", "down", "enter")
         await pilot.pause()
         assert not app.is_running
         assert _partidas(app) == []
@@ -207,6 +243,42 @@ async def test_el_menu_tiene_la_linea_de_aviso_vacia() -> None:
     async with app.run_test(size=(80, 24)):
         aviso = _menu(app).query_one("#aviso", Static)
         assert str(aviso.content) == ""
+
+
+async def test_al_arrancar_se_carga_el_almacen_una_vez_y_su_aviso_va_al_menu() -> None:
+    almacen = AlmacenEspia(aviso_carga="Aviso de prueba al cargar")
+    app = Recreativa(catalogo=CATALOGO_PRUEBA, almacen=almacen)
+    assert almacen.cargas == 0
+    async with app.run_test(size=(80, 24)) as pilot:
+        aviso = _menu(app).query_one("#aviso", Static)
+        assert str(aviso.content) == "Aviso de prueba al cargar"
+        await pilot.press("down", "down", "enter", "escape")
+        await pilot.pause()
+        assert almacen.cargas == 1
+
+
+async def test_el_menu_del_catalogo_real_muestra_los_juegos_records_y_salir() -> None:
+    from recreativa.catalogo import CATALOGO
+
+    app = Recreativa(catalogo=CATALOGO)
+    async with app.run_test(size=(80, 24)):
+        assert _textos(_menu(app)) == [
+            "Víbora",
+            "Desminado",
+            "Derrumbe",
+            "Récords",
+            "Salir",
+        ]
+
+
+def test_los_ids_y_nombres_del_catalogo_real() -> None:
+    from recreativa.catalogo import CATALOGO
+
+    assert [(e.id, e.nombre) for e in CATALOGO] == [
+        ("serpiente", "Víbora"),
+        ("buscaminas", "Desminado"),
+        ("bloques", "Derrumbe"),
+    ]
 
 
 # la ayuda
@@ -244,11 +316,12 @@ async def test_con_la_ayuda_abierta_el_menu_no_responde() -> None:
         assert _partidas(app) == []
 
 
-async def test_la_ayuda_sobre_salir_no_hace_nada() -> None:
+@pytest.mark.parametrize("abajo", [2, 3], ids=["records", "salir"])
+async def test_la_ayuda_sobre_records_o_salir_no_hace_nada(abajo: int) -> None:
     app = Recreativa(catalogo=CATALOGO_PRUEBA)
     async with app.run_test(size=(80, 24)) as pilot:
         menu = _menu(app)
-        await pilot.press("down", "down")
+        await pilot.press(*["down"] * abajo)
         antes = tuple(app.screen_stack)
         await pilot.press("question_mark")
         assert app.screen is menu
@@ -414,7 +487,7 @@ async def test_con_el_aviso_a_la_vista_ninguna_tecla_hace_nada(tecla: str) -> No
 async def test_con_el_aviso_a_la_vista_enter_sobre_salir_no_cierra() -> None:
     app = Recreativa(catalogo=CATALOGO_PRUEBA, reloj=RelojManual())
     async with app.run_test(size=(80, 24)) as pilot:
-        await pilot.press("down", "down")
+        await pilot.press("down", "down", "down")
         await pilot.resize_terminal(79, 24)
         await pilot.pause()
         await pilot.press("enter")

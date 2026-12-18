@@ -30,6 +30,14 @@ class OrdenMenu(StrEnum):
     ELEGIR = "elegir"
 
 
+class OrdenRecords(StrEnum):
+    """Lo que una tecla pide a la pantalla de récords."""
+
+    ANTERIOR = "anterior"
+    SIGUIENTE = "siguiente"
+    VOLVER = "volver"
+
+
 class Respuesta(StrEnum):
     """La respuesta a una confirmación."""
 
@@ -66,6 +74,13 @@ MENU: tuple[Tecla[OrdenMenu], ...] = (
     Tecla("enter", OrdenMenu.ELEGIR, "Elegir"),
 )
 """Teclas del menú."""
+
+RECORDS: tuple[Tecla[OrdenRecords], ...] = (
+    Tecla("left", OrdenRecords.ANTERIOR, "Juego anterior"),
+    Tecla("right", OrdenRecords.SIGUIENTE, "Juego siguiente"),
+    Tecla("escape", OrdenRecords.VOLVER, "Volver al menú"),
+)
+"""Teclas de la pantalla de récords (T-08)."""
 
 CONFIRMACION: tuple[Tecla[Respuesta], ...] = (
     Tecla("s", Respuesta.SI, "Sí"),

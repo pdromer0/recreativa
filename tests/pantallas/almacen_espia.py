@@ -7,17 +7,28 @@ from recreativa.reglas.records import Tabla
 
 
 class AlmacenEspia:
-    """`cargar()` no avisa; `tablas` empieza vacía; `guardar_marca` solo registra."""
+    """`cargar()` da `aviso_carga`; `tablas`, las que se le den (por defecto, ninguna);
+    `guardar_marca` solo registra y devuelve `puesto` y `aviso` (por defecto, None)."""
 
-    def __init__(self) -> None:
+    def __init__(
+        self,
+        *,
+        puesto: int | None = None,
+        aviso: str | None = None,
+        aviso_carga: str | None = None,
+        tablas: Mapping[str, Tabla] | None = None,
+    ) -> None:
         self.guardados: list[tuple[str, int, date, bool]] = []
         """Cada llamada a `guardar_marca`, con sus argumentos."""
         self.cargas = 0
-        self._tablas: dict[str, Tabla] = {}
+        self._puesto = puesto
+        self._aviso = aviso
+        self._aviso_carga = aviso_carga
+        self._tablas: dict[str, Tabla] = dict(tablas or {})
 
     def cargar(self) -> str | None:
         self.cargas += 1
-        return None
+        return self._aviso_carga
 
     @property
     def tablas(self) -> Mapping[str, Tabla]:
@@ -27,4 +38,4 @@ class AlmacenEspia:
         self, id_juego: str, marca: int, fecha: date, menor_es_mejor: bool
     ) -> tuple[int | None, str | None]:
         self.guardados.append((id_juego, marca, fecha, menor_es_mejor))
-        return None, None
+        return self._puesto, self._aviso

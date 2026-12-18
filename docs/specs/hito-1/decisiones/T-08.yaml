@@ -1,0 +1,88 @@
+tarea: T-08
+decisiones:
+  - id: T-08-D1
+    decision: "La ventana de fin va al lado de la partida si a su derecha, en 80 columnas, quedan al menos 23 (lo que mide «Nuevo récord: puesto 10»); si no, encima y centrada, con borde. Al lado va alineada a la derecha, sin borde y con ese ancho ((80 − ancho de la partida) // 2). El ancho de la partida se calcula (2 columnas por casilla, el borde del marco y, con vista previa, el panel de 36) y un test lo compara con lo que mide cada juego. Resultado: Desminado (23) y el juego falso (29) al lado; Víbora (9) y Derrumbe (11) encima."
+    motivo: "La spec pide que en Desminado no tape el tablero y no fija dónde va en los demás. Una regla geométrica, en vez de un caso por juego, no añade campos a `EntradaJuego` (su interfaz está fijada) y, con la partida centrada y la ventana a la derecha, no se solapa en ninguna terminal de 80 columnas o más, también tras encoger y agrandar. Sin borde caben las 23 columnas; con borde, «Nuevo récord: puesto 10» se partiría."
+    alternativas:
+      - "Un campo nuevo en `EntradaJuego` que diga si la ventana va al lado."
+      - "Medir la región del tablero al abrir la ventana y colocarla con un desplazamiento absoluto."
+      - "La ventana siempre al lado (no cabe junto a Víbora ni a Derrumbe)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Cumple V2 R-23 y V3 R-18 (lo prueban los tests de regiones y de la captura) y no cambia ninguna interfaz; es una decisión de disposición."
+
+  - id: T-08-D2
+    decision: "`PantallaJuego` recibe, solo por nombre, `almacen=None` y `hoy=date.today`, como `semillas`; la App le pasa los suyos y reiniciar (con `S` tras `R` o con `R` en la ventana de fin) los conserva. El Protocol `AlmacenDeRecords` pasa de `app.py` a `pantallas/juego.py`; `app.py` lo importa y lo exporta con el mismo nombre."
+    motivo: "Guardar la marca es un paso del fin, que hace `terminar()` en la pantalla de juego; la pantalla no importa la App (sería un ciclo). Mantiene la firma `PantallaJuego(entrada, semilla, reloj)` de la spec."
+    alternativas:
+      - "Un callback `al_terminar` que la App atiende y que abre la ventana de fin."
+      - "Un mensaje de Textual que la App recibe al terminar."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es el mismo patrón que T-04-D1 (`semillas`) y no cambia la firma de la spec."
+
+  - id: T-08-D3
+    decision: "`PantallaFin` es una `ModalScreen` con el fondo por defecto que no toca la pila: pasa `R` y `Esc` (las órdenes `REINICIAR` y `SALIR` del mapa de la partida, con la sustitución de teclas propias) a la pantalla de juego, que retira la ventana y sustituye la partida o vuelve al menú. Las demás teclas no hacen nada. `on_key` de la partida ya no atiende nada en terminada: la ventana de fin siempre está encima."
+    motivo: "Como la pausa y la confirmación (T-04-D3): un único sitio cambia la pila. La rama de terminada de `on_key` quedó muerta (la versión incorrecta que guardaba desde ahí sobrevivía), así que se quita."
+    alternativas:
+      - "`dismiss` con un callback en `push_screen`."
+      - "Dejar `Esc` también en `on_key` de la partida terminada."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es un detalle de implementación; el comportamiento es la fila de terminada de la tabla, que recorre el test parametrizado."
+
+  - id: T-08-D4
+    decision: "Líneas de la ventana de fin: `#titulo` («Partida ganada» o «Fin de la partida»), `#marca` (`formato_marca` o «Sin marca»), `#puesto` («Nuevo récord: puesto N», oculta si no entra), `#aviso` (vacía si no hay aviso; ajusta en varias líneas) y `#teclas` («R: otra partida · Esc: menú»)."
+    motivo: "Son los textos de la spec; las teclas se dicen porque `R` y `Esc` no se confirman y el jugador tiene que saberlo."
+    alternativas:
+      - "Sin la línea de teclas."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Textos y disposición sin efecto en otras tareas; los textos de la spec se comprueban tal cual."
+
+  - id: T-08-D5
+    decision: "«Récords» es una pantalla completa (`PantallaRecords(catalogo, tablas)`) a la que la App pasa `almacen.tablas` al abrirla. Tiene diez líneas fijas `#linea-0…9` («␣1. 42 puntos   18/12/2026», la marca alineada a la izquierda con el ancho de la mayor de la página) que se muestran u ocultan, una línea «Sin marcas» y el nombre del juego con «(N/3)». `teclas.py` añade `OrdenRecords` y `RECORDS` (`left`, `right`, `escape`). Con el catálogo vacío, «Sin marcas» sin nombre."
+    motivo: "La spec pide enseñar la memoria de la sesión sin releer y un juego por página; con las líneas fijas el cambio de página es síncrono y el test puede leer la región de la décima. Mientras «Récords» está abierta no se juega, así que la foto de `tablas` al abrirla es la memoria de la sesión."
+    alternativas:
+      - "Leer `almacen.tablas` en cada cambio de página."
+      - "Volver a componer la lista con widgets nuevos en cada página."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Cumple los criterios (orden, extremos, formato, la décima en 80×24) y no toca otras tareas."
+
+  - id: T-08-D6
+    decision: "La App crea su `Almacen(catalogo=catalogo)` en `__init__` si no recibe uno y llama a `cargar()` en `on_mount`, antes de abrir el menú, que recibe el aviso (`Menu(catalogo, abrir_juego, abrir_records, aviso=None)`). La línea `#aviso` ajusta en varias líneas. `?` sobre «Récords» no hace nada, como sobre «Salir»."
+    motivo: "«Al arrancar» es al montarse la App; construirla (en los tests, sin `run_test`) no lee el fichero. El menú solo enseña el aviso; no lo guarda nadie más."
+    alternativas:
+      - "Llamar a `cargar()` en `__init__`."
+      - "Un método `Menu.avisar(texto)` que la App llama después."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es lo que pide hito-1.md#aplicación-y-menú; el resto es la forma de pasarlo."
+
+  - id: T-08-D7
+    decision: "El recorrido ganador de Desminado va, tras cada `space`, a la casilla sin mina más cercana que sigue `OCULTA` (distancia de Manhattan) y usa la semilla 7: 174 teclas frente a las 367 de recorrer el tablero en serpenteo. Medido en el runner: 11,4 s (23,3 s en serpenteo); límite propio de 35 s (el triple) y marca `slow`, así que solo corre en la N3. Para ver las minas al perder, la prueba de Desminado de `test_fin.py` usa la semilla 7 de la App; para la ventana al lado con aviso, un Desminado con las minas y las casillas abiertas fijadas a mano (como T-06)."
+    motivo: "Cada tecla de `Pilot` cuesta unos 60 ms (dos `wait_for_idle`); V3 R-20 pide medir y poner el triple. AGENTS.md pide marcar los lentos. Ganar con `Pilot` desde cero para cada prueba de la ventana costaría lo mismo."
+    alternativas:
+      - "Serpenteo por todo el tablero (23 s, límite de 70 s)."
+      - "No marcarlo `slow` y alargar la N1."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Cumple V3 R-20 (solo pulsa `space` sobre ocultas sin mina, mide y pone el triple) y la convención de los lentos de AGENTS.md."
+
+  - id: T-08-D8
+    decision: "`tests/pantallas/almacen_espia.py` admite, por nombre, `puesto`, `aviso`, `aviso_carga` y `tablas` (por defecto, como antes); sigue teniendo solo los tres miembros de la interfaz más sus registros. `texto_de_la_captura` pasa de `test_juego.py` a `tests/pantallas/dibujado.py` para usarlo también en `test_fin.py` y `test_recorrido.py`."
+    motivo: "Los criterios piden ver un puesto y un aviso dados por el espía (el de 143 caracteres tal cual) y el aviso de `cargar()` en el menú."
+    alternativas:
+      - "Un espía distinto por test."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Solo cambia ayudas de los tests; los de T-04 siguen usando el espía como antes."
