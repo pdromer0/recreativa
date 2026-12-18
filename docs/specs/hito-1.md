@@ -77,7 +77,7 @@ Lo que usan todas las demás piezas, en `src/recreativa/`:
   dar con uno libre: nunca se sustituye una copia existente.
 - **Sin pérdida de datos** (además de «Datos» de `../diseno.md`):
   - Si no puede escribir, avisa y la marca sigue en `tablas`. Como cada guardado escribe todas las
-    tablas de memoria, el siguiente que funcione la incluye: no hay lista aparte de pendientes. No se
+    tablas de memoria, el siguiente que funcione la incluye si sigue entre las 10 mejores (V3 R-17): no hay lista aparte de pendientes. No se
     eliminan duplicados: dos partidas con la misma marca y la misma fecha son dos entradas.
   - Un fichero que existe y no se ha podido leer o validar **nunca se sobrescribe**: si está dañado
     y no se puede apartar, o no se puede leer (por ejemplo, por permisos), la sesión entera sigue en
@@ -132,12 +132,12 @@ recibido y termina con una acción; se configura si termina ganando o no y con q
 
 - **Disposición**: marco alrededor del tablero; línea de marca (`id="marca"`, con las etiquetas y
   valores de `marcador()`, que se actualiza tras cada acción y cada avance); línea de ayuda
-  corta con las teclas. Cada casilla ocupa 2 columnas. En Derrumbe, la marca y la vista previa van en
+  corta con las teclas. Cada casilla ocupa 2 columnas. En Derrumbe (T-07, V3 R-19), la marca y la vista previa van en
   un panel a la derecha del pozo. Comprobado con Textual 8.2.8 en 80×24: Víbora ocupa 62×20 (más
   marca y ayuda, 22 filas), Desminado 34×18 (20 filas) y Derrumbe 22×22 con el panel al lado (23
   filas); los tres caben. Un widget `Tablero` dibuja cada `Celda` con dos caracteres propios y marca
   la casilla del `cursor()`.
-- **Colores de Derrumbe**: cada forma tiene su color, igual en el pozo, en la pieza que cae y en la
+- **Colores de Derrumbe** (T-07, V3 R-19): cada forma tiene su color, igual en el pozo, en la pieza que cae y en la
   vista previa. Paleta propia: `FORMA_I` `#E07A5F` (terracota), `FORMA_O` `#F2CC8F` (arena),
   `FORMA_T` `#81B29A` (salvia), `FORMA_S` `#5DA9E9` (azul cielo), `FORMA_Z` `#C77DFF` (lila),
   `FORMA_J` `#F15BB5` (fucsia) y `FORMA_L` `#9C6644` (marrón).
@@ -156,7 +156,7 @@ Una partida está siempre en uno de tres estados:
   **terminal pequeña** (sobre cualquiera de las anteriores). El temporizador está pausado, el juego
   no recibe tiempo ni acciones y el tablero está tapado (no dibuja casillas).
 - **Terminada**: el juego ha terminado (`juego.terminada`). El temporizador está parado, el tablero
-  queda quieto y visible, y el juego no recibe nada más. T-08 añade a este estado la ventana de fin.
+  queda quieto y destapado en los tres juegos (V3 R-18), y el juego no recibe nada más. T-08 añade a este estado la ventana de fin.
 
 La tabla usa cuatro pasos:
 
@@ -177,7 +177,7 @@ terminal pase a menos de 80×24; «agrandar», que vuelva a 80×24 o más.
 | Estado (lo de arriba) | Tecla o evento | Qué hace | Lleva a |
 | --- | --- | --- | --- |
 | En marcha | `tic` del temporizador | Poner al día; si el juego termina, fin | En marcha, o terminada |
-| En marcha | Flecha o tecla propia | Poner al día; si el juego termina, fin y la tecla no llega al juego. Si no, pasa su acción al juego (las flechas, `ARRIBA`, `ABAJO`, `IZQUIERDA` y `DERECHA`) y, si termina, fin | En marcha, o terminada |
+| En marcha | Flecha o tecla propia | Poner al día; si el juego termina, fin y la tecla no llega al juego. Si no, pasa su acción al juego (las flechas, `ARRIBA`, `ABAJO`, `IZQUIERDA` y `DERECHA`, salvo las que sustituya una tecla propia del juego, V3 R-16) y, si termina, fin | En marcha, o terminada |
 | En marcha | `P` | Poner al día; si el juego termina, fin y nada más. Si no, detener y abrir la pausa | Detenida (pausa), o terminada |
 | En marcha | `?` | Poner al día; si el juego termina, fin y nada más. Si no, detener, abrir la pausa y, encima, la ayuda | Detenida (ayuda), o terminada |
 | En marcha | `R` o `Esc` | Poner al día; si el juego termina, fin y nada más. Si no, detener y abrir la confirmación de reiniciar (`R`) o de salir al menú (`Esc`) | Detenida (confirmación), o terminada |
@@ -404,13 +404,33 @@ a abrir la ventana de fin (`tests/pantallas/test_juego.py`).
   R-18).
 - **V2 R-33 · Con «Agranda la terminal» no responde ninguna tecla**, en ninguna pantalla, hasta
   recuperar 80×24 (T-03, T-04 y T-08).
+- **V3 R-16 · Flechas sustituidas por una tecla propia.** Manda lo que ya dice «Base» (`teclas.py`,
+  T-01): una tecla propia de un juego sustituye a la común con la misma tecla. En la tabla de
+  «Estados de la partida», las flechas pasan `ARRIBA`, `ABAJO`, `IZQUIERDA` y `DERECHA` salvo las
+  que sustituya el juego (en Derrumbe, `up` pasa `GIRAR`). T-04 lo prueba con `Pilot` y una
+  flecha sustituida en el juego falso.
+- **V3 R-17 · Una marca pendiente puede quedar fuera.** Manda el límite de 10: el siguiente
+  guardado que funcione escribe las tablas de memoria, y una marca que no se pudo escribir solo
+  llega al fichero si sigue entre las 10 mejores; si otra mejor la ha sacado, no. T-02 lo prueba
+  con una expulsión antes de recuperar la escritura.
+- **V3 R-18 · El tablero, destapado al terminar.** En los tres juegos, con la partida terminada y la
+  ventana de fin abierta, el tablero queda destapado (`Tablero.tapado` es `False`). Solo en
+  Desminado se exige además que la ventana no se solape con el tablero (V2 R-23), para que se vean
+  las minas (T-04 y T-08).
+- **V3 R-19 · T-04 se aligera.** La vista previa, la paleta de las 7 formas y las comprobaciones
+  del panel de Derrumbe pasan a T-07, que es quien tiene una pieza siguiente. T-04 se queda con el
+  tablero genérico, el temporizador, las superpuestas y la tabla de estados. T-05 y T-06 no usan
+  nada de lo que se mueve (sus juegos no tienen vista previa). Sustituye a «(T-04)» de V2 R-27.
+- **V3 R-20 · Tiempo del recorrido ganador de Desminado.** El recorrido descubre solo las casillas
+  sin mina que siguen ocultas tras cada cascada. T-08 mide lo que tarda y le pone a ese test un
+  límite propio de `pytest-timeout`, el triple de lo medido, y anota la medida en su anexo.
 
 ## Validación funcional
 
 - ✅ El código tiene el formato de ruff — `uv run --frozen ruff format --check .`
 - ✅ El lint de ruff pasa — `uv run --frozen ruff check .`
 - ✅ Los tipos pasan con pyright — `uv run --frozen pyright`
-- ✅ Las reglas no importan Textual ni nada de `pantallas` — `uv run --frozen pytest tests/test_capas.py`
+- ✅ Las reglas no importan Textual ni nada de `recreativa` fuera de `reglas` — `uv run --frozen pytest tests/test_capas.py`
 - ✅ No hay dependencias fuera del ADR 0001 — `uv run --frozen pytest tests/test_dependencias.py`
 - ✅ Ningún test escribe en los récords reales — `uv run --frozen pytest tests/test_aislamiento.py`
 - ✅ Interfaz `Juego`, catálogo y mapa de teclas — `uv run --frozen pytest tests/test_base.py`
@@ -428,7 +448,7 @@ a abrir la ventana de fin (`tests/pantallas/test_juego.py`).
 - 👁 Pedro lanza `uv run recreativa` en su terminal: el menú aparece en menos de 2 s y está jugando en 3 teclas o menos.
 - 👁 Pedro juega una partida completa de Víbora, Desminado y Derrumbe: se ven bien en 80×24, los controles responden, las 7 formas de Derrumbe se distinguen por su color (las comprueba entre el pozo y la vista previa y, si en una partida no salen todas, juega otra) y los nombres, textos y aspecto son propios y en español.
 - 👁 En la pausa el tablero queda tapado y la ayuda muestra las teclas comunes y las del juego.
-- 👁 Pedro consigue una marca, cierra el programa, lo vuelve a abrir y la ve en «Récords» con su fecha.
+- 👁 Pedro consigue una marca que muestre «Nuevo récord: puesto N», apunta el juego, la marca y la fecha, cierra el programa, lo vuelve a abrir y la ve en «Récords» con esa fecha.
 - 👁 Encoge la terminal a mitad de partida: se pausa y avisa; al agrandarla sigue en pausa hasta pulsar `P`.
 - 👁 `Ctrl+C`, `Ctrl+Q` y `Ctrl+P` en su terminal real no cierran el programa ni abren nada.
 - 👁 Con la red desactivada, todo funciona igual.
