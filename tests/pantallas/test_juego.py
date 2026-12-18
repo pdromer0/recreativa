@@ -14,6 +14,7 @@ from typing import Any
 
 import pytest
 from almacen_espia import AlmacenEspia
+from dibujado import lineas_dibujadas
 from juego_falso import JuegoFalso, entrada_falsa, tablero_de
 from reloj_manual import RelojManual
 from textual import events
@@ -128,11 +129,12 @@ def _pares(texto: str) -> dict[str, str]:
 
 
 def _marca_visible(pantalla: PantallaJuego) -> str:
-    """El texto de la línea `id="marca"`, comprobando que cabe entero en su región."""
+    """El texto que dibuja la línea `id="marca"`, entero y en una sola línea."""
     linea = pantalla.query_one("#marca", Static)
-    texto = str(linea.content)
-    assert linea.region.width >= len(texto)
-    assert linea.region.height >= 1
+    primera, *resto = lineas_dibujadas(linea)
+    texto = primera.strip()
+    assert texto == str(linea.content), "la línea de marca no se dibuja entera"
+    assert all(not otra.strip() for otra in resto)
     return texto
 
 
@@ -143,6 +145,11 @@ def _texto_de_la_captura(app: Recreativa) -> str:
     return "\n".join(
         html.unescape(re.sub(r"<[^>]+>", "", t)).replace("\xa0", " ") for t in trozos
     )
+
+
+def _texto_del_tablero(pantalla: PantallaJuego) -> str:
+    """Lo que dibuja el propio `Tablero`, aunque una superpuesta lo cubra."""
+    return "\n".join(lineas_dibujadas(pantalla.tablero))
 
 
 # El juego falso
@@ -303,6 +310,8 @@ async def _llevar_a(pilot: Pilot[None], pantalla: PantallaJuego, estado: str) ->
     elif estado == "terminada":
         await pilot.press("space")
     elif estado == "terminado_sin_procesar":
+        # Antes, el temporizador en pausa: un tic real procesaría el fin (V2 R-35).
+        pantalla.temporizador.pause()
         _juego(pantalla).accion(Accion.SOLTAR)  # el juego termina sin que lo vea
     await pilot.pause()
 
@@ -664,19 +673,24 @@ async def test_si_al_poner_al_dia_termina_la_tecla_no_hace_nada_mas(
 async def test_el_tablero_tapado_no_dibuja_sus_casillas(
     detener: tuple[str, ...], reanudar: tuple[str, ...]
 ) -> None:
-    dibujo = DIBUJO[Celda.COMIDA] * 5
+    """Se lee lo que dibuja el widget, no la captura: la superpuesta lo cubriría."""
+    casilla = DIBUJO[Celda.COMIDA]
+    dibujo = casilla * 5
     app, _ = _app(entrada_falsa(tablero=tablero_de(Celda.COMIDA)))
     async with app.run_test(size=GRANDE) as pilot:
         pantalla = await _abrir(pilot)
+        assert dibujo in _texto_del_tablero(pantalla)
         assert dibujo in _texto_de_la_captura(app)
         await pilot.press(*detener)
         await pilot.pause()
         assert pantalla.estado is DETENIDA
         assert pantalla.tablero.tapado
+        assert casilla not in _texto_del_tablero(pantalla)
         assert dibujo not in _texto_de_la_captura(app)
         await pilot.press(*reanudar)
         await pilot.pause()
         assert pantalla.estado is EN_MARCHA
+        assert dibujo in _texto_del_tablero(pantalla)
         assert dibujo in _texto_de_la_captura(app)
 
 
