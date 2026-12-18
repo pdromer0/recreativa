@@ -158,14 +158,15 @@ Paquete `recreativa` en `src/recreativa/`. Las reglas viven en `reglas/` y no im
 ### Almacén de récords (`almacen.py`)
 
 - **Qué hace:** lee y escribe el fichero de récords (formato en «Datos»).
-- **Qué expone:** `cargar()` lee el fichero y devuelve el aviso, si lo hubo; `tablas` da las tablas
-  en memoria (lo leído más las marcas de la sesión); `guardar_marca(juego, marca, fecha,
-  menor_es_mejor)` vuelve a leer el fichero, inserta la marca, lo escribe de forma atómica y devuelve
-  el puesto y, si lo hubo, un aviso.
+- **Qué expone:** `cargar()` lee el fichero al arrancar y devuelve el aviso, si lo hubo; `tablas` da
+  las tablas en memoria (lo leído más las marcas de la sesión); `guardar_marca(juego, marca, fecha,
+  menor_es_mejor)` inserta la marca en memoria, escribe todas las tablas de memoria de forma atómica,
+  sin volver a leer el fichero, y devuelve el puesto y, si lo hubo, un aviso.
 - **Errores:** fichero ausente → tablas vacías, sin aviso. Fichero dañado → lo aparta, avisa y sigue
-  con tablas vacías. No se puede escribir → avisa y sigue con la tabla en memoria (la marca queda
-  pendiente y se escribe en el siguiente guardado que funcione); el programa no se cierra. Un
-  fichero que no se ha podido leer o apartar nunca se sobrescribe.
+  con tablas vacías. No se puede escribir → avisa y sigue con la tabla en memoria (la marca se
+  escribe en el siguiente guardado que funcione); el programa no se cierra. Un fichero que no se ha
+  podido leer o apartar nunca se sobrescribe: en esa sesión no se escribe.
+- **Una sola ventana:** lee el fichero solo al arrancar (ver «Datos»).
 - **De qué depende:** la tabla de récords y la biblioteca estándar (`json`, `os`, `pathlib`).
 
 ### Catálogo (`catalogo.py`)
@@ -220,18 +221,26 @@ Solo se guardan los récords.
   Cada lista va ordenada de mejor a peor, con 10 elementos como mucho. `fecha` es la fecha local
   `AAAA-MM-DD`. La marca es un entero mayor o igual que 1: puntos o, en el buscaminas, décimas de
   segundo (734 = 73,4 s); una marca de 0 no es récord y no se guarda.
-- **Lectura:** si falta, tablas vacías sin aviso. Si no es JSON, si no cumple el formato o si su
-  `version` no es 1, se considera dañado: se renombra a `records.json.danado-AAAAMMDD-HHMMSS` en la
-  misma carpeta (nunca se sobrescribe), se avisa y se sigue con tablas vacías. Si no se puede
-  apartar, o no se puede leer (por ejemplo, por permisos), tampoco se sobrescribe: se avisa y la
-  sesión sigue en memoria, sin escribir en él.
-- **Escritura:** antes de guardar una marca se vuelve a leer el fichero, por si otra ventana guardó
-  algo; si al releer está dañado, se aparta igual, se avisa y se escribe uno nuevo con las tablas de
-  la sesión. Las marcas que no se pudieron escribir antes se añaden en el siguiente guardado que
-  funcione, y dejan de estar pendientes; no se eliminan duplicados (dos partidas con la misma marca y
-  la misma fecha son dos entradas). Se escribe en un fichero temporal de la misma carpeta y se renombra encima (`os.replace`),
-  para que un corte no lo deje a medias. Si no se puede escribir, se avisa y se sigue con la tabla en
-  memoria.
+- **Lectura:** una sola vez, al arrancar; después el programa no vuelve a leer el fichero. Si falta,
+  tablas vacías sin aviso. Si no es JSON, si no cumple el formato o si su `version` no es 1, se
+  considera dañado: se renombra a `records.json.danado-AAAAMMDD-HHMMSS` en la misma carpeta (si ese
+  nombre ya existe, se añade `-2`, `-3`…: nunca se sustituye una copia existente), se avisa y se
+  sigue con tablas vacías; el primer guardado escribe un fichero nuevo. Si no se puede apartar, o no
+  se puede leer (por ejemplo, por permisos), tampoco se sobrescribe: se avisa y la sesión entera
+  sigue en memoria, sin escribir el fichero, porque escribirlo sustituiría un contenido que no se ha
+  leído; el aviso lo dice claro: «Las marcas de esta sesión no se guardarán». Se vuelve a intentar
+  la próxima vez que se abra el programa.
+- **Escritura:** cada guardado inserta la marca en las tablas de memoria y escribe todas ellas, sin
+  volver a leer el fichero; los juegos que el programa no conoce se escriben tal como se leyeron. Se
+  escribe en un fichero temporal de la misma carpeta y se renombra encima (`os.replace`), para que
+  un corte no lo deje a medias. Si no se puede escribir, se avisa y se sigue con la tabla en memoria;
+  como cada guardado escribe toda la memoria, el siguiente que funcione incluye las marcas que no se
+  pudieron escribir antes. No se eliminan duplicados (dos partidas con la misma marca y la misma
+  fecha son dos entradas).
+- **Una sola ventana (limitación conocida):** el almacén supone que solo hay un programa abierto. Si
+  se abre dos veces a la vez, cada uno escribe sus tablas de memoria y gana el último que guarde: las
+  marcas que solo había guardado el otro desaparecen del fichero. Lo mismo pasa con un cambio hecho a
+  mano en el fichero con el programa abierto.
 
 ## Stack
 
@@ -303,7 +312,7 @@ Decisión y alternativas en [ADR 0001](decisiones/0001-python-textual-en-termina
 | **Teclas mantenidas.** La terminal no informa de cuándo se suelta una tecla; moverse manteniéndola depende de la autorrepetición. | Segura | Bajo en el hito 1; puede ser alto en marcianos | Se revisa antes de hacer marcianos (hito 2); si no basta, se valora otra capa de pantalla (ADR 0001). |
 | **Teclas de Textual que cierran el programa o abren otras pantallas** (`Ctrl+Q`, `Ctrl+C`, `Ctrl+P`, `Tab`). | Alta si no se trata | Medio (perder una partida) | `inherit_bindings=False` en la App y en cada pantalla, y `ENABLE_COMMAND_PALETTE = False`. Tests con `Pilot` que pulsan esas teclas y comprueban que no pasa nada; en la demo, `Ctrl+C` en la terminal real (👁). |
 | **Tests de pantalla frágiles por depender del tiempo.** | Media | Medio (fallos intermitentes en la integración continua) | Lo que depende del tiempo se prueba en las reglas con `avanzar(segundos)`; los tests de pantalla usan un reloj manual inyectado (nunca se sustituye `time.monotonic`) y comprueban estados y pantallas, sin esperar a que el temporizador dispare. |
-| **Dos ventanas guardan marcas a la vez.** | Baja | Bajo (se pierde una marca) | Releer antes de guardar y escribir de forma atómica; queda una ventana mínima, aceptada. |
+| **Dos ventanas guardan marcas a la vez.** El almacén no relee el fichero antes de guardar (una sola ventana). | Baja (uso de un solo jugador, en ratos cortos) | Bajo (se pierden las marcas que solo guardó una de las ventanas) | Se acepta como limitación conocida («Datos»). La escritura atómica evita que el fichero quede a medias; no se intenta combinar lo de las dos ventanas. |
 | **Las sesiones automáticas usan mal la API de Textual** (no pueden leer su documentación). | Media | Medio | El resumen «Textual: lo que usa recreativa» de este documento, `pyright` y los tests con `Pilot`. |
 | **El arranque pasa de 2 s.** | Baja (importar Textual tarda unos 0,22 s, medido el 2026-12-17) | Bajo | Se mide en la demo en el ordenador de Pedro; si pasa, se perfila el arranque. |
 | **Nombres o aspecto demasiado parecidos a un juego concreto.** | Baja | Alto (restricción del producto) | Nombres y textos propios, fijados en la especificación del hito; se revisan en la demo (👁). |
