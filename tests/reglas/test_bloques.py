@@ -673,11 +673,16 @@ def test_el_periodo_manda_la_caida(lineas_hechas: int, esperado: float) -> None:
     assert fila_de_la_pieza(juego) == 1
 
 
-def test_cien_avances_de_cinco_centesimas_suman_cinco_segundos() -> None:
-    """16 × 0,05 suman 0,8000000000000002 y 15 × 0,05, 0,75 con error: la tolerancia."""
+def test_los_avances_pequenos_suman_un_periodo_exacto() -> None:
+    """Con la tolerancia, la suma que se queda un pelo por debajo ya cuenta."""
+    assert 0.7 + 0.1 < 0.8  # 0,7999999999999999
     juego = con_forma(T)
-    for _ in range(16):
-        juego.avanzar(0.05)
+    juego.avanzar(0.7)
+    juego.avanzar(0.1)
+    assert fila_de_la_pieza(juego) == 1
+    juego = con_forma(T)
+    for _ in range(10):
+        juego.avanzar(0.08)
     assert fila_de_la_pieza(juego) == 1
     juego = con_forma(T)
     juego._lineas = 10
