@@ -10,36 +10,23 @@ import tomllib
 from pathlib import Path
 
 import pytest
+from almacen_espia import AlmacenEspia
+from juego_falso import entrada_falsa
+from reloj_manual import RelojManual
 from textual.widgets import Static
 
 from recreativa.app import Recreativa, main
-from recreativa.catalogo import EntradaJuego
 from recreativa.pantallas.ayuda import PantallaAyuda
+from recreativa.pantallas.juego import PantallaJuego
 from recreativa.pantallas.menu import Menu
 from recreativa.pantallas.pequena import PantallaPequena
-from recreativa.reglas.juego import Juego
 from recreativa.teclas import texto_ayuda
 
 PYPROJECT = Path(__file__).resolve().parents[2] / "pyproject.toml"
 
 
-def _no_se_crea(semilla: int) -> Juego:
-    raise AssertionError("T-03 no crea partidas")
-
-
-def _entrada(id: str, nombre: str) -> EntradaJuego:
-    return EntradaJuego(
-        id=id,
-        nombre=nombre,
-        crear=_no_se_crea,
-        menor_es_mejor=False,
-        teclas=(),
-        formato_marca=str,
-    )
-
-
-UNO = _entrada("uno", "Primero")
-DOS = _entrada("dos", "Segundo")
+UNO = entrada_falsa("uno", "Primero")
+DOS = entrada_falsa("dos", "Segundo")
 CATALOGO_PRUEBA = (UNO, DOS)
 
 
@@ -67,7 +54,6 @@ def _estado(app: Recreativa) -> tuple[object, ...]:
         tuple(app.screen_stack),
         app.focused,
         _menu(app).seleccion,
-        app.ultimo_juego,
         len(app._notifications),  # `ctrl+c` de Textual avisa con una notificación
     )
 
@@ -120,10 +106,12 @@ def test_los_parametros_opcionales_se_guardan() -> None:
     def reloj() -> float:
         return 1.5
 
-    app = Recreativa(catalogo=CATALOGO_PRUEBA, semilla=7, reloj=reloj)
+    almacen = AlmacenEspia()
+    app = Recreativa(catalogo=CATALOGO_PRUEBA, semilla=7, reloj=reloj, almacen=almacen)
     assert app.catalogo == CATALOGO_PRUEBA
     assert app.semilla == 7
     assert app.reloj is reloj
+    assert app.almacen is almacen
 
 
 def test_sin_parametros_usa_los_de_por_defecto() -> None:
@@ -133,7 +121,7 @@ def test_sin_parametros_usa_los_de_por_defecto() -> None:
     assert app.catalogo is CATALOGO
     assert app.semilla is None
     assert app.reloj is time.monotonic
-    assert app.ultimo_juego is None
+    assert app.almacen is None
 
 
 # el menú
@@ -180,15 +168,29 @@ async def test_abajo_y_arriba_mueven_la_seleccion_y_se_paran_en_los_extremos() -
         assert _seleccionadas(menu) == [0]
 
 
-async def test_enter_sobre_un_juego_lo_guarda_como_ultimo_juego() -> None:
-    app = Recreativa(catalogo=CATALOGO_PRUEBA)
+def _partidas(app: Recreativa) -> list[PantallaJuego]:
+    return [p for p in app.screen_stack if isinstance(p, PantallaJuego)]
+
+
+async def test_enter_sobre_un_juego_abre_su_partida() -> None:
+    app = Recreativa(catalogo=CATALOGO_PRUEBA, reloj=RelojManual())
     async with app.run_test(size=(80, 24)) as pilot:
+        menu = _menu(app)
         await pilot.press("enter")
-        assert app.ultimo_juego is UNO
+        primera = app.screen
+        assert isinstance(primera, PantallaJuego)
+        assert primera.entrada is UNO
+        assert _partidas(app) == [primera]
+        await pilot.press("escape", "s")
+        await pilot.pause()
+        assert app.screen is menu
+        assert _partidas(app) == []
         await pilot.press("down", "enter")
-        assert app.ultimo_juego is DOS
+        segunda = app.screen
+        assert isinstance(segunda, PantallaJuego)
+        assert segunda.entrada is DOS
+        assert _partidas(app) == [segunda]
         assert app.is_running
-        assert app.screen is _menu(app)
 
 
 async def test_enter_sobre_salir_termina_la_app() -> None:
@@ -197,7 +199,7 @@ async def test_enter_sobre_salir_termina_la_app() -> None:
         await pilot.press("down", "down", "enter")
         await pilot.pause()
         assert not app.is_running
-        assert app.ultimo_juego is None
+        assert _partidas(app) == []
 
 
 async def test_el_menu_tiene_la_linea_de_aviso_vacia() -> None:
@@ -239,7 +241,7 @@ async def test_con_la_ayuda_abierta_el_menu_no_responde() -> None:
         await pilot.press("down", "up", "enter", "p", "s")
         assert isinstance(app.screen, PantallaAyuda)
         assert menu.seleccion == 0
-        assert app.ultimo_juego is None
+        assert _partidas(app) == []
 
 
 async def test_la_ayuda_sobre_salir_no_hace_nada() -> None:
@@ -391,7 +393,7 @@ TECLAS_CON_AVISO = [
 
 @pytest.mark.parametrize("tecla", TECLAS_CON_AVISO)
 async def test_con_el_aviso_a_la_vista_ninguna_tecla_hace_nada(tecla: str) -> None:
-    app = Recreativa(catalogo=CATALOGO_PRUEBA)
+    app = Recreativa(catalogo=CATALOGO_PRUEBA, reloj=RelojManual())
     async with app.run_test(size=(80, 24)) as pilot:
         await pilot.press("down")
         await pilot.resize_terminal(79, 24)
@@ -410,7 +412,7 @@ async def test_con_el_aviso_a_la_vista_ninguna_tecla_hace_nada(tecla: str) -> No
 
 
 async def test_con_el_aviso_a_la_vista_enter_sobre_salir_no_cierra() -> None:
-    app = Recreativa(catalogo=CATALOGO_PRUEBA)
+    app = Recreativa(catalogo=CATALOGO_PRUEBA, reloj=RelojManual())
     async with app.run_test(size=(80, 24)) as pilot:
         await pilot.press("down", "down")
         await pilot.resize_terminal(79, 24)

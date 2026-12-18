@@ -1,0 +1,145 @@
+tarea: T-04
+decisiones:
+  - id: T-04-D1
+    decision: "`PantallaJuego(entrada, semilla, reloj=time.monotonic, *, semillas=semilla_al_azar)`: `semillas` es una función sin argumentos que da la semilla de la partida siguiente. La App pasa su contador (`siguiente_semilla`, `semilla + k`) y reiniciar crea otra `PantallaJuego` con `semillas()` y hace `switch_screen`."
+    motivo: "La spec fija la firma `PantallaJuego(entrada, semilla, reloj)` y que reiniciar sustituya la pantalla por una nueva con la semilla siguiente de la sesión, que lleva la App. Un parámetro opcional, solo por nombre, mantiene la firma y evita que la pantalla importe la App (ciclo) o le mande mensajes asíncronos."
+    alternativas:
+      - "Un mensaje de Textual que la App atiende para reiniciar."
+      - "Que la pantalla haga `cast` de `self.app` a `Recreativa`."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Respeta la firma de la spec (solo añade un parámetro opcional por nombre) y el comportamiento lo prueban los tests de semillas y de reiniciar."
+
+  - id: T-04-D2
+    decision: "Al encoger la terminal, la App, antes de apilar «Agranda la terminal», llama a `PantallaJuego.al_encoger()` si la partida es la pantalla de arriba. En marcha, pone al día y, si el juego no ha terminado, detiene y abre la pausa; en los demás estados no hace nada. Agrandar solo retira el aviso."
+    motivo: "La fila «En marcha | Encoger» exige poner al día, abrir la pausa y, encima, el aviso; el aviso lo lleva la App desde T-03. Llamar a la partida antes de apilarlo deja la pila en el orden de la tabla sin que la pantalla de juego mire el tamaño."
+    alternativas:
+      - "Que la pantalla de juego atienda su propio `Resize` y apile también el aviso."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Sigue la tabla de estados al pie de la letra y no cambia lo que T-03 hace en el menú."
+
+  - id: T-04-D3
+    decision: "La pausa (`PantallaPausa`) y la confirmación (`PantallaConfirmar`) son `ModalScreen` que no tocan la pila: pasan la orden o la respuesta a la `PantallaJuego`, que apila y retira lo de encima. La ayuda es la `PantallaAyuda` de T-03."
+    motivo: "La pantalla de juego conoce el estado y es la única que debe cambiarlo; así cada fila de la tabla tiene un solo sitio. Usar `dismiss` con un callback que a su vez retira pantallas desordenaría la pila (el callback corre antes del `pop` de la propia superpuesta)."
+    alternativas:
+      - "`push_screen` con callback y `dismiss(resultado)` en cada superpuesta."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es un detalle de implementación; el comportamiento visible es el de la tabla, que recorre el test parametrizado."
+
+  - id: T-04-D4
+    decision: "Las teclas de la partida y de la pausa se atienden en `on_key` con `mapa_partida(entrada)` (en la pausa, solo las que dan una `Orden`); las de la confirmación, con `mapa(CONFIRMACION)`. Las teclas sin uso no hacen nada."
+    motivo: "Las teclas propias dependen de cada entrada del catálogo y los `BINDINGS` de una clase no cambian en ejecución. Usar el mismo mapa en la partida y en la pausa mantiene la sustitución de teclas de T-01 (V3 R-16) en las dos."
+    alternativas:
+      - "Crear una subclase con `BINDINGS` por juego."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "No cambia ninguna interfaz fijada y lo cubren los tests de teclas y de la flecha sustituida."
+
+  - id: T-04-D5
+    decision: "Además de los cuatro pasos, `tic()` y `avanzar()` tampoco hacen nada fuera de `EN_MARCHA`."
+    motivo: "La fila «Detenida | tic | Nada» se prueba llamando a `tic()` a mano con el temporizador pausado, y la spec dice que en detenida y terminada el juego no recibe tiempo. Con la guarda también en `avanzar`, ni una llamada directa se lo pasa."
+    alternativas:
+      - "Confiar en que el temporizador pausado no llama a `tic()`."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es más estricto que la spec sin contradecirla."
+
+  - id: T-04-D6
+    decision: "Dibujo de cada `Celda` con dos caracteres (`DIBUJO` en `pantallas/tablero.py`); las siete formas de Derrumbe comparten `██` hasta que T-07 les dé su color. El cursor va en vídeo inverso y el tablero tapado dibuja espacios."
+    motivo: "La spec pide dos caracteres por celda y deja la paleta de las formas a T-07 (V3 R-19); marcar el cursor con estilo no oculta lo que hay en la casilla (en Desminado, el número)."
+    alternativas:
+      - "Un carácter distinto por forma (letras), que T-07 cambiaría por color."
+      - "Marcar el cursor sustituyendo sus caracteres (`[]`)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es aspecto, reversible y lo revisa Pedro en la validación 👁; T-07 decide los colores."
+
+  - id: T-04-D7
+    decision: "El test del temporizador separa los registros de `set_interval` que hace Textual para el refresco de cada pantalla (`name=\"screen_update\"`) y exige exactamente uno de la partida (0,05 y `tic`) al abrir y otro al reiniciar."
+    motivo: "Comprobado con Textual 8.2.8: `Screen` crea su temporizador de refresco con `self.set_interval(..., name=\"screen_update\")`, así que un espía sobre `PantallaJuego.set_interval` lo ve. El test comprueba que todo lo que separa es ese y nada más."
+    alternativas:
+      - "Contar todos los registros, que fallaría por el de Textual."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Mantiene lo que pide el criterio (un temporizador de la partida por pantalla) y se adapta a un detalle comprobado de Textual."
+
+  - id: T-04-D8
+    decision: "Se quita `Recreativa.ultimo_juego`; `test_menu.py` comprueba en su lugar que `enter` abre una `PantallaJuego` con esa entrada."
+    motivo: "La spec dice que T-04 cambia `abrir_juego` para abrir la partida y sustituye la comprobación de `ultimo_juego`; dejarlo sería un atributo sin uso."
+    alternativas:
+      - "Mantener `ultimo_juego` además de abrir la partida."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Lo piden los criterios de aceptación."
+
+  - id: T-04-D9
+    decision: "`almacen` se tipa con un `Protocol` (`AlmacenDeRecords`, en `app.py`) con `cargar()`, `tablas` y `guardar_marca`, y en T-04 la App solo lo guarda: no llama a `cargar()` ni a nada más."
+    motivo: "La spec pide que la App acepte cualquier objeto con esa interfaz y que en T-04 ninguna partida guarde; cargar al arrancar es de T-08."
+    alternativas:
+      - "Tipar con `Almacen` directamente."
+      - "Llamar ya a `cargar()` al arrancar."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es lo mínimo que piden los criterios y T-08 puede ampliarlo."
+
+  - id: T-04-D10
+    decision: "Línea `#marca`: «Etiqueta: valor» de cada par de `marcador()`, separados por tres espacios; línea `#teclas`: una ayuda corta fija («Flechas: mover · P: pausa · R: reiniciar · Esc: menú · ?: ayuda»). Las dos, centradas y de todo el ancho; el marco, un contenedor con borde alrededor del `Tablero`."
+    motivo: "Así cada valor queda junto a su etiqueta (V1 R-29) y el `Tablero` mide exactamente 2 columnas por casilla y una fila por fila, con el borde fuera de su región."
+    alternativas:
+      - "Una ayuda corta generada del mapa de teclas, con las propias de cada juego."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es aspecto y lo revisa Pedro al jugar; la ayuda completa sigue en `?`."
+
+  - id: T-04-D11
+    decision: "En terminada, la partida para su temporizador con `stop()` y solo atiende `Esc` (vuelve al menú); `R` no hace nada hasta T-08."
+    motivo: "La spec dice «el temporizador está parado» en terminada (no pausado) y la tabla da `R` como «Hasta T-08, nada»."
+    alternativas:
+      - "Pausar el temporizador en vez de pararlo."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es lo que dice la tabla de estados."
+
+  - id: T-04-D12
+    decision: "El juego falso tiene dos teclas propias, `space` → `SOLTAR` (termina la partida) y `m` → `MARCAR` (suma 5 a la marca); con marca `None`, su «Puntos» es «-»."
+    motivo: "La tabla pide probar la tecla propia y la spec que el juego falso termine con una acción y que una acción cambie su marca; con dos teclas se cubren las dos salidas de la fila (sigue en marcha o termina)."
+    alternativas:
+      - "Una sola tecla propia."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es una ayuda de los tests."
+
+  - id: T-04-D13
+    decision: "La referencia de tiempo se toma ya al crear la `PantallaJuego`; detener, reanudar y terminar no tocan el temporizador si aún no existe, y `on_mount` lo crea pausado (o lo para) si la partida ya no está en marcha. `temporizador` es una propiedad que lo devuelve desde que se monta."
+    motivo: "La revisión propia vio que la App puede atender un `Resize` entre `push_screen` y el `on_mount` de la partida: `al_encoger()` habría pasado al juego el tiempo desde 0 y `detener()` habría fallado por no existir el temporizador."
+    alternativas:
+      - "Que la App no avise a una partida sin montar (se quedaría en marcha bajo el aviso)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Corrige un fallo sin cambiar la tabla de estados; lo prueba `test_encoger_antes_de_montarse_la_partida`."
+
+  - id: T-04-D14
+    decision: "Lo tapado del tablero y el texto de la línea de marca se comprueban en lo que dibuja el propio widget (`render_lines` sobre su región, `tests/pantallas/dibujado.py`); la captura de `export_screenshot()` queda solo como comprobación añadida con la partida en marcha."
+    motivo: "La revisión del PR vio que la pausa, la ayuda y la confirmación son cajas opacas que cubren el tablero del juego falso: la captura no distinguía un tablero tapado de uno que sigue dibujando. `render_lines` da lo que el compositor pinta en la región del widget, sin lo de encima, y en la marca muestra si el texto se recorta."
+    alternativas:
+      - "Llamar a `Tablero.render()` (prueba el texto, no lo recortado a la región)."
+      - "Hacer transparentes las superpuestas para que la captura deje ver el tablero."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Solo cambia cómo leen los tests lo dibujado; el criterio admite «el texto renderizado»."

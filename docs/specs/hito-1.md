@@ -561,3 +561,49 @@ a abrir la ventana de fin (`tests/pantallas/test_juego.py`).
 - **Revisión propia** (`/code-review medium`): 3 hallazgos. Corregido 1: un aviso con otra
   pantalla encima no se retiraba al cerrarla con la terminal ya grande. Sin cambio: `?` sobre
   «Salir» no hace nada (lo pide la spec) y el tamaño al montar (los tests con 60×20 lo cubren).
+
+### T-04 · Pantalla de juego: temporizador, pausa, confirmación y ayuda
+
+- **Qué se hizo:** `pantallas/juego.py` (`EstadoPartida`, `PantallaJuego` con `tic`, `avanzar`,
+  `poner_al_dia`, `terminar`, `detener`, `reanudar` y `al_encoger`), `pantallas/tablero.py`
+  (`Tablero`, `DIBUJO`, `dibujar`), `pantallas/pausa.py` y `pantallas/confirmar.py`. La App
+  abre la partida, da las semillas de la sesión (`siguiente_semilla`) y acepta `almacen` (un
+  `Protocol`, `AlmacenDeRecords`), sin usarlo; se quita `ultimo_juego`. Tests:
+  `test_juego.py` (226, unos 60 s), `test_tamano.py` y `test_menu.py` adaptado, con
+  `juego_falso.py`, `reloj_manual.py` y `almacen_espia.py`.
+- **Para las tareas siguientes:** T-08 engancha la ventana de fin en `terminar()` (el único
+  sitio donde la partida pasa a `TERMINADA`) y cambia `R` en terminada, que hoy no hace nada
+  (`on_key`). Reiniciar es `PantallaJuego(entrada, semillas(), reloj, semillas=semillas)` y
+  `switch_screen`: la App pasa `semillas=self.siguiente_semilla`. Las superpuestas no tocan la
+  pila: avisan a la partida, que apila y retira. El aviso de terminal pequeña sigue en la App,
+  que llama a `al_encoger()` antes de apilarlo. T-07 da color a las formas (`DIBUJO` las dibuja
+  todas `██`) y añade la vista previa. Los tests pausan el temporizador y espían `pause`,
+  `resume` y `stop` (`_espiar_temporizador`), y la tabla es la lista `FILAS` de `test_juego.py`.
+- **Textual 8.2.8:** `Screen` registra su propio `set_interval` de refresco
+  (`name="screen_update"`); el espía del temporizador lo separa por su nombre. El temporizador
+  llama a `tic` directamente, sin mensaje. La pausa, la ayuda y la confirmación son cajas opacas
+  que cubren el tablero del juego falso: lo tapado se comprueba en lo que dibuja el propio
+  widget (`render_lines`, `tests/pantallas/dibujado.py`), no en la captura.
+- **Decisiones:** 14, todas del agente, en `hito-1/decisiones/T-04.yaml` (parámetro `semillas`,
+  `al_encoger` desde la App, superpuestas sin tocar la pila, teclas con `on_key`, guardas
+  también en `tic` y `avanzar`, dibujo de las celdas, espía de `set_interval`, `almacen` como
+  `Protocol`, partida que se encoge antes de montarse, lo dibujado leído del widget).
+- **Versiones incorrectas comprobadas:** reanudar sin referencia nueva; detener sin `pause()`;
+  `tic` y `avanzar` sin guarda; tecla que sigue tras el fin al poner al día; reiniciar sin
+  sustituir la pantalla; semilla que no avanza; `N` sobre la pausa que reanuda; `terminar` sin
+  guarda; tablero tapado que dibuja (en `dibujar` y, desde la revisión, en `Tablero.render`);
+  encoger sin poner al día o sin abrir la pausa; flecha sustituida que pasa `ARRIBA`; periodo
+  0,1; `setattr` sobre `monotonic`; marca sin actualizar; `Esc` en terminada; la App sin abrir
+  la partida; cursor sin marcar; referencia a 0 y temporizador en marcha al montarse. Cada una
+  hizo fallar su test. Solo la guarda de `tic` sin la de `avanzar` sobrevive: las dos se
+  cubren (decisión D5).
+- **Revisión propia** (`/code-review medium`): 2 hallazgos. Corregido 1: un `Resize` atendido
+  antes del `on_mount` de la partida pasaba al juego el tiempo desde 0 y fallaba al detener
+  (D13). Sin cambio: la línea de ayuda corta y el texto de la pausa son fijos (D10); la ayuda
+  completa (`?`) sale del mapa de teclas.
+- **Ajustes de la revisión (ronda 1):** el test del tablero tapado y la línea de marca leen lo
+  que dibuja el widget, no la captura ni `content` (versiones incorrectas: `Tablero.render` sin
+  `tapado` y una marca recortada, que fallan); el caso `terminar` con el juego terminado sin
+  procesar pausa antes el temporizador, porque un tic real se colaba (V2 R-35). Revisión propia
+  de la ronda: 3 menores, corregidos (recorte con `outer_size`, `linea_entera` compartida y una
+  línea larga del anexo).
