@@ -6,6 +6,7 @@ Cada tarea de juego añade su entrada a `CATALOGO`, en el orden en que se muestr
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from recreativa.reglas.buscaminas import Buscaminas, formato_decimas
 from recreativa.reglas.juego import Accion, Juego
 from recreativa.reglas.serpiente import Serpiente
 
@@ -50,6 +51,18 @@ CATALOGO: tuple[EntradaJuego, ...] = (
         menor_es_mejor=False,
         teclas=(),
         formato_marca=formato_puntos,
+    ),
+    EntradaJuego(
+        id="buscaminas",
+        nombre="Desminado",
+        crear=Buscaminas,
+        menor_es_mejor=True,
+        teclas=(
+            TeclaPropia("space", Accion.DESCUBRIR, "Descubrir"),
+            TeclaPropia("m", Accion.MARCAR, "Marcar"),
+            TeclaPropia("M", Accion.MARCAR, "Marcar"),
+        ),
+        formato_marca=formato_decimas,
     ),
 )
 """Los juegos, en el orden del menú, con ids únicos."""
