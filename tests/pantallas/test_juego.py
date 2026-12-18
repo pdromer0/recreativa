@@ -16,8 +16,11 @@ import pytest
 from almacen_espia import AlmacenEspia
 from juego_falso import JuegoFalso, entrada_falsa, tablero_de
 from reloj_manual import RelojManual
+from textual import events
+from textual.geometry import Size
 from textual.pilot import Pilot
 from textual.screen import Screen
+from textual.timer import Timer
 from textual.widgets import Static
 
 from recreativa.app import Recreativa
@@ -769,6 +772,56 @@ async def test_reiniciar_sustituye_la_pantalla_y_salir_la_retira(
         else:
             assert isinstance(app.screen, Menu)
             assert _partidas(app) == []
+
+
+# Encoger antes de que la partida se monte
+
+
+@pytest.mark.parametrize("termina", [False, True], ids=["sigue", "termina"])
+async def test_encoger_antes_de_montarse_la_partida(
+    termina: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """La App atiende un `Resize` entre `push_screen` y el `on_mount` de la partida."""
+    opciones: list[dict[str, object]] = []
+    paradas: list[Timer] = []
+    set_interval = PantallaJuego.set_interval
+    stop = Timer.stop
+
+    def espia(
+        self: PantallaJuego, interval: float, callback: object = None, **kw: object
+    ) -> Timer:
+        if not kw.get("name"):
+            opciones.append(kw)
+        return set_interval(self, interval, callback, **kw)  # type: ignore[arg-type]
+
+    def parar(self: Timer) -> None:
+        paradas.append(self)
+        stop(self)
+
+    monkeypatch.setattr(PantallaJuego, "set_interval", espia)
+    monkeypatch.setattr(Timer, "stop", parar)
+    app, reloj = _app(reloj=RelojManual(1000.0))
+    async with app.run_test(size=GRANDE) as pilot:
+        pantalla = PantallaJuego(app.catalogo[0], 1, reloj)
+        juego = _juego(pantalla)
+        if termina:
+            juego.terminar_en_el_siguiente_avanzar()
+        app.push_screen(pantalla)
+        assert not pantalla.is_mounted
+        app.on_resize(events.Resize(Size(*PEQUENO), Size(*PEQUENO)))
+        await pilot.pause()
+        assert pantalla.is_mounted
+        assert juego.avances == [pytest.approx(0.0)]
+        assert opciones == [{"pause": True}]
+        if termina:
+            assert pantalla.estado is TERMINADA
+            assert _encima(app, pantalla) == (PantallaPequena,)
+            assert pantalla.temporizador in paradas
+        else:
+            assert pantalla.estado is DETENIDA
+            assert _encima(app, pantalla) == (PantallaPausa, PantallaPequena)
+            assert pantalla.tablero.tapado
+            assert pantalla.temporizador not in paradas
 
 
 # El tiempo detenido no cuenta

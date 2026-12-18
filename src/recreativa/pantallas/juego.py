@@ -73,9 +73,6 @@ class PantallaJuego(Screen[None], inherit_bindings=False):
     }
     """
 
-    temporizador: Timer
-    """El temporizador de la partida (lo que da `set_interval`), desde que se monta."""
-
     def __init__(
         self,
         entrada: EntradaJuego,
@@ -93,19 +90,36 @@ class PantallaJuego(Screen[None], inherit_bindings=False):
         self.juego = entrada.crear(semilla)
         self.estado = EstadoPartida.EN_MARCHA
         self._teclas = mapa_partida(entrada)
-        self._referencia = 0.0
+        self._referencia = reloj()
         """Lo que daba `reloj` la última vez que el juego recibió el tiempo."""
+        self._temporizador: Timer | None = None
         self.tablero = Tablero(self.juego, id="tablero")
+        self._marca = Static(
+            texto_marca(self.juego.marcador()), id="marca", markup=False
+        )
+
+    @property
+    def temporizador(self) -> Timer:
+        """El temporizador de la partida (lo que da `set_interval`), al montarse."""
+        if self._temporizador is None:
+            raise RuntimeError("la pantalla de juego aún no se ha montado")
+        return self._temporizador
 
     def compose(self) -> ComposeResult:
         with Center(), Container(id="marco"):
             yield self.tablero
-        yield Static(texto_marca(self.juego.marcador()), id="marca", markup=False)
+        yield self._marca
         yield Static(TECLAS, id="teclas", markup=False)
 
     def on_mount(self) -> None:
-        self._referencia = self.reloj()
-        self.temporizador = self.set_interval(PERIODO, self.tic)
+        # Un `Resize` puede llegar a la App antes que este `on_mount` (`al_encoger`):
+        # el temporizador nace en el estado que tenga ya la partida.
+        en_marcha = self.estado is EstadoPartida.EN_MARCHA
+        if en_marcha:
+            self._referencia = self.reloj()
+        self._temporizador = self.set_interval(PERIODO, self.tic, pause=not en_marcha)
+        if self.estado is EstadoPartida.TERMINADA:
+            self._temporizador.stop()
 
     # El tiempo
 
@@ -128,7 +142,7 @@ class PantallaJuego(Screen[None], inherit_bindings=False):
 
     def _redibujar(self) -> None:
         self.tablero.refresh()
-        self.query_one("#marca", Static).update(texto_marca(self.juego.marcador()))
+        self._marca.update(texto_marca(self.juego.marcador()))
 
     # Los cuatro pasos de la tabla
 
@@ -142,7 +156,8 @@ class PantallaJuego(Screen[None], inherit_bindings=False):
         if self.estado is not EstadoPartida.EN_MARCHA or not self.juego.terminada:
             return
         self.estado = EstadoPartida.TERMINADA
-        self.temporizador.stop()
+        if self._temporizador is not None:
+            self._temporizador.stop()
         self.tablero.tapado = False
         self._redibujar()
 
@@ -151,7 +166,8 @@ class PantallaJuego(Screen[None], inherit_bindings=False):
         if self.estado is not EstadoPartida.EN_MARCHA:
             return
         self.estado = EstadoPartida.DETENIDA
-        self.temporizador.pause()
+        if self._temporizador is not None:
+            self._temporizador.pause()
         self.tablero.tapado = True
 
     def reanudar(self) -> None:
@@ -160,7 +176,8 @@ class PantallaJuego(Screen[None], inherit_bindings=False):
             return
         self.estado = EstadoPartida.EN_MARCHA
         self._referencia = self.reloj()
-        self.temporizador.resume()
+        if self._temporizador is not None:
+            self._temporizador.resume()
         self.tablero.tapado = False
 
     # Teclas y eventos
