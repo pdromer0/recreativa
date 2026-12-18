@@ -421,7 +421,7 @@ async def test_el_ancho_de_la_partida_es_el_que_ocupa_y_decide_donde_va_el_fin(
 # La pantalla de récords
 
 
-async def test_records_enseña_las_tablas_de_la_sesion_sin_releer_el_fichero() -> None:
+async def test_records_ensena_las_tablas_de_la_sesion_sin_releer_el_fichero() -> None:
     _ruta().write_bytes(
         _fichero_de_records({"uno": [(30, "2026-12-01"), (10, "2026-11-30")]})
     )
