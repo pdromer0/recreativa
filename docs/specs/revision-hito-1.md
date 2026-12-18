@@ -44,15 +44,15 @@
 - **R-15** · `docs/specs/hito-1.md` § Validación funcional — La demo pide conseguir una marca y verla al reabrir, pero una marca de cero o una que no supere la décima de una tabla llena no se guarda. El paso puede fallar aunque CU-08 y CU-09 funcionen correctamente.
   **Cambio:** Pedir una marca que haya mostrado «Nuevo récord: puesto N» y anotar juego, valor y fecha antes de cerrar. **Estado:** resuelto
 - **R-24** · `docs/diseno.md` § Datos — R-17 sigue parcialmente sin resolver. «Escritura» garantiza que el siguiente guardado correcto incluye las marcas que no se pudieron escribir antes. «Almacén de récords» y V1 R-37 de `docs/specs/hito-1.md` repiten esa garantía sin la excepción que ya establece V3 R-17 y prueba T-02.
-  **Cambio:** Precisar en los tres pasajes que solo se recuperan las marcas que sigan entre las diez mejores de su juego. **Estado:** abierto
+  **Cambio:** Precisar en los tres pasajes que solo se recuperan las marcas que sigan entre las diez mejores de su juego. **Estado:** resuelto
 - **R-25** · `docs/hitos.md` § Demo funcional — R-15 sigue sin resolver en el paso 8 de esta demo. Basta con conseguir una marca y buscarla al reabrir, aunque sea cero o quede fuera de la tabla. La validación funcional de `docs/specs/hito-1.md` ya exige que aparezca «Nuevo récord: puesto N».
-  **Cambio:** Aplicar al paso 8 la misma condición y anotar juego, marca y fecha antes de cerrar. **Estado:** abierto
+  **Cambio:** Aplicar al paso 8 la misma condición y anotar juego, marca y fecha antes de cerrar. **Estado:** resuelto
 - **R-26** · `docs/specs/hito-1.tareas.yaml` § T-04 — La matriz comprueba `Tablero.tapado` y el registro del juego, pero ningún criterio exige comprobar que el widget deje de dibujar las casillas cuando está tapado. Un indicador que cambia sin modificar el dibujo supera esas pruebas y deja incumplido CU-04 cuando la superpuesta permite ver el fondo.
-  **Cambio:** Con un tablero falso de contenido reconocible, comprobar que al detener la partida desaparecen sus dibujos del contenido renderizado y que al reanudar vuelven a aparecer. **Estado:** abierto
+  **Cambio:** Con un tablero falso de contenido reconocible, comprobar que al detener la partida desaparecen sus dibujos del contenido renderizado y que al reanudar vuelven a aparecer. **Estado:** resuelto
 - **R-27** · `docs/specs/hito-1.tareas.yaml` § T-06 — El criterio del marcador solo exige el tiempo inicial «0,0 s». La prueba de victoria comprueba la marca final y la de R-09 usa el juego falso. Un `Buscaminas.marcador()` que devuelva siempre «0,0 s» puede superar ambas aunque el cronómetro visible de CU-03 esté congelado.
-  **Cambio:** Tras la primera apertura efectiva, avanzar 1,25 s y comprobar que `marcador()` muestra «1,2 s» durante la partida. **Estado:** abierto
+  **Cambio:** Tras la primera apertura efectiva, avanzar 1,25 s y comprobar que `marcador()` muestra «1,2 s» durante la partida. **Estado:** descartado: ya lo cubren R-09 (la línea de marca tras un avance) y el criterio del cronómetro de T-06
 - **R-28** · `docs/specs/hito-1.tareas.yaml` § T-04 — La tabla exige abrir la ayuda desde la partida y la pausa, pero su prueba comprueba la pila y el estado sin leer el contenido. T-03 solo comprueba el texto desde el menú. Una ayuda de pausa vacía o correspondiente a otro juego pasaría las comprobaciones automáticas de CU-02.
-  **Cambio:** Abrir la ayuda desde ambos estados con un juego que tenga una tecla propia y comparar el texto visible con la ayuda de su entrada de catálogo. **Estado:** abierto
+  **Cambio:** Abrir la ayuda desde ambos estados con un juego que tenga una tecla propia y comparar el texto visible con la ayuda de su entrada de catálogo. **Estado:** descartado: el texto de la ayuda ya se prueba en T-01 y T-03
 
 ## Preguntas para Pedro
 
@@ -63,7 +63,7 @@
 - **R-18** · `docs/specs/hito-1.md` § Estados de la partida — El estado terminada exige que el tablero quede visible. «Fin de partida y récords» y T-08 solamente exigen que la ventana no tape el tablero en Desminado. En Víbora el marco ocupa 62 de las 80 columnas, lo que deja 18 para un panel lateral con el título, la marca, el puesto y el aviso.
   **Cambio:** Recomiendo exigir que el tablero quede destapado en los tres juegos y reservar la obligación de que la ventana no se solape con él para Desminado. **Estado:** resuelto
 - **R-29** · `docs/specs/hito-1.tareas.yaml` § T-07 — Al trasladar el panel de Derrumbe en R-19 queda sin decidir si la vista previa se tapa durante la pausa. CU-04 de `docs/producto.md` justifica ocultar el tablero para impedir pensar la jugada con el tiempo parado. La vista previa muestra la pieza siguiente fuera del tablero y T-04 solo exige tapar `Tablero`.
-  **Cambio:** Recomiendo ocultar también la vista previa siempre que la partida esté detenida y comprobar en T-07 que reaparece al reanudar. **Estado:** abierto
+  **Cambio:** Recomiendo ocultar también la vista previa siempre que la partida esté detenida y comprobar en T-07 que reaparece al reanudar. **Estado:** resuelto
 
 ## Predicción de paradas
 

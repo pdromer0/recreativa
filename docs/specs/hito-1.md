@@ -154,7 +154,7 @@ Una partida está siempre en uno de tres estados:
 - **Detenida**: hay algo encima, y manda lo que está arriba del todo: la **pausa**, la **ayuda**
   (siempre sobre la pausa), la **confirmación** (sobre la partida o sobre la pausa) o el aviso de
   **terminal pequeña** (sobre cualquiera de las anteriores). El temporizador está pausado, el juego
-  no recibe tiempo ni acciones y el tablero está tapado (no dibuja casillas).
+  no recibe tiempo ni acciones y el tablero está tapado (no dibuja casillas), y en Derrumbe también la vista previa (V3 R-29).
 - **Terminada**: el juego ha terminado (`juego.terminada`). El temporizador está parado, el tablero
   queda quieto y destapado en los tres juegos (V3 R-18), y el juego no recibe nada más. T-08 añade a este estado la ventana de fin.
 
@@ -348,7 +348,8 @@ a abrir la ventana de fin (`tests/pantallas/test_juego.py`).
   que tiene en memoria, sin volver a leer. Si el programa se abre dos veces a la vez, gana el último
   que guarde: es una limitación conocida («Datos» y «Riesgos» de `../diseno.md`). Se mantienen el
   apartado del fichero dañado sin sobrescribirlo (`-2`, `-3`…), la escritura atómica y las marcas en
-  memoria cuando no se puede escribir, que entran en el siguiente guardado que funcione. Desaparecen
+  memoria cuando no se puede escribir, que entran en el siguiente guardado que funcione si siguen
+  entre las 10 mejores (V3 R-17). Desaparecen
   la relectura, la lista de pendientes y el fichero dañado al releer (T-02).
 - **V2 R-05 · T-08 no es crítica.** Pasa a `complejidad: delicada` (Opus), sin `critica` ni
   `aprobado-pedro`: la protección de los récords está en T-02, que sí es crítica, y el fixture
@@ -424,6 +425,10 @@ a abrir la ventana de fin (`tests/pantallas/test_juego.py`).
 - **V3 R-20 · Tiempo del recorrido ganador de Desminado.** El recorrido descubre solo las casillas
   sin mina que siguen ocultas tras cada cascada. T-08 mide lo que tarda y le pone a ese test un
   límite propio de `pytest-timeout`, el triple de lo medido, y anota la medida en su anexo.
+- **V3 R-29 · La vista previa también se tapa.** Mientras la partida está detenida (pausa, ayuda,
+  confirmación o terminal pequeña), la vista previa de Derrumbe no dibuja la pieza siguiente, igual
+  que el tablero, para que no se pueda pensar la jugada con el tiempo parado (CU-04). Al reanudar
+  vuelve a verse (T-07).
 - **V3 R-21, R-22 y R-23 · Cierre de la ronda 2.** Pedro dio su OK a cerrar la ronda 2 con una
   revisión corta: se arreglaron los tres bloqueantes (T-04, T-08 y T-02) y la revisión de cierre,
   sobre ese diff, salió limpia (2026-12-18).
@@ -450,7 +455,7 @@ a abrir la ventana de fin (`tests/pantallas/test_juego.py`).
 - ✅ Toda la batería de tests pasa — `uv run --frozen pytest`
 - 👁 Pedro lanza `uv run recreativa` en su terminal: el menú aparece en menos de 2 s y está jugando en 3 teclas o menos.
 - 👁 Pedro juega una partida completa de Víbora, Desminado y Derrumbe: se ven bien en 80×24, los controles responden, las 7 formas de Derrumbe se distinguen por su color (las comprueba entre el pozo y la vista previa y, si en una partida no salen todas, juega otra) y los nombres, textos y aspecto son propios y en español.
-- 👁 En la pausa el tablero queda tapado y la ayuda muestra las teclas comunes y las del juego.
+- 👁 En la pausa el tablero queda tapado (en Derrumbe, también la vista previa) y la ayuda muestra las teclas comunes y las del juego.
 - 👁 Pedro consigue una marca que muestre «Nuevo récord: puesto N», apunta el juego, la marca y la fecha, cierra el programa, lo vuelve a abrir y la ve en «Récords» con esa fecha.
 - 👁 Encoge la terminal a mitad de partida: se pausa y avisa; al agrandarla sigue en pausa hasta pulsar `P`.
 - 👁 `Ctrl+C`, `Ctrl+Q` y `Ctrl+P` en su terminal real no cierran el programa ni abren nada.

@@ -174,7 +174,7 @@ Paquete `recreativa` en `src/recreativa/`. Las reglas viven en `reglas/` y no im
   sin volver a leer el fichero, y devuelve el puesto y, si lo hubo, un aviso.
 - **Errores:** fichero ausente → tablas vacías, sin aviso. Fichero dañado → lo aparta, avisa y sigue
   con tablas vacías. No se puede escribir → avisa y sigue con la tabla en memoria (la marca se
-  escribe en el siguiente guardado que funcione); el programa no se cierra. Un fichero que no se ha
+  escribe en el siguiente guardado que funcione, si sigue entre las 10 mejores de su juego); el programa no se cierra. Un fichero que no se ha
   podido leer o apartar nunca se sobrescribe: en esa sesión no se escribe.
 - **Una sola ventana:** lee el fichero solo al arrancar (ver «Datos»).
 - **De qué depende:** la tabla de récords y la biblioteca estándar (`json`, `os`, `pathlib`).
@@ -246,7 +246,8 @@ Solo se guardan los récords.
   escribe en un fichero temporal de la misma carpeta y se renombra encima (`os.replace`), para que
   un corte no lo deje a medias. Si no se puede escribir, se avisa y se sigue con la tabla en memoria;
   como cada guardado escribe toda la memoria, el siguiente que funcione incluye las marcas que no se
-  pudieron escribir antes. No se eliminan duplicados (dos partidas con la misma marca y la misma
+  pudieron escribir antes y siguen entre las 10 mejores de su juego (si otra mejor la ha sacado de
+  la tabla, esa marca ya no se escribe). No se eliminan duplicados (dos partidas con la misma marca y la misma
   fecha son dos entradas).
 - **Una sola ventana (limitación conocida):** el almacén supone que solo hay un programa abierto. Si
   se abre dos veces a la vez, cada uno escribe sus tablas de memoria y gana el último que guarde: las

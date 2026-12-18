@@ -75,8 +75,8 @@ y sus tests) sobre la pantalla de juego común. Reparto previsto, que se ajusta 
 6. 👁 Pedro juega una partida completa de cada juego: se ve bien en 80×24, los controles responden y
    los nombres, textos y aspecto son propios y en español.
 7. 👁 En la pausa el tablero queda tapado; la ayuda muestra las teclas comunes y las del juego.
-8. 👁 Pedro consigue una marca, cierra el programa, lo vuelve a abrir y la ve en «Récords» con su
-   fecha.
+8. 👁 Pedro consigue una marca que muestre «Nuevo récord: puesto N», apunta el juego, la marca y la
+   fecha, cierra el programa, lo vuelve a abrir y la ve en «Récords» con esa fecha.
 9. 👁 Encoge la terminal a mitad de partida: se pausa y avisa; al agrandarla sigue en pausa hasta
    pulsar `P`.
 10. 👁 `Ctrl+C` en su terminal real no cierra el programa.
