@@ -607,3 +607,32 @@ a abrir la ventana de fin (`tests/pantallas/test_juego.py`).
   procesar pausa antes el temporizador, porque un tic real se colaba (V2 R-35). Revisión propia
   de la ronda: 3 menores, corregidos (recorte con `outer_size`, `linea_entera` compartida y una
   línea larga del anexo).
+
+### T-05 · Víbora (serpiente)
+
+- **Qué se hizo:** `reglas/serpiente.py` (`Serpiente(semilla, columnas=30, filas=18)`, cumple
+  `Juego`, Python puro) y la entrada `serpiente` («Víbora») en `CATALOGO`, con `formato_puntos`
+  («1 punto», «N puntos», «0 puntos») en `catalogo.py`, para que T-07 lo reutilice. Tests en
+  `tests/reglas/test_serpiente.py` (61). `test_tamano.py` ya recorría `CATALOGO` y comprueba que
+  Víbora cabe en 80×24.
+- **Para las tareas siguientes:** T-08 lee `marca` solo con la partida terminada (`None` mientras
+  se juega, los puntos después, también 0). La victoria (`ganada=True`) llega al comer cuando no
+  queda casilla libre. `PERIODO` (0,125 s) y `Casilla` se pueden importar de `reglas/serpiente.py`.
+- **Reglas:** un paso por cada 0,125 s acumulados (tolerancia de 1e-9 s); la dirección «actual» es
+  la del último paso y solo la primera flecha válida queda pendiente; la cola cuenta como libre
+  al no comer; la comida sale de `random.Random(semilla).choice` entre las casillas libres en
+  orden de filas. Un tablero con menos de 4 columnas o 0 filas da `ValueError`.
+- **Decisiones:** 4, todas del agente, en `hito-1/decisiones/T-05.yaml` (`marca` y
+  `formato_puntos`, tolerancia del tiempo, tamaños mínimos y elección de la comida, comida
+  colocada a mano en los tests).
+- **Versiones incorrectas comprobadas:** cola ocupada al no comer; la opuesta o la repetida
+  gastan el giro; la segunda flecha sustituye a la primera; periodo 0,1; tiempo sin tolerancia
+  (solo lo mata el caso de diez avances de 0,0125 s); comida sobre la serpiente; comer sin punto
+  o sin crecer; ganar sin `ganada`; marca distinta de los puntos; cuerpo inicial a la derecha;
+  pared sin comprobar la fila. Cada una hizo fallar su test. Sobreviven dos equivalentes, que no
+  cambian nada observable: la guarda de `avanzar` tras terminar (la del bucle ya corta) y la de
+  `accion` tras terminar (el giro pendiente nunca se aplica).
+- **Revisión propia** (`/code-review medium`): 3 menores, sin cambios. El giro que se descarta
+  si ya hay uno pendiente es lo que pide la spec; un `avanzar` enorme termina en la pared en
+  menos de 30 pasos porque la dirección es fija; la copia de la lista en cada paso cuesta lo
+  mismo que 540 casillas.
