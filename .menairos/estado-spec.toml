@@ -1,6 +1,6 @@
 # Lo escribe «menairos spec»: no se edita a mano.
 version = 1
-fase_actual = 9
+fase_actual = 5
 
 [fase.1]
 estado = "cerrada"
@@ -19,17 +19,21 @@ estado = "cerrada"
 resumen = "Python 3.14 + uv + Textual (>=8.2.8,<9) en la terminal; reglas en Python puro sin Textual y pantalla aparte (reversibilidad media); plantillas base y python-uv; dev pytest-asyncio (>=1.5.0,<2) con asyncio_mode=auto, sin snapshots; dependencias en uv.lock instaladas al preparar el entorno; coste cero; teclas mantenidas a revisar antes de marcianos (ADR 0001)"
 
 [fase.5]
-estado = "cerrada"
-resumen = "Dos capas: reglas puras (interfaz Juego con semilla, acciones lógicas, avanzar(segundos), tablero neutro; tabla top 10) y pantalla Textual (menú, récords, juego, superpuestas pausa/confirmar S-N/ayuda/fin R-Esc) con temporizador pausado y tablero tapado bajo cualquier superpuesta; teclas comunes y propias fijadas, teclas por defecto de Textual desactivadas; récords JSON versión 1 en XDG (RECREATIVA_RECORDS), relectura y escritura atómica, dañado apartado; resumen de la API de Textual; 8 riesgos"
+estado = "pendiente"
+resumen_previo = "Dos capas: reglas puras (interfaz Juego con semilla, acciones lógicas, avanzar(segundos), tablero neutro; tabla top 10) y pantalla Textual (menú, récords, juego, superpuestas pausa/confirmar S-N/ayuda/fin R-Esc) con temporizador pausado y tablero tapado bajo cualquier superpuesta; teclas comunes y propias fijadas, teclas por defecto de Textual desactivadas; récords JSON versión 1 en XDG (RECREATIVA_RECORDS), relectura y escritura atómica, dañado apartado; resumen de la API de Textual; 8 riesgos"
+motivo = "una sola ventana: el almacén no relee (R-37)"
 
 [fase.6]
-estado = "cerrada"
+estado = "a_revisar"
 resumen = "Desarrollo en WSL2 Ubuntu 24.04 con uv y Python 3.14; CI y sesiones automáticas en GitHub Actions sin red; ejecución con uv run recreativa; repo pdromer0/recreativa público; modo automatico; revisores spec codex y PR claude; esfuerzo high como máximo; módulos orquestador y auto_merge en piloto (solo informan); código en español sin tildes ni ñ en identificadores, salvo nombres impuestos por Textual, Python o pytest"
+por = [5]
 
 [fase.7]
-estado = "cerrada"
+estado = "a_revisar"
 resumen = "Hito 0 entorno; hito 1 «Tres clásicos con récords»: plataforma + serpiente, buscaminas y bloques en 8 tareas como máximo (récords crítica), demo con 4 ✅ y 7 👁; hito 2 «Marcianos»: primero decisión escrita sobre teclas mantenidas, después marcianos; mejoras (dificultad, iniciales, ratón, sonido) en abiertas.md, sin hito, se deciden al cerrar el hito 1"
+por = [5]
 
 [fase.8]
-estado = "cerrada"
+estado = "a_revisar"
 resumen = "Hito 1 «Tres clásicos con récords» especificado: contratos comunes en hito-1.md (Juego, Celda con FORMA_I..L y paleta propia, catálogo con Víbora/Desminado/Derrumbe, teclas, Almacen sin pérdida de datos, reloj inyectado, pantallas) y 8 tareas con criterios comprobables sin red ni terminal (T-01 y T-04 delicadas, T-02 crítica); 17 ✅ y 7 👁"
+por = [5]
