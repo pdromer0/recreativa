@@ -69,6 +69,14 @@ Resumen para las sesiones automáticas, que no pueden leer la documentación de 
 - La pantalla de abajo sigue en la pila sin destruirse; solo la de arriba recibe teclas. Lo que se ve
   es otra cosa: una superpuesta que no tapa toda la pantalla deja ver la de debajo (así se ve el
   tablero de Desminado con `Fin` al lado); lo comprueba T-08 en lo que se ve.
+- **Fondo de una superpuesta** (comprobado en 8.2.8 el 2026-12-18): una `ModalScreen` con fondo
+  opaco (p. ej. `background: black`) tapa toda la pantalla, aunque su contenido ocupe solo una
+  parte, y la de debajo deja de verse. Con el fondo por defecto de `ModalScreen` la de debajo se ve
+  y se redibuja si cambia. `Fin` usa el fondo por defecto de `ModalScreen` o uno transparente.
+- **Lo que se ve, en un test** (comprobado en 8.2.8 el 2026-12-18): `App.export_screenshot(*,
+  title=None, simplify=False) -> str` devuelve un SVG con la pantalla compuesta, también lo que se ve
+  de la de debajo. Para leer su texto: tomar el contenido de los elementos `<text>`, quitar las
+  etiquetas, deshacer las entidades HTML (`html.unescape`) y cambiar `\xa0` por un espacio.
 - `App.exit(result=None, return_code=0)` termina el programa
   (<https://textual.textualize.io/api/app/#textual.app.App.exit>); se arranca con `App().run()`.
 
