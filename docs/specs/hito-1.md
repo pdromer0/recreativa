@@ -335,6 +335,11 @@ a abrir la ventana de fin (`tests/pantallas/test_juego.py`).
   juego», no arreglos sueltos: un único `poner_al_dia()` antes de cada acción y antes de detener la
   partida (R-03 y R-24 son casos suyos), y el fin procesado en un solo sitio y una sola vez, con una
   señal (R-26 es un caso suyo) (T-04 y T-08).
+- **V2 R-24 a V2 R-26 · La revisión de cierre encontró bloqueantes.** Pedro dio su OK a cerrar la
+  ronda 2 con una revisión corta. Esa revisión encontró dos bloqueantes nuevos en los arreglos: V2
+  R-34 (la puesta al día antes de detener la partida puede terminarla, y no se dice qué pasa con la
+  pausa, la ayuda o la confirmación) y V2 R-35 (el test de fin en la puesta al día no es
+  determinista). R-24, R-25 y R-26 siguen abiertos y la especificación vuelve a `/crear-spec`.
 
 ## Validación funcional
 
