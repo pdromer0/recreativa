@@ -1,35 +1,29 @@
-"""La aplicación: el menú, las partidas y el aviso de terminal pequeña (hito-1.md)."""
+"""La aplicación: el menú, las partidas, los récords y el aviso de terminal pequeña
+(hito-1.md)."""
 
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Callable
 from datetime import date
-from typing import Protocol
 
 from textual import events
 from textual.app import App
 from textual.geometry import Size
 
+from recreativa.almacen import Almacen
 from recreativa.catalogo import CATALOGO, EntradaJuego
-from recreativa.pantallas.juego import PantallaJuego, semilla_al_azar
+from recreativa.pantallas.juego import (
+    AlmacenDeRecords,
+    PantallaJuego,
+    semilla_al_azar,
+)
 from recreativa.pantallas.menu import Menu
 from recreativa.pantallas.pequena import PantallaPequena
-from recreativa.reglas.records import Tabla
+from recreativa.pantallas.records import PantallaRecords
+
+__all__ = ["ALTO_MINIMO", "ANCHO_MINIMO", "AlmacenDeRecords", "Recreativa", "main"]
 
 ANCHO_MINIMO = 80
 ALTO_MINIMO = 24
-
-
-class AlmacenDeRecords(Protocol):
-    """Lo que la App usa de un almacén: la interfaz de `Almacen` (hito-1.md#récords)."""
-
-    def cargar(self) -> str | None: ...
-
-    @property
-    def tablas(self) -> Mapping[str, Tabla]: ...
-
-    def guardar_marca(
-        self, id_juego: str, marca: int, fecha: date, menor_es_mejor: bool
-    ) -> tuple[int | None, str | None]: ...
 
 
 class Recreativa(App[None], inherit_bindings=False):
@@ -43,13 +37,18 @@ class Recreativa(App[None], inherit_bindings=False):
         semilla: int | None = None,
         reloj: Callable[[], float] = time.monotonic,
         almacen: AlmacenDeRecords | None = None,
+        hoy: Callable[[], date] = date.today,
     ) -> None:
-        """`almacen`, en T-04, solo se guarda: ninguna partida guarda (T-08)."""
+        """`almacen`, por defecto un `Almacen` real con el catálogo de la App; `hoy`, la
+        fecha con la que se guarda cada marca."""
         super().__init__()
         self.catalogo = catalogo
         self.semilla = semilla
         self.reloj = reloj
-        self.almacen = almacen
+        self.almacen: AlmacenDeRecords = (
+            almacen if almacen is not None else Almacen(catalogo=catalogo)
+        )
+        self.hoy = hoy
         self._partidas = 0
         """Partidas empezadas en la sesión: la k-ésima (desde 0) usa `semilla + k`."""
         self._menu_abierto = False
@@ -58,7 +57,10 @@ class Recreativa(App[None], inherit_bindings=False):
         """El último tamaño de terminal que se ha visto."""
 
     def on_mount(self) -> None:
-        self.push_screen(Menu(self.catalogo, self.abrir_juego))
+        aviso = self.almacen.cargar()  # el fichero se lee una vez, al arrancar
+        self.push_screen(
+            Menu(self.catalogo, self.abrir_juego, self.abrir_records, aviso=aviso)
+        )
         self._menu_abierto = True
         self._ajustar_aviso(self.size)
 
@@ -86,8 +88,14 @@ class Recreativa(App[None], inherit_bindings=False):
                 self.siguiente_semilla(),
                 self.reloj,
                 semillas=self.siguiente_semilla,
+                almacen=self.almacen,
+                hoy=self.hoy,
             )
         )
+
+    def abrir_records(self) -> None:
+        """Elegir «Récords» en el menú: las tablas de la sesión, encima del menú."""
+        self.push_screen(PantallaRecords(self.catalogo, self.almacen.tablas))
 
     def _ajustar_aviso(self, tamano: Size) -> None:
         """Pone «Agranda la terminal» encima de todo si no cabe, y lo quita si cabe."""

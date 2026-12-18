@@ -6,6 +6,10 @@ Son las líneas que el compositor de Textual pinta en la región del widget
 taparía el widget tanto si dibuja su contenido como si no.
 """
 
+import html
+import re
+
+from textual.app import App
 from textual.geometry import Region
 from textual.widget import Widget
 from textual.widgets import Static
@@ -53,3 +57,13 @@ def casillas_dibujadas(
             fila.append(("".join(c for c, _ in trozo), colores.pop()))
         filas.append(fila)
     return filas
+
+
+def texto_de_la_captura(app: App[None]) -> str:
+    """El texto de lo que se ve en la terminal (`export_screenshot()`), también lo que
+    deja ver una superpuesta (hito-1.md, «Lo que se ve, en un test»)."""
+    svg = app.export_screenshot()
+    trozos = re.findall(r"<text[^>]*>(.*?)</text>", svg, flags=re.DOTALL)
+    return "\n".join(
+        html.unescape(re.sub(r"<[^>]+>", "", t)).replace("\xa0", " ") for t in trozos
+    )
