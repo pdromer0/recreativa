@@ -211,6 +211,53 @@ def test_catalogo_es_el_del_modulo() -> None:
     assert CATALOGO is catalogo.CATALOGO
 
 
+def problemas_de_teclas(entrada: EntradaJuego) -> list[str]:
+    """Lo que no cuadra en las teclas propias de una entrada del catálogo.
+
+    Una tecla propia no puede repetirse, y el juego tiene que seguir teniendo alguna
+    tecla para cada orden común (pausa, reiniciar, salir y ayuda) tras sustituir.
+    """
+    problemas: list[str] = []
+    teclas = [t.tecla for t in entrada.teclas]
+    problemas += [
+        f"tecla repetida: {t}"
+        for t in sorted({t for t in teclas if teclas.count(t) > 1})
+    ]
+    quedan = set(mapa_partida(entrada).values())
+    problemas += [f"sin tecla para {o.value}" for o in Orden if o not in quedan]
+    return problemas
+
+
+@pytest.mark.parametrize(
+    ("teclas", "esperados"),
+    [
+        (GIRAR_CON_ARRIBA, []),
+        ((TeclaPropia("p", Accion.SOLTAR, "Soltar"),), []),
+        (
+            (
+                TeclaPropia("m", Accion.MARCAR, "Marcar"),
+                TeclaPropia("m", Accion.DESCUBRIR, "Descubrir"),
+            ),
+            ["tecla repetida: m"],
+        ),
+        ((TeclaPropia("escape", Accion.SOLTAR, "Soltar"),), ["sin tecla para salir"]),
+        (
+            (TeclaPropia("question_mark", Accion.GIRAR, "Girar"),),
+            ["sin tecla para ayuda"],
+        ),
+    ],
+)
+def test_problemas_de_teclas(
+    teclas: tuple[TeclaPropia, ...], esperados: list[str]
+) -> None:
+    assert problemas_de_teclas(_entrada(teclas=teclas)) == esperados
+
+
+def test_las_teclas_propias_del_catalogo_cuadran() -> None:
+    problemas = {e.id: problemas_de_teclas(e) for e in CATALOGO}
+    assert {id_juego: p for id_juego, p in problemas.items() if p} == {}
+
+
 # --- teclas.py ---
 
 
@@ -321,7 +368,7 @@ def test_una_tecla_propia_nueva_se_anade() -> None:
         ("question_mark", "?"),
         ("space", "Espacio"),
         ("enter", "Enter"),
-        ("p", "P"),
+        ("p", "p"),
         ("P", "P"),
     ],
 )
@@ -334,15 +381,15 @@ def test_ayuda_con_una_tecla_propia_que_sustituye_a_una_comun() -> None:
     assert texto_ayuda(entrada) == "\n".join(
         [
             "Teclas comunes",
-            "  ↓    Mover abajo",
-            "  ←    Mover a la izquierda",
-            "  →    Mover a la derecha",
-            "  P    Pausar y reanudar",
-            "  R    Reiniciar la partida",
-            "  Esc  Salir al menú",
-            "  ?    Ver la ayuda",
+            "  ↓     Mover abajo",
+            "  ←     Mover a la izquierda",
+            "  →     Mover a la derecha",
+            "  p, P  Pausar y reanudar",
+            "  r, R  Reiniciar la partida",
+            "  Esc   Salir al menú",
+            "  ?     Ver la ayuda",
             "Teclas de Prueba",
-            "  ↑    Girar",
+            "  ↑     Girar",
         ]
     )
     assert "Mover arriba" not in texto_ayuda(entrada)
@@ -352,19 +399,26 @@ def test_ayuda_sin_teclas_propias() -> None:
     assert texto_ayuda(_entrada()) == "\n".join(
         [
             "Teclas comunes",
-            "  ↑    Mover arriba",
-            "  ↓    Mover abajo",
-            "  ←    Mover a la izquierda",
-            "  →    Mover a la derecha",
-            "  P    Pausar y reanudar",
-            "  R    Reiniciar la partida",
-            "  Esc  Salir al menú",
-            "  ?    Ver la ayuda",
+            "  ↑     Mover arriba",
+            "  ↓     Mover abajo",
+            "  ←     Mover a la izquierda",
+            "  →     Mover a la derecha",
+            "  p, P  Pausar y reanudar",
+            "  r, R  Reiniciar la partida",
+            "  Esc   Salir al menú",
+            "  ?     Ver la ayuda",
         ]
     )
 
 
-def test_ayuda_agrupa_mayusculas_y_alinea_teclas_largas() -> None:
+def test_ayuda_si_solo_se_sustituye_una_de_las_dos_letras() -> None:
+    entrada = _entrada(teclas=(TeclaPropia("p", Accion.SOLTAR, "Soltar"),))
+    lineas = texto_ayuda(entrada).splitlines()
+    assert "  P     Pausar y reanudar" in lineas
+    assert lineas[-2:] == ["Teclas de Prueba", "  p     Soltar"]
+
+
+def test_ayuda_agrupa_teclas_y_alinea_las_largas() -> None:
     entrada = _entrada(
         nombre="Minas",
         teclas=(
@@ -380,12 +434,12 @@ def test_ayuda_agrupa_mayusculas_y_alinea_teclas_largas() -> None:
             "  ↓        Mover abajo",
             "  ←        Mover a la izquierda",
             "  →        Mover a la derecha",
-            "  P        Pausar y reanudar",
-            "  R        Reiniciar la partida",
+            "  p, P     Pausar y reanudar",
+            "  r, R     Reiniciar la partida",
             "  Esc      Salir al menú",
             "  ?        Ver la ayuda",
             "Teclas de Minas",
             "  Espacio  Descubrir",
-            "  M        Marcar",
+            "  m, M     Marcar",
         ]
     )

@@ -117,22 +117,19 @@ def mapa_partida(entrada: EntradaJuego) -> dict[str, Accion | Orden]:
 
 
 def nombre_visible(tecla: str) -> str:
-    """Cómo se ve una tecla en la ayuda: `up` → «↑», `escape` → «Esc», `p` → «P»."""
-    if tecla in _NOMBRES_VISIBLES:
-        return _NOMBRES_VISIBLES[tecla]
-    if len(tecla) == 1:
-        return tecla.upper()
-    return tecla
+    """Cómo se ve una tecla en la ayuda: `up` → «↑», `escape` → «Esc».
+
+    Las letras se ven tal cual (`p` → «p», `P` → «P»): son teclas distintas y un juego
+    puede sustituir solo una de las dos.
+    """
+    return _NOMBRES_VISIBLES.get(tecla, tecla)
 
 
 def _lineas[T](teclas: Iterable[Tecla[T]]) -> list[tuple[str, str]]:
     """Agrupa las teclas por lo que hacen: pares de teclas visibles y descripción."""
     grupos: dict[tuple[T, str], list[str]] = {}
     for t in teclas:
-        nombres = grupos.setdefault((t.accion, t.descripcion), [])
-        nombre = nombre_visible(t.tecla)
-        if nombre not in nombres:
-            nombres.append(nombre)
+        grupos.setdefault((t.accion, t.descripcion), []).append(nombre_visible(t.tecla))
     return [
         (", ".join(nombres), descripcion)
         for (_, descripcion), nombres in grupos.items()
