@@ -1,0 +1,85 @@
+tarea: T-01
+decisiones:
+  - id: T-01-D1
+    decision: "CATALOGO empieza vacío: una tupla sin entradas."
+    motivo: "Cada tarea de juego (T-05 a T-07) añade la suya; el test de ids únicos recorre el CATALOGO real y sigue valiendo al crecer. Que detecta un id repetido se comprobó como versión incorrecta."
+    alternativas:
+      - "Entradas provisionales de los tres juegos, sin reglas."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Lo dice hito-1.md#base («Cada tarea de juego añade la suya»); es lo más conservador."
+
+  - id: T-01-D2
+    decision: "Las teclas propias son TeclaPropia (dataclass congelada con tecla, accion y descripcion) en catalogo.py; teclas.py tiene un genérico Tecla[T] con la misma forma para las comunes, el menú y la confirmación."
+    motivo: "La spec pide tecla de Textual, acción y descripción. TeclaPropia vive en catalogo.py para que teclas.py dependa del catálogo y no al revés (diseno.md#componentes)."
+    alternativas:
+      - "Tuplas sueltas (tecla, accion, descripcion)."
+      - "Un solo tipo de tecla en catalogo.py, también para las comunes."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es la forma interna de un dato que la spec ya describe; no cambia ninguna interfaz que fije la spec."
+
+  - id: T-01-D3
+    decision: "Las teclas comunes que no son de un juego van a tres StrEnum de teclas.py: Orden (pausa, reiniciar, salir, ayuda), OrdenMenu (subir, bajar, elegir) y Respuesta (si, no); sus valores valen como nombres de acción de Textual."
+    motivo: "La spec dice «p → pausa», «enter» del menú y «s → sí» sin fijar su tipo; T-03 y T-04 pueden usar los valores en sus Binding."
+    alternativas:
+      - "Cadenas sueltas."
+      - "Un solo Enum para todo."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es una interfaz interna que T-03 y T-04 todavía no usan; cambiarla es local."
+
+  - id: T-01-D4
+    decision: "El mapa del menú tiene solo up, down y enter; question_mark en el menú lo toma T-03 de las comunes (Orden.AYUDA)."
+    motivo: "Es lo que dice la spec para el menú («flechas y enter») y lo que pide el criterio de aceptación; no se inventan teclas."
+    alternativas:
+      - "Añadir question_mark → ayuda al mapa del menú."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Sigue la spec al pie de la letra; T-03 decide cómo abre la ayuda."
+
+  - id: T-01-D5
+    decision: "Formato de la ayuda: «Teclas comunes» y, si el juego tiene teclas propias, «Teclas de {nombre}»; una línea por grupo de teclas con la misma acción y descripción, con nombres visibles (↑ ↓ ← →, Esc, ?, Espacio, Enter, una letra en mayúscula sin repetir: p y P → P), la columna de teclas alineada y dos espacios de sangría. Solo las teclas de la partida."
+    motivo: "La spec pide comunes y propias con su descripción en español, sin la común sustituida, pero no fija el formato; los nombres de Textual (up, question_mark) no se entienden en pantalla."
+    alternativas:
+      - "Una línea por tecla con su nombre de Textual."
+      - "Incluir también las teclas del menú y de la confirmación."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es texto de pantalla que Pedro juzga a ojo en la demo; cambiarlo solo toca texto_ayuda y su test."
+
+  - id: T-01-D6
+    decision: "Juego es un Protocol @runtime_checkable, con terminada, ganada y marca como propiedades; «exactamente los miembros» se prueba con typing.get_protocol_members."
+    motivo: "runtime_checkable no añade miembros y deja comprobar con isinstance en los tests; las propiedades son lo que dice la spec."
+    alternativas:
+      - "Protocol sin runtime_checkable."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "No cambia los miembros que fija la spec."
+
+  - id: T-01-D7
+    decision: "test_capas.py cuenta como prohibido también el paquete raíz recreativa (por ejemplo, la base de «from .. import pantallas»), mira las importaciones dentro de funciones y de TYPE_CHECKING, y trata como prohibida una relativa que sale del paquete raíz. No mira importaciones dinámicas (importlib, __import__)."
+    motivo: "El paquete raíz está fuera de recreativa.reglas; ast.walk recorre todo el fichero; lo dinámico no lo pide la spec."
+    alternativas:
+      - "Permitir el paquete raíz recreativa."
+      - "Detectar también importlib.import_module y __import__."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es más estricto que la spec sin contradecirla, y las reglas de esta tarea lo cumplen."
+
+  - id: T-01-D8
+    decision: "test_dependencias.py compara por separado ejecución ([project] dependencies, más optional-dependencies si las hubiera) y desarrollo (la unión de los grupos de [dependency-groups], sin contar include-group)."
+    motivo: "Así también falla si una dependencia de desarrollo pasa a ejecución, y una opcional no se cuela sin verse."
+    alternativas:
+      - "Comparar la unión de todas con la unión de las permitidas."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es más estricto que la spec sin contradecirla, y el pyproject.toml actual lo cumple."
