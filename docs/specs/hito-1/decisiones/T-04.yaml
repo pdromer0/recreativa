@@ -101,6 +101,7 @@ decisiones:
     impacto: bajo
     reversibilidad: reversible
     decidido_por: agente
+    revision: aceptada
     por_que_no_escalo: "Es aspecto y lo revisa Pedro al jugar; la ayuda completa sigue en `?`."
 
   - id: T-04-D11
