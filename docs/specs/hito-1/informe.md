@@ -187,6 +187,6 @@ Los propone un script sin modelo. Acepta o rechaza cada uno en tu «Request chan
 
 Cambia «Ninguna.» por una lista, con un elemento `- …` por lección sobre Menairos: `menairos cierre --aprobar` abre un issue por cada una en el repo de Menairos.
 
-- El tope de 125 turnos se queda corto: 6 de 8 implementaciones lo pasan (hasta 229). La acción marca el run en rojo aunque la tarea se entregue bien, y eso confunde al mirar Actions.
+- El tope de 125 turnos se queda corto: 4 de 8 implementaciones lo pasan (hasta 229), y la corrección de T-04 pasa el suyo (106 de 100). La acción marca el run en rojo aunque la tarea se entregue bien, y eso confunde al mirar Actions.
 - Los ajustes del cierre bajan topes con poca muestra: con 8 tareas proponen bajar los minutos de 90 a 36 y las sesiones de 8 a 5, sin margen para tareas más grandes. Revisar el umbral de muestra y el margen, y fijar los valores por defecto con datos de varios hitos.
 - 104 órdenes Bash denegadas en 18 sesiones: ver cuáles eran, para saber si la barrera es demasiado estricta o si el agente insiste en órdenes prohibidas.
