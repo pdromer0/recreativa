@@ -44,3 +44,7 @@ auto_merge = "piloto"
 
 [guardarrailes]
 sesiones_dia = 20
+
+[guardarrailes.max_turnos]
+implementacion = 250
+revision = 21
