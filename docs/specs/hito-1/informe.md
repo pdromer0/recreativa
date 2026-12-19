@@ -4,7 +4,7 @@
 
 Cambia `Versión: pendiente` por la versión que se publica (`X.Y.Z`): la etiqueta y la Release serán `vX.Y.Z`.
 
-Versión: pendiente
+Versión: 0.1.0
 
 ## Decisiones marcadas
 
@@ -23,7 +23,7 @@ Cambia cada `Veredicto: pendiente` por `aceptada`, `corregir` o `elevar-a-adr`.
 > **Alternativas:**
 > - Una ayuda corta generada del mapa de teclas, con las propias de cada juego.
 
-Veredicto: pendiente
+Veredicto: aceptada
 
 ### T-07-D6
 
@@ -36,7 +36,7 @@ Veredicto: pendiente
 > **Alternativas:**
 > - Poner a cada juego su propia línea corta.
 
-Veredicto: pendiente
+Veredicto: aceptada
 
 ## Validación funcional
 
@@ -80,13 +80,13 @@ En el PR de cierre de Actions, marca cada ✅ por su id en tu «Request changes�
   Comprobación `V17`: pasa <!-- menairos:comprobacion id=V17 resultado=pasa -->
 - [x] ✅ Toda la batería de tests pasa — `uv run --frozen pytest`
   Comprobación `V18`: pasa <!-- menairos:comprobacion id=V18 resultado=pasa -->
-- [ ] 👁 Pedro lanza `uv run recreativa` en su terminal: el menú aparece en menos de 2 s y está jugando en 3 teclas o menos.
-- [ ] 👁 Pedro juega una partida completa de Víbora, Desminado y Derrumbe: se ven bien en 80×24, los controles responden, las 7 formas de Derrumbe se distinguen por su color (las comprueba entre el pozo y la vista previa y, si en una partida no salen todas, juega otra) y los nombres, textos y aspecto son propios y en español.
-- [ ] 👁 En la pausa el tablero queda tapado (en Derrumbe, también la vista previa) y la ayuda muestra las teclas comunes y las del juego.
-- [ ] 👁 Pedro consigue una marca que muestre «Nuevo récord: puesto N», apunta el juego, la marca y la fecha, cierra el programa, lo vuelve a abrir y la ve en «Récords» con esa fecha.
-- [ ] 👁 Encoge la terminal a mitad de partida: se pausa y avisa; al agrandarla sigue en pausa hasta pulsar `P`.
-- [ ] 👁 `Ctrl+C`, `Ctrl+Q` y `Ctrl+P` en su terminal real no cierran el programa ni abren nada.
-- [ ] 👁 Con la red desactivada, todo funciona igual.
+- [x] 👁 Pedro lanza `uv run recreativa` en su terminal: el menú aparece en menos de 2 s y está jugando en 3 teclas o menos.
+- [x] 👁 Pedro juega una partida completa de Víbora, Desminado y Derrumbe: se ven bien en 80×24, los controles responden, las 7 formas de Derrumbe se distinguen por su color (las comprueba entre el pozo y la vista previa y, si en una partida no salen todas, juega otra) y los nombres, textos y aspecto son propios y en español.
+- [x] 👁 En la pausa el tablero queda tapado (en Derrumbe, también la vista previa) y la ayuda muestra las teclas comunes y las del juego.
+- [x] 👁 Pedro consigue una marca que muestre «Nuevo récord: puesto N», apunta el juego, la marca y la fecha, cierra el programa, lo vuelve a abrir y la ve en «Récords» con esa fecha.
+- [x] 👁 Encoge la terminal a mitad de partida: se pausa y avisa; al agrandarla sigue en pausa hasta pulsar `P`.
+- [x] 👁 `Ctrl+C`, `Ctrl+Q` y `Ctrl+P` en su terminal real no cierran el programa ni abren nada.
+- [x] 👁 Con la red desactivada, todo funciona igual.
 
 ## Métricas
 
@@ -187,4 +187,6 @@ Los propone un script sin modelo. Acepta o rechaza cada uno en tu «Request chan
 
 Cambia «Ninguna.» por una lista, con un elemento `- …` por lección sobre Menairos: `menairos cierre --aprobar` abre un issue por cada una en el repo de Menairos.
 
-Ninguna.
+- El tope de 125 turnos se queda corto: 6 de 8 implementaciones lo pasan (hasta 229). La acción marca el run en rojo aunque la tarea se entregue bien, y eso confunde al mirar Actions.
+- Los ajustes del cierre bajan topes con poca muestra: con 8 tareas proponen bajar los minutos de 90 a 36 y las sesiones de 8 a 5, sin margen para tareas más grandes. Revisar el umbral de muestra y el margen, y fijar los valores por defecto con datos de varios hitos.
+- 104 órdenes Bash denegadas en 18 sesiones: ver cuáles eran, para saber si la barrera es demasiado estricta o si el agente insiste en órdenes prohibidas.
