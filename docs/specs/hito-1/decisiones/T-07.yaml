@@ -63,4 +63,5 @@ decisiones:
     impacto: bajo
     reversibilidad: reversible
     decidido_por: agente
+    revision: aceptada
     por_que_no_escalo: "Cambiarla toca la pantalla común y los tests de T-04; queda anotada en el anexo para que Pedro decida si quiere una línea por juego."
