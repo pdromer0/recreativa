@@ -3,7 +3,7 @@
 # nube, con la plataforma en la segunda línea (export MENAIROS_NUBE=claude,
 # o codex). No se ejecuta en el portátil. Con REF vacío, la rama por defecto.
 MENAIROS=pdromer0/menairos
-REF=v3.1.1
+REF=v3.2.0
 REPO=pdromer0/recreativa
 UV_SYNC=si
 ESPERA_MS=900000

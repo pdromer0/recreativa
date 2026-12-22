@@ -2,7 +2,7 @@
 # Lo que no aparece aquí toma su valor por defecto de menairos.schema.json.
 
 [menairos]
-version = "3.1.1"
+version = "3.2.0"
 
 [proyecto]
 nombre = "recreativa"
@@ -36,15 +36,5 @@ critica = { modelo = "opus", esfuerzo = "high" }
 normal = { modelo = "sonnet", esfuerzo = "high" }
 critica = { modelo = "opus", esfuerzo = "high" }
 
-# Solo informan (salen en el informe del hito): el modo automático lo ponen en marcha los
-# workflows que instala /preparar-entorno.
-[modulos]
-orquestador = "piloto"
-auto_merge = "piloto"
-
 [guardarrailes]
 sesiones_dia = 20
-
-[guardarrailes.max_turnos]
-implementacion = 250
-revision = 21

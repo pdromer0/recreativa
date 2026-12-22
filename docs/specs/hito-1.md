@@ -199,12 +199,12 @@ terminal pase a menos de 80×24; «agrandar», que vuelva a 80×24 o más.
 | Detenida (terminal pequeña) | Cualquier tecla | Nada (V2 R-33) | Detenida (terminal pequeña) |
 | Detenida (terminal pequeña) | Agrandar | Retirar el aviso; queda lo que había debajo (la pausa, si se encogió jugando) | Detenida (lo de debajo) |
 | Detenida (cualquiera) | `tic` | Nada: el temporizador está pausado y un `tic` no pone al día | El mismo |
-| Detenida (cualquiera) | Fin del juego | No puede pasar: el juego no recibe tiempo ni acciones | — |
+| Detenida (cualquiera) | Fin del juego | No puede pasar: el juego no recibe tiempo ni acciones | No ocurre |
 | Terminada | `Esc` | Volver al menú sin confirmación | Menú |
 | Terminada | `R` | Hasta T-08, nada. Con la ventana de fin (T-08), sustituir la pantalla de juego por una nueva, como `S` tras `R` | Terminada; con T-08, en marcha (partida nueva) |
 | Terminada | Flecha, tecla propia, `P`, `?`, `S`, `N` o `tic` | Nada | Terminada |
 | Terminada | Encoger o agrandar | Poner o retirar el aviso; con él, ninguna tecla hace nada | Terminada |
-| Terminada | Fin del juego | No vuelve a pasar: el juego ya no recibe nada | — |
+| Terminada | Fin del juego | No vuelve a pasar: el juego ya no recibe nada | No ocurre |
 
 **Reiniciar sustituye la pantalla de juego por una nueva**, también con `R` en la ventana de fin:
 no reutiliza la misma con otro juego, para que Textual pare el temporizador de la anterior al
