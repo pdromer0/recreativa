@@ -1,0 +1,100 @@
+tarea: T-09
+decisiones:
+  - id: T-09-D1
+    decision: "La escena de Desminado es una cuadrícula de 16 × 16 con las celdas oculta, bandera, libre, numero-1 a numero-8, mina y mina-destapada (la mina que se pisa al perder), con el cursor como casilla. El marcador es { tiempo (décimas de segundo), minas (40 menos las banderas, puede ser negativo) }. Al terminar, todas las minas son mina (también las que tenían bandera) y la pisada, mina-destapada; una bandera donde no había mina se queda. El dibujo comprueba `instanceof Desminado`, como el de Víbora."
+    motivo: "La interfaz común deja a cada juego el nombre de sus celdas y los números del marcador. Las reglas de T-06 del hito 1 dicen qué se ve al terminar; mina-destapada hace falta para la casilla roja que pide hito-2.md."
+    alternativas:
+      - "El tiempo del marcador en segundos con decimales (obliga al dibujo a redondear: dos sitios con la misma cuenta)."
+      - "Marcar con un campo aparte cuál fue la mina pisada, fuera de la escena."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es organización interna del front, sin cambios en la interfaz común ni en lo que ve el usuario."
+
+  - id: T-09-D2
+    decision: "El generador de azar (mulberry32) pasa de `reglas/vibora.ts` a `reglas/azar.ts` y lo comparten Víbora y Desminado. Las 40 minas salen de un Fisher–Yates parcial sobre las casillas candidatas, en orden de filas. No se busca la misma partida que en Python."
+    motivo: "Las reglas no pueden usar el azar del navegador (lo vigila `capas`), y Derrumbe y Marcianos necesitarán el mismo generador: una sola copia. hito-2.md dice que no hace falta que una semilla dé la misma partida que en Python."
+    alternativas:
+      - "Copiar `crearAzar` dentro de `desminado.ts` (tres copias al acabar el hito)."
+      - "Portar el Mersenne Twister de Python (mucho código sin ningún criterio que lo pida)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Mover una función sin cambiar su resultado; los tests de Víbora siguen pasando sin tocarlos."
+
+  - id: T-09-D3
+    decision: "El constructor de `Desminado` acepta, solo para las pruebas, las 40 minas ya puestas (`new Desminado(semilla, minas)`): el primer descubrimiento no las mueve ni las protege, y el cronómetro sigue corriendo desde el primer descubrimiento. Lanza `RangeError` si no son 40 distintas dentro del tablero y nombra la casilla que falla. Además, `minas()` da las minas de la partida (vacío antes de empezar), como el auxiliar de Python."
+    motivo: "El criterio de la cascada pide un tablero con minas conocidas, y los tests de la página necesitan ganar y perder sin adivinar dónde están. Las 40 exactas mantienen coherentes el marcador y la condición de ganar."
+    alternativas:
+      - "Buscar una semilla que dé el tablero que hace falta (frágil: cambia con el generador)."
+      - "Un fichero o función aparte solo de pruebas que ponga las minas por dentro (acceso a lo privado)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es un parámetro opcional que ninguna página usa; no cambia el juego."
+
+  - id: T-09-D4
+    decision: "Sucesos de Desminado: `descubrir` cuando una apertura abre alguna casilla (una sola vez por apertura, aunque haya cascada), `bandera` en cada alternancia efectiva (poner o quitar), `mina` al perder y `ganar` al ganar (después del `descubrir` que la gana). No hay `fin` aparte. Descubrir una casilla ya abierta, o con bandera, o marcar una abierta, no da ninguno."
+    motivo: "hito-2.md dice «descubrir, bandera, mina (al perder) y ganar». Cada suceso corresponde a un cambio real, para que el sonido (T-15) no suene sin motivo."
+    alternativas:
+      - "Un `descubrir` por casilla abierta en la cascada (decenas de sucesos a la vez)."
+      - "`fin` al terminar, como Víbora (la especificación no lo pide para Desminado)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Sigue la lista de hito-2.md; los detalles son de implementación y se cambian con una línea."
+
+  - id: T-09-D5
+    decision: "Disposición en el lienzo de 320 × 240: el tablero de 192 × 192 en (16, 36) y la banda del marcador en (16, 4) de 288 × 24 (Press Start 2P de 8 px: «TIEMPO» y «MINAS» en blanco; su valor en #F8C64A). El tablero acaba en y = 228, por encima de la línea de teclas de la partida (que empieza en y ≈ 231,6). `.partida-fin-lado` baja su `max-width` del 34 % al 32 %: la ventana de fin empieza en x ≥ 211 y el tablero acaba en x = 208."
+    motivo: "La especificación da el tamaño del tablero pero no sus coordenadas. A la izquierda queda sitio a la derecha para la ventana de fin sin tapar ninguna casilla (V3 R-18); el hueco libre de la imagen de fondo mide unos 231 px de ancho, que no basta para el tablero y la ventana juntos, así que el tablero cubre algo del borde izquierdo decorado."
+    alternativas:
+      - "El tablero centrado (x = 64) con la ventana de fin encima de la derecha del tablero (la tapa: va contra el criterio)."
+      - "El marcador a un lado del tablero (compite con la ventana de fin por la columna de la derecha)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Son coordenadas de dibujo que Pedro ve y puede ajustar en la parada de Desminado; ningún criterio las fija, y el test de navegador mide que la ventana no tapa casillas."
+
+  - id: T-09-D6
+    decision: "Sprites de 12 × 12 hechos con letras: la piedra verde (#B5D3AE luz, #7FA878 medio, #4E7A52 sombra) con 7 variantes de motas de musgo (#2F6B35, 3 motas cada una) según (3 × fila + 5 × columna) mod 7, que nunca coincide entre casillas contiguas; la destapada lisa #DCEBE2; la casilla roja #E8352C; los números con un glifo de 5 × 7 en el color de la especificación; la bandera (#E02020 y sombra #9E1414, mástil y base blancos); la mina (esfera #1B1B1B con pinchos y un brillo blanco, sobre la destapada o la roja) y el cursor, un recuadro doble (negro por fuera y dorado #F8C64A por dentro) visible sobre la piedra y sobre lo destapado. Los colores de piedra, musgo, bandera, mina, rojo y cursor, y los glifos, son míos: hito-2.md solo da los números, #DCEBE2 y los tonos «piedra verde», «roja» y «oscura»."
+    motivo: "Hacen falta colores y formas para todo lo que dice la especificación; los elegí contrastados, distintos entre sí y con un recuadro de dos tonos para que el cursor se vea sobre cualquier casilla. El módulo 7 con esos coeficientes cambia el musgo también en las diagonales."
+    alternativas:
+      - "Un solo tono de recuadro (no se ve a la vez sobre la piedra y sobre la casilla clara)."
+      - "Escribir los números con la fuente de texto (depende de que la fuente haya cargado y no se prueba con píxeles)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Son colores y formas de dibujo sin criterio en contra; Pedro los revisa en la parada de Desminado."
+
+  - id: T-09-D7
+    decision: "La ayuda dice el ratón dentro de la descripción de cada tecla propia: «Descubrir o clic izquierdo» junto a `Espacio` y «Bandera o clic derecho» junto a `M`. Cada una cabe en una línea de la ayuda (28 caracteres como mucho), y lo comprueban un test y el de navegador."
+    motivo: "Una fila aparte para cada clic añadiría líneas a una ayuda que ya llega casi al fondo, y el nombre de la tecla («Clic izquierdo») no cabe en su columna sin partirse."
+    alternativas:
+      - "Dos filas más, «Clic izquierdo» y «Clic derecho» (la columna de las teclas es de 7 caracteres: se parten y se solapan con la descripción)."
+      - "Un campo nuevo del catálogo solo para el ratón (más estructura para dos frases)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Cumple el criterio («la ayuda dice también el clic izquierdo y el derecho») sin cambiar la ayuda común."
+
+  - id: T-09-D8
+    decision: "Una tecla propia del catálogo puede pedir que su autorrepetición no llegue al juego (`repite: false` en `TeclaPropia`; por defecto sí llega). Desminado lo pide para `M`: mantenida, la bandera no se pone y se quita cada pocos milisegundos. `Espacio` y las flechas siguen repitiéndose. El motor la aplica en `pulsar` (`motor.ts`)."
+    motivo: "Lo encontró la revisión propia: hito-2.md dice que la autorrepetición llega como pulsación en todos los juegos salvo Víbora, y `marcar` alterna, así que M mantenida parpadeaba la bandera (y llenaba de sucesos `bandera`). La regla general se queda; solo las teclas que lo piden dejan de recibirla."
+    alternativas:
+      - "Que `Desminado.marcar` ignore las repeticiones (el juego no sabe qué es una repetición: la interfaz solo recibe acciones)."
+      - "`ignoraRepeticion` de todo el juego (quitaría la repetición de las flechas: el cursor dejaría de correr al mantenerlas)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es un campo opcional que no cambia a ningún otro juego; la regla de la especificación se mantiene y se prueba en el motor con un juego de prueba y con el Desminado real."
+
+  - id: T-09-D9
+    decision: "El test de navegador es uno, `web/e2e/desminado.spec.ts`: clic derecho (bandera y sin menú), clic izquierdo (con la primera apertura protegida), clics fuera del tablero, perder descubriendo en orden hasta pisar una mina (las minas del azar del navegador no se conocen), la ventana de fin al lado sin tapar ninguna casilla (cada centro de casilla comprobado con `elementFromPoint`), el tablero quieto tras terminar y la ayuda dentro de la pantalla con cada descripción en una línea. Dos capturas (`desminado` y `desminado-fin`). Ganar por clics se prueba en Vitest con minas conocidas (`desminado.test.tsx`)."
+    motivo: "Los tests de navegador son de humo (como mucho cinco flujos): uno cubre todo lo que solo se puede ver con la web construida (cancelación del menú, geometría real, ayuda). Lo demás, en jsdom con reloj manual."
+    alternativas:
+      - "Varios flujos separados (más tiempo de N3 y de construcción para lo mismo)."
+      - "Sembrar la semilla desde el test para conocer las minas (el motor no la admite desde fuera)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Cumple el criterio de navegador con un solo flujo, dentro del límite de AGENTS.md."
