@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { ErrorDeApi, guardarMarca, leerRecords, TIEMPO_MAXIMO_MS } from "./api";
+import {
+  ErrorDeApi,
+  guardarMarca,
+  leerAvisoDelArranque,
+  leerRecords,
+  TIEMPO_MAXIMO_MS,
+} from "./api";
 import { type DobleDeApi, ponerDobleDeApi } from "./pruebas/api";
 import { casoContrato } from "./pruebas/contrato";
 
@@ -70,6 +76,25 @@ describe("leer los récords", () => {
   });
 });
 
+describe("el aviso del arranque", () => {
+  test.each(["records-sin-aviso", "records-aviso-base-danada", "records-aviso-ilegible"])(
+    "%s: da el aviso del contrato",
+    async (nombre) => {
+      const promesa = leerAvisoDelArranque();
+      api.responder(nombre);
+      const esperado = (casoContrato(nombre).respuesta.cuerpo as { aviso: string | null }).aviso;
+      expect(await promesa).toBe(esperado);
+    },
+  );
+
+  test("lee la respuesta con las mismas reglas que las tablas: sin «juegos» falla", async () => {
+    const promesa = leerAvisoDelArranque();
+    // La respuesta de un POST no trae ni «juegos» ni «aviso».
+    api.responder("marca-entra-sin-base", { peticion: "cualquiera" });
+    expect(await rechazo(promesa)).toBeInstanceOf(Error);
+  });
+});
+
 describe("guardar una marca", () => {
   test.each([
     ["marca-entra-sin-base", 1],
@@ -130,6 +155,22 @@ describe("guardar una marca", () => {
     api.responder("records-sin-aviso", { peticion: "cualquiera" });
     expect(await rechazo(promesa)).toBeInstanceOf(Error);
   });
+
+  test.each([0, 11, -1, 2.5, "3"])(
+    "un puesto fuera de 1 a 10 o que no es un entero (%j) no vale",
+    async (puesto) => {
+      // Una respuesta que el contrato no admite no puede salir de sus ejemplos: se escribe aquí.
+      vi.stubGlobal(
+        "fetch",
+        async () =>
+          new Response(JSON.stringify({ puesto }), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          }),
+      );
+      expect(await rechazo(guardarMarca("serpiente", 42))).toBeInstanceOf(Error);
+    },
+  );
 
   test("el nombre del juego se escapa en la ruta", async () => {
     const promesa = guardarMarca("a/b c", 42);

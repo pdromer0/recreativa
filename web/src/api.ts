@@ -82,15 +82,7 @@ async function pedir(metodo: "GET" | "POST", ruta: string, cuerpo?: unknown): Pr
 
 /** Pide los récords y da su `aviso` (texto o `null`); falla si la respuesta no es la del contrato. */
 export async function leerAvisoDelArranque(): Promise<string | null> {
-  const cuerpo = await pedir("GET", "/api/records");
-  if (!esObjeto(cuerpo) || !("aviso" in cuerpo)) {
-    throw new Error("GET /api/records no trae «aviso»");
-  }
-  const { aviso } = cuerpo;
-  if (aviso !== null && typeof aviso !== "string") {
-    throw new Error("GET /api/records trae un «aviso» que no es texto");
-  }
-  return aviso;
+  return (await leerRecords()).aviso;
 }
 
 function leerMarca(valor: unknown): MarcaGuardada {
@@ -115,7 +107,7 @@ export async function leerRecords(): Promise<Records> {
   }
   const { aviso } = cuerpo;
   if (aviso !== null && typeof aviso !== "string") {
-    throw new Error("GET /api/records no trae un «aviso» válido");
+    throw new Error("GET /api/records no trae un «aviso» que sea texto o null");
   }
   return { juegos: cuerpo.juegos.map(leerTabla), aviso };
 }
@@ -132,8 +124,11 @@ export async function guardarMarca(juego: string, marca: number): Promise<number
     throw new Error(`POST ${ruta} no trae «puesto»`);
   }
   const { puesto } = cuerpo;
-  if (puesto !== null && !Number.isInteger(puesto)) {
-    throw new Error(`POST ${ruta} trae un «puesto» que no es un entero`);
+  if (puesto === null) {
+    return null;
   }
-  return puesto as number | null;
+  if (typeof puesto !== "number" || !Number.isInteger(puesto) || puesto < 1 || puesto > 10) {
+    throw new Error(`POST ${ruta} trae un «puesto» que no es un entero de 1 a 10`);
+  }
+  return puesto;
 }
