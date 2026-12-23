@@ -1,0 +1,165 @@
+tarea: T-02
+decisiones:
+  - id: T-02-D1
+    decision: "La interfaz común de las reglas (web/src/reglas/juego.ts): Accion es la unión de las cuatro direcciones y descubrir, marcar, girar, soltar y disparar; la escena es una cuadrícula de celdas con nombre (con cursor y pieza siguiente) o una lista de objetos con su rectángulo y su dibujo; el marcador, números con nombre; los sucesos, {tipo, cantidad?}, que el motor recoge con tomarSucesos(). Las flechas mantenidas (mantener) y el ratón (apuntar) son métodos opcionales: solo los implementa el juego que los pide."
+    motivo: "diseno.md («Web · Reglas de los juegos») fija qué expone la interfaz pero no su forma. Una escena neutra con dos variantes cubre las cuadrículas de Víbora, Desminado y Derrumbe y los objetos de Marcianos; el marcador en números deja el formato al dibujo de cada juego."
+    alternativas:
+      - "Un tipo de escena por juego, con la interfaz genérica en la escena."
+      - "mantener y apuntar obligatorios, con un cuerpo vacío en los juegos que no los usan."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Cumple lo que pide diseno.md; los juegos (T-07, T-09, T-11 y T-13) pueden ampliar los nombres de celdas, objetos y sucesos sin cambiar la interfaz."
+
+  - id: T-02-D2
+    decision: "El catálogo completa «cómo se crea»: crear(semilla), dibujar(contexto, juego), fondo (la imagen o null), ignoraRepeticion y, solo en el juego con ratón, casillaEn(x, y) del punto del lienzo a la casilla. La acción de las teclas propias y de los botones pasa a tener el tipo Accion."
+    motivo: "hito-2.md («Base de la web») dice que el catálogo lleva cómo se crea cada juego; dibujar y casillaEn son de la web (el lienzo), no de las reglas, y la autorrepetición de Víbora es de la entrada, no de sus reglas."
+    alternativas:
+      - "Un campo mantenidas en el catálogo además del método del juego."
+      - "Dibujar en un módulo aparte, buscado por el id del juego."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Cada tarea de juego añade su entrada con estos campos; el menú y la ayuda siguen igual."
+
+  - id: T-02-D3
+    decision: "El motor (web/src/motor.ts) es puro: el estado es en marcha, detenida con la pila de lo que hay encima (de abajo arriba: pausa, ayuda, confirmar-reiniciar, confirmar-salir, pequena) o terminada con o sin aviso, y tiene un método por evento de la tabla. La página de juego le pasa los eventos del navegador y enseña el estado en data-estado y data-encima."
+    motivo: "La tabla de hito-2.md se lee como pila (la ayuda siempre sobre la pausa, la confirmación sobre la partida o sobre la pausa, el aviso sobre cualquiera). Separar el motor de React deja la página fina y los tests recorren la tabla a través de la página, con los eventos reales."
+    alternativas:
+      - "La tabla dentro del componente, con estado de React."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es organización interna que sigue diseno.md («Web · Motor de partida»)."
+
+  - id: T-02-D4
+    decision: "El reloj (performance.now() / 1000, en segundos), los fotogramas (requestAnimationFrame) y las semillas se inyectan con un contexto de React (web/src/entorno.ts) cuyo valor por defecto es el del navegador; los tests ponen un reloj manual y fotogramas que provocan a mano (web/src/pruebas/entorno.ts), y montarWeb los pone por defecto."
+    motivo: "hito-2.md («Partida» y «Pruebas») pide un reloj inyectado y que ningún test espere a un fotograma real. Con el valor por defecto en el contexto, la raíz no cambia y nada del navegador se toca al construir."
+    alternativas:
+      - "Pasar el entorno como propiedad desde la raíz."
+      - "Temporizadores falsos de Vitest en vez de un reloj propio."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es la forma de inyectar que ya usa T-01 con el catálogo y el aviso."
+
+  - id: T-02-D5
+    decision: "La sesión de las semillas es la web abierta: la primera partida toma crypto.getRandomValues (al pedirla, no al cargar) y cada partida nueva, sea reiniciar o abrir otro juego, toma la siguiente, en 32 bits sin signo."
+    motivo: "hito-2.md: «la primera de la sesión sale del azar del navegador y reiniciar usa la siguiente». No dice qué pasa al abrir otro juego; seguir la cuenta es lo más sencillo y no repite partida."
+    alternativas:
+      - "Una semilla al azar nueva cada vez que se abre un juego desde el menú."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Cumple la frase de la spec en los dos casos que nombra; con StrictMode, en desarrollo, la primera partida gasta dos semillas, sin efecto en la web construida."
+
+  - id: T-02-D6
+    decision: "La autorrepetición de P, ?, R, Esc, S y N no cuenta; la de las flechas y las teclas propias llega como pulsación salvo en el juego que la ignora (ignoraRepeticion), donde no llega ni pone al día."
+    motivo: "La spec habla de la autorrepetición en las teclas del juego; mantener P haría parpadear la pausa y mantener R y S reiniciaría en bucle. Es lo mismo que T-01-D14 hace con el Enter del menú."
+    alternativas:
+      - "Que la autorrepetición cuente en todas las teclas."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "La tabla no la nombra; es la opción que evita efectos repetidos sin pedirlos."
+
+  - id: T-02-D7
+    decision: "Las teclas con Ctrl, Alt o Meta no llegan al motor ni se les quita el efecto (son del navegador); Mayús sí cuenta. Durante la partida se quita el efecto por defecto de las flechas, Espacio y Tab (también Mayús+Tab) y de las teclas que usa la partida, en cualquier estado."
+    motivo: "Como T-01-D14 en el menú; ? se escribe con Mayús. Alt+← (atrás) abandona la partida, que la spec permite («salir de la página por otra vía»)."
+    alternativas:
+      - "Quitar también el efecto de las teclas con modificador."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Cumple el criterio de defaultPrevented y deja al navegador sus atajos, como ya decidió T-01."
+
+  - id: T-02-D8
+    decision: "Las teclas que no están en la tabla (Enter, una letra sin uso) no hacen nada, ni ponen al día; un clic fuera del tablero tampoco pone al día, y un juego sin ratón (sin casillaEn o sin apuntar) no recibe clics."
+    motivo: "La tabla solo pone al día con los eventos que nombra; «un clic fuera del tablero no hace nada»."
+    alternativas:
+      - "Poner al día con cualquier tecla o clic."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Poner al día no se ve salvo por el fin, y hacerlo de más podría terminar la partida con una tecla que no es suya."
+
+  - id: T-02-D9
+    decision: "Las flechas mantenidas son las físicas (keydown sin keyup) con la partida en marcha, en el orden en que se pulsaron; se pasan al juego cuando cambian, tras poner al día y antes de la acción de la tecla. Detener las vacía (se pasa la lista vacía); terminar no le pasa nada más al juego."
+    motivo: "hito-2.md («Flechas mantenidas»); «Terminada: el juego no recibe nada más»."
+    alternativas:
+      - "Pasarlas en cada fotograma."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es lo que pide la spec; Marcianos (T-13) es el único que las pide."
+
+  - id: T-02-D10
+    decision: "Encima se pinta solo la superpuesta de arriba: la pausa («Pausa» y «P: seguir · ?: ayuda · R: reiniciar · Esc: menú») y la confirmación («¿Reiniciar la partida?» o «¿Salir al menú?» y «S: sí · N o Esc: no») en un recuadro en el centro, sobre el fondo; la ayuda, en toda la pantalla, con <Ayuda>. El aviso de ventana pequeña lo sigue poniendo el mueble."
+    motivo: "Manda lo de arriba del todo; los textos son los del hito 1. Con el recuadro se ve el fondo del juego, como dice «Tapado»."
+    alternativas:
+      - "Pintar toda la pila, una superpuesta encima de otra."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es aspecto, que Pedro juzga en las paradas; cambiarlo solo toca routes/juego.tsx y estilos.css."
+
+  - id: T-02-D11
+    decision: "El fondo del juego va como imagen de fondo (CSS) del lienzo; el lienzo se borra (clearRect) y, si la partida no está detenida, el juego dibuja encima. Al salir de la partida se borra el lienzo, se quita el fondo y se apagan los botones."
+    motivo: "Tapado, «solo el fondo y la superpuesta»: borrar deja ver el fondo sin redibujarlo en cada fotograma. El menú y «Récords» vuelven a negro."
+    alternativas:
+      - "Dibujar la imagen en el lienzo con drawImage en cada fotograma."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "El fondo cubre el lienzo, que es la capa del juego entera (V1-R-15); se comprobó en el navegador con un juego temporal."
+
+  - id: T-02-D12
+    decision: "La línea corta de ayuda («P: pausa · ?: ayuda · Esc: menú») va abajo de la capa del juego, sobre negro, y tapa unos 8 px de abajo del lienzo (texto de 6 px y 1,2 px de margen arriba y abajo, en píxeles del lienzo)."
+    motivo: "La capa es el lienzo entero; no hay sitio fuera. Con fondo negro contrasta 18,76:1."
+    alternativas:
+      - "Dibujarla en el lienzo, dentro del dibujo de cada juego."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es aspecto; cada juego coloca su tablero y su marcador sabiendo que abajo está esa línea, y se ajusta en las paradas."
+
+  - id: T-02-D13
+    decision: "Los botones del mueble se encienden mientras se mantiene su tecla, en cualquier estado: el rojo y el amarillo con la tecla propia de su acción, el azul con P; se apagan al soltarla, al perder el foco y al salir de la partida."
+    motivo: "«El mueble reacciona a las teclas… es solo visual» (diseno.md), como el joystick de T-01, que tampoco mira el estado."
+    alternativas:
+      - "Encenderlos solo con la partida en marcha."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es aspecto y lo juzga Pedro en las paradas."
+
+  - id: T-02-D14
+    decision: "El test de navegador partida (web/e2e/partida.spec.ts) es un flujo: el menú con los juegos del catálogo real y «Récords», las rutas de los juegos de prueba llevan al menú y cada juego del catálogo abre su partida, se pausa y se sale. Con él hay seis flujos de navegador."
+    motivo: "El primer criterio pide un test de navegador partida; AGENTS.md pide como mucho cinco flujos y ya había cinco. Mientras el catálogo real esté vacío, solo comprueba el menú y las rutas de prueba; crece solo con los juegos."
+    alternativas:
+      - "Meter la comprobación en el flujo del menú de mueble.spec.ts."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Lo pide el criterio con ese nombre, y T-07 añade el suyo al mismo fichero; tarda menos de un segundo."
+
+  - id: T-02-D15
+    decision: "El test capas (web/src/capas.test.ts) solo admite en web/src/reglas/ importaciones de la propia carpeta (y vitest en sus tests), ningún fichero .tsx o .jsx (el JSX importa React sin decirlo) y ningún objeto global del navegador fuera de comentarios y textos: los del criterio y además sessionStorage, indexedDB, location, history, fetch, XMLHttpRequest, los nodos de Web Audio, Audio, globalThis y self. Lo lee con un analizador propio de comentarios, textos y plantillas, sin el API del compilador."
+    motivo: "«De qué depende: de nada más que TypeScript» (diseno.md). globalThis y self son la forma de llegar a window sin nombrarla. El analizador propio no depende de la versión de TypeScript y se prueba con ejemplos en el mismo test."
+    alternativas:
+      - "Prohibir solo los paquetes react, react-dom y react-router."
+      - "Buscar los nombres con una expresión regular sobre el texto entero, con comentarios."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es más estricto que el criterio sin chocar con él; si un juego necesita otra importación, se amplía la lista en su PR."
+
+  - id: T-02-D16
+    decision: "Terminada (hasta T-05): Esc va al menú, R no hace nada y el lienzo se queda con la última escena dibujada, sin pasar tiempo; con el aviso de ventana pequeña no responde ninguna tecla."
+    motivo: "Es lo que dice la tabla «hasta T-05»; T-05 añade encima la ventana de fin."
+    alternativas:
+      - "Que Esc y R no hagan nada hasta T-05."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Sigue la tabla al pie de la letra."
