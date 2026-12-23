@@ -17,8 +17,14 @@ Formato: un objeto con la lista `casos`. Cada caso tiene:
   - `falla_escritura` (opcional): `true` si la escritura de la base falla.
   - `fecha_hora` (opcional): la fecha y hora local del servidor (`AAAA-MM-DDTHH:MM:SS`), cuando
     cambia la respuesta (la fecha guardada o el nombre de la copia apartada).
-- `peticion`: `metodo`, `ruta`, `cabeceras` (las que manda el caso; el puerto es el de por defecto,
-  8765) y `cuerpo` (JSON, o `null` si no lleva).
+- `peticion`: `metodo`, `ruta`, `cabeceras` (las que manda el caso, y ninguna más: si no lleva
+  `Host`, la petición va sin él; el puerto es el de por defecto, 8765) y `cuerpo` (JSON, o `null` si
+  no lleva).
 - `respuesta`: `estado` y `cuerpo` (el JSON entero de la respuesta).
 
 Dos casos con la misma petición y distinta respuesta se distinguen por sus `condiciones`.
+
+Solo hay respuestas JSON de la API: la página de la web (el `index.html` y sus ficheros, fuera de
+`/api/`) depende de lo construido y la prueban los tests del servidor. Los casos de cabeceras que
+se admiten piden `/api/otra`, que no existe: su `404 no-existe` dice que la petición pasó las
+comprobaciones de «Quién puede llamar».

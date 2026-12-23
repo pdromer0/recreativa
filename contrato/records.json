@@ -54,6 +54,414 @@
           "aviso": "La base de récords estaba dañada: se ha apartado como records.sqlite3.danado-20261223-153000 y se empieza de cero"
         }
       }
+    },
+    {
+      "nombre": "host-ajeno",
+      "descripcion": "Un Host que no es el del servidor (otra web por un nombre que apunta a 127.0.0.1): se rechaza.",
+      "condiciones": {
+        "base": "sin-base"
+      },
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/api/records",
+        "cabeceras": {
+          "Host": "recreativa.example:8765"
+        },
+        "cuerpo": null
+      },
+      "respuesta": {
+        "estado": 403,
+        "cuerpo": {
+          "error": "origen-no-permitido"
+        }
+      }
+    },
+    {
+      "nombre": "host-otro-puerto",
+      "descripcion": "Un Host local con otro puerto: se rechaza.",
+      "condiciones": {
+        "base": "sin-base"
+      },
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/api/records",
+        "cabeceras": {
+          "Host": "127.0.0.1:9000"
+        },
+        "cuerpo": null
+      },
+      "respuesta": {
+        "estado": 403,
+        "cuerpo": {
+          "error": "origen-no-permitido"
+        }
+      }
+    },
+    {
+      "nombre": "host-falta",
+      "descripcion": "Una petición sin Host: se rechaza. Es la respuesta de la aplicación (HTTP/1.0); en HTTP/1.1, uvicorn la rechaza antes con un 400 en texto.",
+      "condiciones": {
+        "base": "sin-base"
+      },
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/api/records",
+        "cabeceras": {},
+        "cuerpo": null
+      },
+      "respuesta": {
+        "estado": 403,
+        "cuerpo": {
+          "error": "origen-no-permitido"
+        }
+      }
+    },
+    {
+      "nombre": "host-localhost-admitido",
+      "descripcion": "Host localhost:8765, sin Origin ni Sec-Fetch-Site: se admite y llega a la ruta, que no existe.",
+      "condiciones": {
+        "base": "sin-base"
+      },
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/api/otra",
+        "cabeceras": {
+          "Host": "localhost:8765"
+        },
+        "cuerpo": null
+      },
+      "respuesta": {
+        "estado": 404,
+        "cuerpo": {
+          "error": "no-existe"
+        }
+      }
+    },
+    {
+      "nombre": "origin-get-ajeno",
+      "descripcion": "Un GET con Origin de otra web: se rechaza.",
+      "condiciones": {
+        "base": "sin-base"
+      },
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/api/records",
+        "cabeceras": {
+          "Host": "127.0.0.1:8765",
+          "Origin": "https://ajena.example"
+        },
+        "cuerpo": null
+      },
+      "respuesta": {
+        "estado": 403,
+        "cuerpo": {
+          "error": "origen-no-permitido"
+        }
+      }
+    },
+    {
+      "nombre": "origin-get-local-admitido",
+      "descripcion": "Un GET con Origin local: se admite y llega a la ruta, que no existe.",
+      "condiciones": {
+        "base": "sin-base"
+      },
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/api/otra",
+        "cabeceras": {
+          "Host": "127.0.0.1:8765",
+          "Origin": "http://127.0.0.1:8765"
+        },
+        "cuerpo": null
+      },
+      "respuesta": {
+        "estado": 404,
+        "cuerpo": {
+          "error": "no-existe"
+        }
+      }
+    },
+    {
+      "nombre": "origin-post-falta",
+      "descripcion": "Un POST sin Origin: se rechaza, aunque sea JSON.",
+      "condiciones": {
+        "base": "sin-base"
+      },
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/api/records/serpiente",
+        "cabeceras": {
+          "Host": "127.0.0.1:8765",
+          "Content-Type": "application/json"
+        },
+        "cuerpo": {
+          "marca": 42
+        }
+      },
+      "respuesta": {
+        "estado": 403,
+        "cuerpo": {
+          "error": "origen-no-permitido"
+        }
+      }
+    },
+    {
+      "nombre": "origin-post-ajeno",
+      "descripcion": "Un POST con Origin de otra web: se rechaza.",
+      "condiciones": {
+        "base": "sin-base"
+      },
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/api/records/serpiente",
+        "cabeceras": {
+          "Host": "127.0.0.1:8765",
+          "Origin": "https://ajena.example",
+          "Content-Type": "application/json"
+        },
+        "cuerpo": {
+          "marca": 42
+        }
+      },
+      "respuesta": {
+        "estado": 403,
+        "cuerpo": {
+          "error": "origen-no-permitido"
+        }
+      }
+    },
+    {
+      "nombre": "sec-fetch-site-cross-site",
+      "descripcion": "Sec-Fetch-Site cross-site: se rechaza.",
+      "condiciones": {
+        "base": "sin-base"
+      },
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/api/records",
+        "cabeceras": {
+          "Host": "127.0.0.1:8765",
+          "Sec-Fetch-Site": "cross-site"
+        },
+        "cuerpo": null
+      },
+      "respuesta": {
+        "estado": 403,
+        "cuerpo": {
+          "error": "origen-no-permitido"
+        }
+      }
+    },
+    {
+      "nombre": "sec-fetch-site-same-site",
+      "descripcion": "Sec-Fetch-Site same-site: se rechaza.",
+      "condiciones": {
+        "base": "sin-base"
+      },
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/api/records",
+        "cabeceras": {
+          "Host": "127.0.0.1:8765",
+          "Sec-Fetch-Site": "same-site"
+        },
+        "cuerpo": null
+      },
+      "respuesta": {
+        "estado": 403,
+        "cuerpo": {
+          "error": "origen-no-permitido"
+        }
+      }
+    },
+    {
+      "nombre": "sec-fetch-site-same-origin-admitido",
+      "descripcion": "Sec-Fetch-Site same-origin: se admite y llega a la ruta, que no existe.",
+      "condiciones": {
+        "base": "sin-base"
+      },
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/api/otra",
+        "cabeceras": {
+          "Host": "127.0.0.1:8765",
+          "Sec-Fetch-Site": "same-origin"
+        },
+        "cuerpo": null
+      },
+      "respuesta": {
+        "estado": 404,
+        "cuerpo": {
+          "error": "no-existe"
+        }
+      }
+    },
+    {
+      "nombre": "sec-fetch-site-none-admitido",
+      "descripcion": "Sec-Fetch-Site none: se admite y llega a la ruta, que no existe.",
+      "condiciones": {
+        "base": "sin-base"
+      },
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/api/otra",
+        "cabeceras": {
+          "Host": "127.0.0.1:8765",
+          "Sec-Fetch-Site": "none"
+        },
+        "cuerpo": null
+      },
+      "respuesta": {
+        "estado": 404,
+        "cuerpo": {
+          "error": "no-existe"
+        }
+      }
+    },
+    {
+      "nombre": "post-tipo-no-valido",
+      "descripcion": "Un POST local con un Content-Type que no es JSON: tipo no válido.",
+      "condiciones": {
+        "base": "sin-base"
+      },
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/api/records/serpiente",
+        "cabeceras": {
+          "Host": "127.0.0.1:8765",
+          "Origin": "http://127.0.0.1:8765",
+          "Content-Type": "text/plain"
+        },
+        "cuerpo": {
+          "marca": 42
+        }
+      },
+      "respuesta": {
+        "estado": 415,
+        "cuerpo": {
+          "error": "tipo-no-valido"
+        }
+      }
+    },
+    {
+      "nombre": "post-json-charset-admitido",
+      "descripcion": "Un POST local con application/json; charset=utf-8: se admite y llega a la ruta, que no existe.",
+      "condiciones": {
+        "base": "sin-base"
+      },
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/api/otra",
+        "cabeceras": {
+          "Host": "127.0.0.1:8765",
+          "Origin": "http://127.0.0.1:8765",
+          "Content-Type": "application/json; charset=utf-8"
+        },
+        "cuerpo": {
+          "marca": 42
+        }
+      },
+      "respuesta": {
+        "estado": 404,
+        "cuerpo": {
+          "error": "no-existe"
+        }
+      }
+    },
+    {
+      "nombre": "options-ajeno",
+      "descripcion": "La consulta previa de CORS de otra web: se rechaza, sin cabeceras de CORS.",
+      "condiciones": {
+        "base": "sin-base"
+      },
+      "peticion": {
+        "metodo": "OPTIONS",
+        "ruta": "/api/records/serpiente",
+        "cabeceras": {
+          "Host": "127.0.0.1:8765",
+          "Origin": "https://ajena.example",
+          "Access-Control-Request-Method": "POST",
+          "Access-Control-Request-Headers": "content-type"
+        },
+        "cuerpo": null
+      },
+      "respuesta": {
+        "estado": 403,
+        "cuerpo": {
+          "error": "origen-no-permitido"
+        }
+      }
+    },
+    {
+      "nombre": "api-raiz-no-existe",
+      "descripcion": "/api no es una ruta: no existe, en JSON y nunca la página de la web.",
+      "condiciones": {
+        "base": "sin-base"
+      },
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/api",
+        "cabeceras": {
+          "Host": "127.0.0.1:8765"
+        },
+        "cuerpo": null
+      },
+      "respuesta": {
+        "estado": 404,
+        "cuerpo": {
+          "error": "no-existe"
+        }
+      }
+    },
+    {
+      "nombre": "api-ruta-no-existe",
+      "descripcion": "Una ruta bajo /api que no es de la API: no existe, también con POST.",
+      "condiciones": {
+        "base": "sin-base"
+      },
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/api/records/serpiente/otra",
+        "cabeceras": {
+          "Host": "127.0.0.1:8765",
+          "Origin": "http://127.0.0.1:8765",
+          "Content-Type": "application/json"
+        },
+        "cuerpo": {
+          "marca": 42
+        }
+      },
+      "respuesta": {
+        "estado": 404,
+        "cuerpo": {
+          "error": "no-existe"
+        }
+      }
+    },
+    {
+      "nombre": "web-metodo-no-permitido",
+      "descripcion": "Otro método que GET fuera de /api: método no permitido.",
+      "condiciones": {
+        "base": "sin-base"
+      },
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/juego/serpiente",
+        "cabeceras": {
+          "Host": "127.0.0.1:8765",
+          "Origin": "http://127.0.0.1:8765",
+          "Content-Type": "application/json"
+        },
+        "cuerpo": {
+          "marca": 42
+        }
+      },
+      "respuesta": {
+        "estado": 405,
+        "cuerpo": {
+          "error": "metodo-no-permitido"
+        }
+      }
     }
   ]
 }
