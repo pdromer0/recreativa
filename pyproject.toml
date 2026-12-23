@@ -10,6 +10,7 @@ dependencies = [
 
 [project.scripts]
 recreativa = "recreativa.app:main"
+recreativa-web = "recreativa.servidor.arranque:main"
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]
