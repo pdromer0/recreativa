@@ -3,7 +3,7 @@
   "hito": 2,
   "validacion": 1,
   "estado": "vuelta-2",
-  "paso": "revisar",
+  "paso": "clasificar",
   "vueltas": [
     {
       "estado": "vuelta-1",
@@ -215,8 +215,64 @@
     },
     {
       "estado": "vuelta-2",
-      "inicio": null,
-      "revision": null,
+      "inicio": "5caed56b17634d43721e22df4f78e06179f77ff0",
+      "revision": [
+        {
+          "id": "V1-R-19",
+          "section": "Bloqueantes",
+          "document": "docs/specs/hito-2.tareas.yaml",
+          "heading": "T-03",
+          "problem": "(B1) T-03 debe añadir ejemplos al fichero que crea T-01, pero declara `depende_de: []`. Puede empezar antes de que exista el fichero. T-04, que solo depende de T-03, también exige comprobar los dos ejemplos de T-01.",
+          "change": "Añadir T-01 a las dependencias de T-03.",
+          "case": "B1",
+          "no_converge": true,
+          "big": null
+        },
+        {
+          "id": "V1-R-20",
+          "section": "Mejoras",
+          "document": "docs/specs/hito-2.md",
+          "heading": "Fin de partida y récords",
+          "problem": "Con el catálogo vacío se exige «Sin marcas», pero la celda Cargando × Llegan tablas con alguna marca manda enseñar un juego inexistente. La API puede devolver marcas de cualquiera de sus cuatro juegos aunque el catálogo esté vacío. La celda Vacía × `←` o `→` también manda cambiar de juego.",
+          "change": "Precisar que con el catálogo vacío la página abre directamente en Vacía, sin pedir datos, y las flechas no hacen nada.",
+          "case": "no",
+          "no_converge": true,
+          "big": null
+        },
+        {
+          "id": "V1-R-21",
+          "section": "Mejoras",
+          "document": "docs/specs/hito-2.tareas.yaml",
+          "heading": "T-02",
+          "problem": "El nuevo criterio de `capas` solo comprueba importaciones. Las reglas podrían usar directamente `window` o `document` y pasar la comprobación pese a depender del navegador.",
+          "change": "Extender el criterio a cualquier uso de las API del navegador, incluidos los objetos globales.",
+          "case": "no",
+          "no_converge": true,
+          "big": null
+        },
+        {
+          "id": "V1-R-22",
+          "section": "Mejoras",
+          "document": "docs/specs/hito-2.tareas.yaml",
+          "heading": "T-07",
+          "problem": "El nuevo criterio exige añadir un ejemplo de respuesta de la API con diez marcas, pero la tarea no cita el contrato que establece el formato y las condiciones de partida de esos ejemplos.",
+          "change": "Añadir `../diseno.md#contrato-de-la-api` a las referencias de T-07.",
+          "case": "no",
+          "no_converge": false,
+          "big": null
+        },
+        {
+          "id": "V1-R-23",
+          "section": "Preguntas para Pedro",
+          "document": "docs/specs/hito-2.tareas.yaml",
+          "heading": "T-15",
+          "problem": "El criterio exige arrancar el sonido con la primera tecla o clic. En la nueva tabla de «Sonido», las dos filas sin arrancar mantienen ese estado si el primer gesto ocurre con el aviso de ventana pequeña. Los dos requisitos dan resultados distintos para ese gesto.",
+          "change": "Hacer prevalecer la tabla y exigir el arranque con la primera tecla o clic sin el aviso de ventana pequeña.",
+          "case": "no",
+          "no_converge": true,
+          "big": null
+        }
+      ],
       "cuentan": null,
       "evento": null,
       "aplicar": [],
