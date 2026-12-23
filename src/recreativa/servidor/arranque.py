@@ -2,6 +2,8 @@
 
 - Puerto: 8765, u otro con `RECREATIVA_PUERTO`.
 - Web construida: `web/dist/client` del repositorio, u otra con `RECREATIVA_WEB`.
+- Base de récords: la de `ruta_bd` (`RECREATIVA_BD` la sustituye); se comprueba una
+  vez, después de abrir el puerto: si está ocupado, otro servidor la usa y no se toca.
 - Sin la web construida o con el puerto ocupado, no arranca: dice en español qué pasa y
   qué hacer, y sale con 1.
 
@@ -21,6 +23,7 @@ import uvicorn
 from starlette.types import ASGIApp
 
 from recreativa.servidor.aplicacion import INDICE, Web, crear_aplicacion
+from recreativa.servidor.bd import Almacen, ruta_bd
 
 HOST = "127.0.0.1"
 """La única dirección en la que escucha el servidor."""
@@ -80,6 +83,14 @@ def carpeta_web(entorno: Mapping[str, str]) -> Path:
             "para usar web/dist/client."
         )
     return Path(valor).absolute()
+
+
+def ruta_de_la_base(entorno: Mapping[str, str]) -> Path:
+    """La ruta de la base de récords (`ruta_bd`); vacía, no arranca."""
+    try:
+        return ruta_bd(entorno)
+    except ValueError as fallo:
+        raise ErrorDeArranque(str(fallo)) from fallo
 
 
 def comprobar_web(carpeta: Path) -> None:
@@ -153,14 +164,18 @@ def arrancar(entorno: Mapping[str, str], servir: Servir = servir) -> int:
     try:
         puerto = leer_puerto(entorno)
         web = carpeta_web(entorno)
+        base = ruta_de_la_base(entorno)
         comprobar_web(web)
         abierto = abrir_puerto(puerto)
     except ErrorDeArranque as fallo:
         print(f"recreativa-web: {fallo}", file=sys.stderr)
         return 1
     with abierto:
+        almacen = Almacen.abrir(base)
+        if almacen.aviso is not None:
+            print(f"recreativa-web: {almacen.aviso}.", file=sys.stderr)
         print(f"recreativa: http://localhost:{puerto} (Ctrl+C para parar)", flush=True)
-        arranco = servir(crear_aplicacion(web, puerto), abierto, puerto)
+        arranco = servir(crear_aplicacion(web, puerto, almacen), abierto, puerto)
     return 0 if arranco else 1
 
 

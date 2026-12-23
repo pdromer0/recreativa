@@ -56,6 +56,562 @@
       }
     },
     {
+      "nombre": "records-con-marcas",
+      "descripcion": "Con marcas guardadas: cada juego de mejor a peor (Desminado, de menor a mayor); en un empate, primero la que llegó antes.",
+      "condiciones": {
+        "base": "con-marcas",
+        "marcas": {
+          "serpiente": [
+            {
+              "marca": 30,
+              "fecha": "2026-12-20"
+            },
+            {
+              "marca": 42,
+              "fecha": "2026-12-21"
+            },
+            {
+              "marca": 42,
+              "fecha": "2026-12-22"
+            }
+          ],
+          "buscaminas": [
+            {
+              "marca": 812,
+              "fecha": "2026-12-21"
+            },
+            {
+              "marca": 734,
+              "fecha": "2026-12-22"
+            }
+          ],
+          "bloques": [
+            {
+              "marca": 1200,
+              "fecha": "2026-12-23"
+            }
+          ]
+        }
+      },
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/api/records",
+        "cabeceras": {
+          "Host": "127.0.0.1:8765"
+        },
+        "cuerpo": null
+      },
+      "respuesta": {
+        "estado": 200,
+        "cuerpo": {
+          "juegos": [
+            {
+              "id": "serpiente",
+              "marcas": [
+                {
+                  "marca": 42,
+                  "fecha": "2026-12-21"
+                },
+                {
+                  "marca": 42,
+                  "fecha": "2026-12-22"
+                },
+                {
+                  "marca": 30,
+                  "fecha": "2026-12-20"
+                }
+              ]
+            },
+            {
+              "id": "buscaminas",
+              "marcas": [
+                {
+                  "marca": 734,
+                  "fecha": "2026-12-22"
+                },
+                {
+                  "marca": 812,
+                  "fecha": "2026-12-21"
+                }
+              ]
+            },
+            {
+              "id": "bloques",
+              "marcas": [
+                {
+                  "marca": 1200,
+                  "fecha": "2026-12-23"
+                }
+              ]
+            },
+            {
+              "id": "marcianos",
+              "marcas": []
+            }
+          ],
+          "aviso": null
+        }
+      }
+    },
+    {
+      "nombre": "records-aviso-ilegible",
+      "descripcion": "La base no se podía leer o apartar al arrancar: tablas vacías y el aviso de que no se guardarán.",
+      "condiciones": {
+        "base": "ilegible"
+      },
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/api/records",
+        "cabeceras": {
+          "Host": "127.0.0.1:8765"
+        },
+        "cuerpo": null
+      },
+      "respuesta": {
+        "estado": 200,
+        "cuerpo": {
+          "juegos": [
+            {
+              "id": "serpiente",
+              "marcas": []
+            },
+            {
+              "id": "buscaminas",
+              "marcas": []
+            },
+            {
+              "id": "bloques",
+              "marcas": []
+            },
+            {
+              "id": "marcianos",
+              "marcas": []
+            }
+          ],
+          "aviso": "No se pueden leer los récords. Las marcas de esta sesión no se guardarán"
+        }
+      }
+    },
+    {
+      "nombre": "records-origin-local-admitido",
+      "descripcion": "Un GET de la propia web (Origin local y Sec-Fetch-Site same-origin): se admite.",
+      "condiciones": {
+        "base": "sin-base"
+      },
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/api/records",
+        "cabeceras": {
+          "Host": "localhost:8765",
+          "Origin": "http://localhost:8765",
+          "Sec-Fetch-Site": "same-origin"
+        },
+        "cuerpo": null
+      },
+      "respuesta": {
+        "estado": 200,
+        "cuerpo": {
+          "juegos": [
+            {
+              "id": "serpiente",
+              "marcas": []
+            },
+            {
+              "id": "buscaminas",
+              "marcas": []
+            },
+            {
+              "id": "bloques",
+              "marcas": []
+            },
+            {
+              "id": "marcianos",
+              "marcas": []
+            }
+          ],
+          "aviso": null
+        }
+      }
+    },
+    {
+      "nombre": "records-metodo-no-permitido",
+      "descripcion": "Otro método que GET en /api/records: método no permitido.",
+      "condiciones": {
+        "base": "sin-base"
+      },
+      "peticion": {
+        "metodo": "DELETE",
+        "ruta": "/api/records",
+        "cabeceras": {
+          "Host": "127.0.0.1:8765"
+        },
+        "cuerpo": null
+      },
+      "respuesta": {
+        "estado": 405,
+        "cuerpo": {
+          "error": "metodo-no-permitido"
+        }
+      }
+    },
+    {
+      "nombre": "marca-entra-sin-base",
+      "descripcion": "La primera marca, sin base: entra la primera.",
+      "condiciones": {
+        "base": "sin-base"
+      },
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/api/records/serpiente",
+        "cabeceras": {
+          "Host": "127.0.0.1:8765",
+          "Origin": "http://127.0.0.1:8765",
+          "Content-Type": "application/json"
+        },
+        "cuerpo": {
+          "marca": 42
+        }
+      },
+      "respuesta": {
+        "estado": 200,
+        "cuerpo": {
+          "puesto": 1
+        }
+      }
+    },
+    {
+      "nombre": "marca-entra-con-marcas",
+      "descripcion": "Una marca igual a otras entra detrás de ellas.",
+      "condiciones": {
+        "base": "con-marcas",
+        "marcas": {
+          "serpiente": [
+            {
+              "marca": 50,
+              "fecha": "2026-12-20"
+            },
+            {
+              "marca": 42,
+              "fecha": "2026-12-21"
+            },
+            {
+              "marca": 42,
+              "fecha": "2026-12-22"
+            },
+            {
+              "marca": 30,
+              "fecha": "2026-12-23"
+            }
+          ]
+        }
+      },
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/api/records/serpiente",
+        "cabeceras": {
+          "Host": "127.0.0.1:8765",
+          "Origin": "http://127.0.0.1:8765",
+          "Content-Type": "application/json"
+        },
+        "cuerpo": {
+          "marca": 42
+        }
+      },
+      "respuesta": {
+        "estado": 200,
+        "cuerpo": {
+          "puesto": 4
+        }
+      }
+    },
+    {
+      "nombre": "marca-desminado-entra",
+      "descripcion": "En Desminado, menos décimas es mejor: un tiempo menor entra el primero.",
+      "condiciones": {
+        "base": "con-marcas",
+        "marcas": {
+          "buscaminas": [
+            {
+              "marca": 734,
+              "fecha": "2026-12-22"
+            },
+            {
+              "marca": 812,
+              "fecha": "2026-12-23"
+            }
+          ]
+        }
+      },
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/api/records/buscaminas",
+        "cabeceras": {
+          "Host": "127.0.0.1:8765",
+          "Origin": "http://127.0.0.1:8765",
+          "Content-Type": "application/json"
+        },
+        "cuerpo": {
+          "marca": 700
+        }
+      },
+      "respuesta": {
+        "estado": 200,
+        "cuerpo": {
+          "puesto": 1
+        }
+      }
+    },
+    {
+      "nombre": "marca-no-entra",
+      "descripcion": "Con 10 marcas, igualar la décima no entra: puesto null y no se guarda nada.",
+      "condiciones": {
+        "base": "con-marcas",
+        "marcas": {
+          "serpiente": [
+            {
+              "marca": 100,
+              "fecha": "2026-12-22"
+            },
+            {
+              "marca": 90,
+              "fecha": "2026-12-22"
+            },
+            {
+              "marca": 80,
+              "fecha": "2026-12-22"
+            },
+            {
+              "marca": 70,
+              "fecha": "2026-12-22"
+            },
+            {
+              "marca": 60,
+              "fecha": "2026-12-22"
+            },
+            {
+              "marca": 50,
+              "fecha": "2026-12-22"
+            },
+            {
+              "marca": 40,
+              "fecha": "2026-12-22"
+            },
+            {
+              "marca": 30,
+              "fecha": "2026-12-22"
+            },
+            {
+              "marca": 20,
+              "fecha": "2026-12-22"
+            },
+            {
+              "marca": 10,
+              "fecha": "2026-12-22"
+            }
+          ]
+        }
+      },
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/api/records/serpiente",
+        "cabeceras": {
+          "Host": "127.0.0.1:8765",
+          "Origin": "http://127.0.0.1:8765",
+          "Content-Type": "application/json"
+        },
+        "cuerpo": {
+          "marca": 10
+        }
+      },
+      "respuesta": {
+        "estado": 200,
+        "cuerpo": {
+          "puesto": null
+        }
+      }
+    },
+    {
+      "nombre": "marca-no-valida-decimal",
+      "descripcion": "Una marca con decimales (3.0) no es un entero: marca no válida.",
+      "condiciones": {
+        "base": "sin-base"
+      },
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/api/records/serpiente",
+        "cabeceras": {
+          "Host": "127.0.0.1:8765",
+          "Origin": "http://127.0.0.1:8765",
+          "Content-Type": "application/json"
+        },
+        "cuerpo": {
+          "marca": 3.0
+        }
+      },
+      "respuesta": {
+        "estado": 400,
+        "cuerpo": {
+          "error": "marca-no-valida"
+        }
+      }
+    },
+    {
+      "nombre": "marca-no-valida-otra-clave",
+      "descripcion": "Un cuerpo con otra clave además de marca: marca no válida.",
+      "condiciones": {
+        "base": "sin-base"
+      },
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/api/records/serpiente",
+        "cabeceras": {
+          "Host": "127.0.0.1:8765",
+          "Origin": "http://127.0.0.1:8765",
+          "Content-Type": "application/json"
+        },
+        "cuerpo": {
+          "marca": 42,
+          "nombre": "x"
+        }
+      },
+      "respuesta": {
+        "estado": 400,
+        "cuerpo": {
+          "error": "marca-no-valida"
+        }
+      }
+    },
+    {
+      "nombre": "marca-no-valida-sin-cuerpo",
+      "descripcion": "Un POST sin cuerpo no es JSON: marca no válida.",
+      "condiciones": {
+        "base": "sin-base"
+      },
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/api/records/serpiente",
+        "cabeceras": {
+          "Host": "127.0.0.1:8765",
+          "Origin": "http://127.0.0.1:8765",
+          "Content-Type": "application/json"
+        },
+        "cuerpo": null
+      },
+      "respuesta": {
+        "estado": 400,
+        "cuerpo": {
+          "error": "marca-no-valida"
+        }
+      }
+    },
+    {
+      "nombre": "marca-juego-desconocido",
+      "descripcion": "Un juego que el servidor no conoce: juego desconocido.",
+      "condiciones": {
+        "base": "sin-base"
+      },
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/api/records/tetris",
+        "cabeceras": {
+          "Host": "127.0.0.1:8765",
+          "Origin": "http://127.0.0.1:8765",
+          "Content-Type": "application/json"
+        },
+        "cuerpo": {
+          "marca": 42
+        }
+      },
+      "respuesta": {
+        "estado": 404,
+        "cuerpo": {
+          "error": "juego-desconocido"
+        }
+      }
+    },
+    {
+      "nombre": "marca-metodo-no-permitido",
+      "descripcion": "Otro método que POST en /api/records/{juego}: método no permitido.",
+      "condiciones": {
+        "base": "sin-base"
+      },
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/api/records/serpiente",
+        "cabeceras": {
+          "Host": "127.0.0.1:8765"
+        },
+        "cuerpo": null
+      },
+      "respuesta": {
+        "estado": 405,
+        "cuerpo": {
+          "error": "metodo-no-permitido"
+        }
+      }
+    },
+    {
+      "nombre": "marca-no-guardada-escritura",
+      "descripcion": "La escritura de la base falla: la marca no se guarda y el front lo avisa.",
+      "condiciones": {
+        "base": "con-marcas",
+        "marcas": {
+          "serpiente": [
+            {
+              "marca": 30,
+              "fecha": "2026-12-22"
+            }
+          ]
+        },
+        "falla_escritura": true
+      },
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/api/records/serpiente",
+        "cabeceras": {
+          "Host": "127.0.0.1:8765",
+          "Origin": "http://127.0.0.1:8765",
+          "Content-Type": "application/json"
+        },
+        "cuerpo": {
+          "marca": 42
+        }
+      },
+      "respuesta": {
+        "estado": 503,
+        "cuerpo": {
+          "error": "no-guardado",
+          "mensaje": "No se ha podido guardar la marca"
+        }
+      }
+    },
+    {
+      "nombre": "marca-no-guardada-sesion",
+      "descripcion": "La base no se podía leer o apartar al arrancar: ninguna marca de la sesión se guarda.",
+      "condiciones": {
+        "base": "ilegible"
+      },
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/api/records/serpiente",
+        "cabeceras": {
+          "Host": "127.0.0.1:8765",
+          "Origin": "http://127.0.0.1:8765",
+          "Content-Type": "application/json"
+        },
+        "cuerpo": {
+          "marca": 42
+        }
+      },
+      "respuesta": {
+        "estado": 503,
+        "cuerpo": {
+          "error": "no-guardado",
+          "mensaje": "Las marcas de esta sesión no se guardarán"
+        }
+      }
+    },
+    {
       "nombre": "host-ajeno",
       "descripcion": "Un Host que no es el del servidor (otra web por un nombre que apunta a 127.0.0.1): se rechaza.",
       "condiciones": {

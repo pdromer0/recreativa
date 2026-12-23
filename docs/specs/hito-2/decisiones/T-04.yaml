@@ -1,0 +1,172 @@
+tarea: T-04
+decisiones:
+  - id: T-04-D1
+    decision: "El almacén va en src/recreativa/servidor/bd.py (ruta_bd, ESQUEMA, Almacen y NoGuardado) y las dos rutas en records.py (Records y GuardarMarca). bd.py no importa nada de la terminal: los cuatro juegos y su menor_es_mejor van en JUEGOS, y las reglas de la tabla (10 mejores, empates por llegada) se escriben aquí."
+    motivo: "diseno.md («Web y back: dónde está cada cosa») pide que el back no toque nada de la terminal, congelada, y T-03-D1 lo aplicó al paquete. Las reglas son las del hito 1, pero son cuatro líneas: un cambio en recreativa.reglas no debe cambiar la web."
+    alternativas:
+      - "Reutilizar recreativa.reglas.records.insertar y el catálogo de la terminal."
+      - "Un solo módulo con el almacén y las rutas."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Sigue la estructura de diseno.md y de T-03; no cambia ningún contrato."
+
+  - id: T-04-D2
+    decision: "ruta_bd(entorno): RECREATIVA_BD si está (relativa a la carpeta desde la que se arranca; un ~ o ~/ inicial es el HOME del mismo entorno, y ~usuario se queda como ruta relativa); si no, $XDG_DATA_HOME/recreativa/records.sqlite3 si XDG_DATA_HOME es absoluta y no vacía; si no, HOME/.local/share/recreativa/records.sqlite3. Una RECREATIVA_BD vacía, o no encontrar la carpeta personal (sin HOME y sin usuario en passwd), no arranca: mensaje en español y 1."
+    motivo: "Es la ruta de «Datos». Una XDG_DATA_HOME relativa no vale según la especificación de XDG (la terminal hace lo mismo). Con RECREATIVA_BD vacía, usar la ruta real sin avisar podría tocar los récords de verdad cuando se quería otra base; es el trato de RECREATIVA_WEB vacía (T-03-D2)."
+    alternativas:
+      - "RECREATIVA_BD vacía como si no estuviera (lo que hace la terminal con RECREATIVA_RECORDS)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "La spec no dice qué hacer con la variable vacía; la opción elegida es la más estricta."
+
+  - id: T-04-D3
+    decision: "El formato es una tabla STRICT: marcas (orden INTEGER PRIMARY KEY, juego TEXT NOT NULL CHECK (juego <> ''), marca INTEGER NOT NULL CHECK (marca BETWEEN 1 AND 999999), fecha TEXT NOT NULL), con user_version 1. orden es el rowid: la fila nueva se inserta antes de borrar la que sale, así que siempre es mayor que el de las demás. «La tabla tiene la forma del formato» si sqlite_schema tiene exactamente una fila: la tabla marcas con ese SQL, letra por letra; otra columna, tipo, restricción, índice, trigger o tabla es otra forma."
+    motivo: "«Datos» pide una tabla con juego, marca, fecha y orden de llegada que crece. STRICT y los CHECK hacen que SQLite rechace una fila mala, e integrity_check la ve si alguien los salta. Comparar el SQL guardado es la comprobación más estricta y sencilla: solo este servidor crea la base."
+    alternativas:
+      - "Comparar columnas con PRAGMA table_xinfo y admitir índices o tablas de más."
+      - "AUTOINCREMENT (crea la tabla sqlite_sequence)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "La spec describe las columnas, no el SQL; esta forma las cumple, y una base con otra forma se aparta entera, sin perder nada."
+
+  - id: T-04-D4
+    decision: "La comprobación del arranque lee los 16 primeros bytes (sin «SQLite format 3», también un fichero vacío: dañada) y abre la base con sqlite3 en modo rw y solo lecturas: integrity_check, user_version, forma, cada fila (juego texto UTF-8 no vacío, marca entera de 1 a 999 999, fecha AAAA-MM-DD con cifras ASCII y que existe) y como mucho 10 por juego conocido. La conexión se cierra antes de apartar la base."
+    motivo: "Es el orden de «Datos». El modo rw deja que SQLite recupere el diario de una escritura cortada (un corte del propio servidor a mitad de guardar); con ro la base quedaría ilegible en cada arranque. Sin diario, la comprobación no cambia ni un byte (lo prueban los tests de la copia)."
+    alternativas:
+      - "Modo ro, y una base con diario caliente como Sin escribir."
+      - "Modo immutable (no recupera el diario y podría apartar una base sana)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Solo cambia algo con un diario caliente al lado (tras un corte): entonces la copia apartada es la base ya recuperada, que es lo que conserva las marcas. Una base de otro programa en modo WAL podría volcar su -wal al cerrar; este servidor no usa WAL. Se cuenta en el PR para que Pedro lo mire."
+
+  - id: T-04-D5
+    decision: "Qué es dañada y qué no se puede leer: un sqlite3.Error con código SQLITE_CORRUPT o SQLITE_NOTADB (comparando código & 0xFF) es dañada; cualquier otro (no se puede abrir, E/S, bloqueada, permisos) es Sin escribir. También es Sin escribir lo que no es un fichero normal (un directorio, un enlace colgante) o un fallo al hacer stat o leer la cabecera. Un fichero de solo lectura se lee bien: Escribible, y cada guardado da 503 «No se ha podido guardar la marca»."
+    motivo: "«No se puede leer o apartar (por ejemplo, por permisos): no se toca». Apartar un directorio o un fichero bloqueado por otro programa sería tocar algo que no se ha podido leer. Un fichero de solo lectura sí se ha leído: es la fila «Falla la escritura» de la tabla de estados."
+    alternativas:
+      - "Todo error de SQLite como dañada."
+      - "Un directorio en la ruta como dañado y apartado."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Elige siempre no tocar lo que no se ha podido leer, que es lo que pide la spec."
+
+  - id: T-04-D6
+    decision: "«Las marcas de juegos desconocidos se conservan»: en una base sana sus filas no se tocan, no cuentan para el límite de 10, no se enseñan en el GET y siguen tras cada guardado; su formato sí se comprueba (una fila mala de un juego desconocido es base dañada). En una base dañada van, tal cual, en la copia apartada; no se pasan a la base nueva."
+    motivo: "La tabla de estados dice que tras apartar se sigue con las tablas vacías y que la primera marca crea una base nueva; una base dañada puede no ser legible, así que no se puede copiar nada de ella. La copia byte a byte las conserva."
+    alternativas:
+      - "Copiar a la base nueva las filas de juegos desconocidos que se puedan leer."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es la lectura que cuadra con la tabla de estados y con «las tablas empiezan vacías» del criterio."
+
+  - id: T-04-D7
+    decision: "Las tablas de los juegos conocidos viven en memoria desde el arranque y el GET las da de ahí. Un POST decide con la memoria si la marca entra (mejores o iguales + 1; si pasa de 10, null sin abrir la base). Si entra, abre una conexión nueva y, en una transacción (BEGIN IMMEDIATE), inserta, borra las de ese juego que quedan fuera de las 10 primeras por marca y orden, lee las que quedan y confirma; solo entonces cambia la memoria, y el puesto sale de esa lectura. Cualquier error: ROLLBACK, la memoria igual y 503."
+    motivo: "El servidor es el único que escribe («Varias pestañas»): la memoria es la base. Una conexión por guardado no se comparte entre hilos y no deja nada abierto si falla; el siguiente POST se intenta igual. Los endpoints son async sin await entre decidir y escribir: el bucle de eventos los serializa."
+    alternativas:
+      - "Leer la base en cada GET."
+      - "Una conexión abierta todo el tiempo."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Cumple la tabla de estados tal cual; el borrado en la misma transacción garantiza que nunca haya más de 10 de un juego conocido aunque la memoria se equivocara."
+
+  - id: T-04-D8
+    decision: "Sin base, el primer guardado crea la carpeta (mkdir con padres) y abre el fichero en modo rwc; la tabla (CREATE TABLE sin IF NOT EXISTS) y user_version 1 van en la misma transacción que la marca. Si falla y el fichero lo ha creado ese intento, se borra si es un fichero normal vacío: no queda base. La carpeta creada se queda."
+    motivo: "«Queda como estaba» en Sin base es que no hay fichero; un fichero vacío dejado por un fallo se tomaría por dañado en el siguiente arranque. Sin IF NOT EXISTS, si apareciera otra base a la vez no se mezcla: falla y da 503."
+    alternativas:
+      - "Crear la base en un fichero temporal y enlazarla en su sitio."
+      - "Borrar también la carpeta creada."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "La carpeta vacía no es la base y no cambia ningún estado."
+
+  - id: T-04-D9
+    decision: "Con una base ya creada, cada guardado la abre en modo rw (sin crear): si el fichero desaparece con el servidor en marcha, cada POST que entra da 503 «No se ha podido guardar la marca» hasta volver a arrancar (que empieza en Sin base)."
+    motivo: "Crear otra base en silencio escondería que alguien ha movido o borrado los récords con el servidor en marcha; la tabla de estados no prevé ese caso y la escritura que falla da 503 y sigue en Escribible."
+    alternativas:
+      - "Volver a crear la base (modo rwc siempre)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es un caso fuera de la spec (alguien toca el fichero a mano); la opción elegida no escribe nada que no se espere."
+
+  - id: T-04-D10
+    decision: "En /api/records/{juego} se comprueba primero el método (405, también GET /api/records/tetris), después el juego (404 juego-desconocido) y por último el cuerpo (400). El cuerpo es marca-no-valida si pasa de 1024 bytes, no es UTF-8 (también con BOM o en UTF-16), no es JSON (también NaN, Infinity o JSON demasiado anidado), tiene claves repetidas, no es un objeto con la única clave marca, o la marca no es un int de 1 a 999 999 (ni bool ni float). HEAD es otro método: 405."
+    motivo: "El contrato da los errores pero no su orden; «Otro método en /api/records/{juego}: 405» vale para cualquier juego. El límite evita leer cuerpos enormes (el mayor válido ocupa 17 bytes); una clave repetida se rechaza en vez de elegir una, como las cabeceras repetidas de T-03."
+    alternativas:
+      - "El juego antes que el método."
+      - "Sin límite de tamaño, o 413."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Ningún cuerpo que mande el front cambia de respuesta; los casos del contrato lo fijan."
+
+  - id: T-04-D11
+    decision: "crear_aplicacion(web, puerto, almacen=None): sin almacén abre la base de ruta_bd(os.environ). La orden abre el almacén después de abrir el puerto, y si hay aviso lo escribe también en la terminal (stderr)."
+    motivo: "Con el puerto ocupado hay otro servidor usando la base: comprobarla podría apartar algo que el otro está escribiendo. Abrirla al crear la aplicación (y no en el lifespan) vale también para los tests que llaman a la aplicación ASGI sin lifespan. El aviso en la terminal ayuda a quien arranca el servidor."
+    alternativas:
+      - "Abrir el almacén en el lifespan de Starlette."
+      - "almacen obligatorio en crear_aplicacion."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "No cambia la orden ni el contrato; los tests de T-03 siguen igual."
+
+  - id: T-04-D12
+    decision: "contrato/records.json suma 15 casos de récords tras los dos de T-01 (35 en total): tablas con marcas, aviso de ilegible, GET admitido con Origin local, 405 en las dos rutas, marca que entra (sin base, tras un empate y en Desminado), que no entra, tres 400, el 404 y los dos 503. En el README, marcas va en orden de llegada, ilegible se prepara con un directorio y falla_escritura, tras arrancar, con triggers (con base) o un directorio (sin ella). test_contrato.py prepara todas las condiciones, ya no salta nada y cuenta que haya un caso por cada respuesta de récords."
+    motivo: "Lo pide el criterio 8 y «Ejemplos del contrato». Preparar con un directorio y triggers no depende de los permisos (los tests pueden correr como root) ni de dobles del almacén."
+    alternativas:
+      - "Preparar ilegible con chmod 000."
+      - "Un almacén falso para falla_escritura."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "No cambia el contrato: solo añade ejemplos con el formato del README."
+
+  - id: T-04-D13
+    decision: "Ningún test toca la base real: pytest_configure pone RECREATIVA_BD en la carpeta temporal de la sesión y el fixture autouse, en tmp_path/records.sqlite3. Además, un audit hook de Python (sys.addaudithook) apunta en toda la sesión cada ruta de open, sqlite3.connect (descodificando la URI), os.rename, os.mkdir, os.remove y demás cuyo nombre empiece por records.sqlite3 o esté en la carpeta de la base real del entorno original; pytest_sessionfinish hace fallar la sesión si alguna no está en una carpeta temporal o es de la base real. Un test comprueba que apunta y que lo de hasta entonces es temporal."
+    motivo: "El criterio pide un test que compruebe la ruta usada en toda la sesión: solo un gancho de fin de sesión ve también los tests que corren después. Probado a mano: un test que abre .cache/menairos/prueba/records.sqlite3 deja la sesión en 1 con el mensaje."
+    alternativas:
+      - "Solo el fixture y un test de la ruta de cada test."
+      - "Sustituir sqlite3.connect por un espía."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Solo afecta a los tests; no cambia ningún test de la terminal."
+
+  - id: T-04-D14
+    decision: "test_ninguna_respuesta_lleva_access_control de T-03 admite también 400: manda {} a POST /api/records/serpiente, que ahora llega a la ruta de récords y no es una marca."
+    motivo: "El test mira que ninguna respuesta lleve cabeceras de CORS; el 400 es la respuesta correcta de T-04 a ese cuerpo."
+    alternativas:
+      - "Mandar una marca válida (escribiría la base de la prueba)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "No cambia lo que comprueba el test."
+
+  - id: T-04-D15
+    decision: "La base dañada se aparta con os.link al nombre libre (falla con FileExistsError si ya existe, y se prueba el siguiente sufijo) y después os.unlink del nombre viejo; si no se puede quitar el viejo, se quita el enlace nuevo y queda Sin escribir. Donde no hay enlaces duros, se renombra con os.rename tras comprobar que el nombre está libre."
+    motivo: "«Nunca se sustituye una copia»: os.rename pisa en silencio un destino que aparece entre comprobarlo y renombrar (dos servidores en puertos distintos con la misma base y el mismo segundo). El enlace no puede pisar nada. Hallazgo de la revisión propia."
+    alternativas:
+      - "Comprobar con lexists y renombrar, como la terminal."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Hace cumplir la regla de la spec sin cambiar el nombre de la copia ni el aviso."
+
+  - id: T-04-D16
+    decision: "Al guardar, SQLite espera como mucho 1 s a que otro programa suelte la base (ESPERA_AL_GUARDAR); al arrancar, 5 s. Pasado ese tiempo, el guardado da 503 «No se ha podido guardar la marca» y el siguiente se intenta igual. Si el cliente se va a mitad del cuerpo de un POST, no se guarda nada y no sale ninguna traza."
+    motivo: "El guardado corre en el bucle de eventos: con la espera por defecto (5 s), una base bloqueada por otro programa pararía todas las peticiones ese rato. Al arrancar todavía no se atiende a nadie. Hallazgos de la revisión propia."
+    alternativas:
+      - "Guardar en un hilo aparte con un cerrojo."
+      - "Sin espera (timeout 0)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es la fila «Falla la escritura» de la tabla de estados; solo fija cuánto se espera."
