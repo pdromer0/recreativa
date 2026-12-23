@@ -12,6 +12,7 @@ build/
 
 node_modules/
 web/dist/
+.react-router/
 *.tsbuildinfo
 *.local
 .env.*
