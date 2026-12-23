@@ -4,6 +4,7 @@ Contrato: docs/diseno.md § Contrato de la API. Cada test arranca la aplicación
 base en `tmp_path` y un reloj fijo.
 """
 
+import asyncio
 import json
 import socket
 from collections.abc import Iterator
@@ -22,6 +23,7 @@ from base_de_prueba import (
 )
 from peticion_cruda import crear_web_de_prueba
 from starlette.testclient import TestClient
+from starlette.types import Message, Scope
 
 from recreativa.servidor.aplicacion import crear_aplicacion
 from recreativa.servidor.arranque import arrancar
@@ -226,6 +228,47 @@ def test_un_juego_desconocido_da_404(
 ) -> None:
     assert guardar(cliente, juego, 5) == (404, JUEGO_DESCONOCIDO)
     assert not ruta.exists()
+
+
+def test_si_el_cliente_se_va_a_mitad_del_cuerpo_no_se_guarda(
+    tmp_path: Path, ruta: Path
+) -> None:
+    """Sin excepción hacia uvicorn (que daría un 500 con traza) y sin escribir."""
+    almacen = Almacen.abrir(ruta, reloj_fijo())
+    app = crear_aplicacion(crear_web_de_prueba(tmp_path / "web"), PUERTO, almacen)
+    mensajes: list[Message] = [
+        {"type": "http.request", "body": b'{"marca": ', "more_body": True},
+        {"type": "http.disconnect"},
+    ]
+    enviados: list[Message] = []
+
+    async def recibir() -> Message:
+        return mensajes.pop(0)
+
+    async def enviar(mensaje: Message) -> None:
+        enviados.append(mensaje)
+
+    scope: Scope = {
+        "type": "http",
+        "asgi": {"version": "3.0"},
+        "http_version": "1.1",
+        "method": "POST",
+        "scheme": "http",
+        "path": "/api/records/serpiente",
+        "raw_path": b"/api/records/serpiente",
+        "root_path": "",
+        "query_string": b"",
+        "headers": [
+            (b"host", HOST.encode()),
+            (b"origin", f"http://{HOST}".encode()),
+            (b"content-type", b"application/json"),
+        ],
+        "client": ("127.0.0.1", 50000),
+        "server": ("127.0.0.1", PUERTO),
+    }
+    asyncio.run(app(scope, recibir, enviar))
+    assert not ruta.exists()
+    assert almacen.tablas()["serpiente"] == ()
 
 
 def test_el_juego_se_comprueba_antes_que_el_cuerpo(cliente: TestClient) -> None:

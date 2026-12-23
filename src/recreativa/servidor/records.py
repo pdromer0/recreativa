@@ -14,7 +14,7 @@ el cuerpo.
 import json
 from typing import Any, Final
 
-from starlette.requests import Request
+from starlette.requests import ClientDisconnect, Request
 from starlette.responses import JSONResponse, Response
 from starlette.types import Receive, Scope, Send
 
@@ -70,12 +70,16 @@ def leer_marca(cuerpo: bytes) -> int | None:
 
 
 async def leer_cuerpo(peticion: Request) -> bytes | None:
-    """El cuerpo de la petición, o `None` si pasa de `LIMITE_DEL_CUERPO`."""
+    """El cuerpo de la petición, o `None` si pasa de `LIMITE_DEL_CUERPO` o el cliente
+    se va antes de mandarlo entero (entonces no se guarda nada)."""
     cuerpo = b""
-    async for trozo in peticion.stream():
-        cuerpo += trozo
-        if len(cuerpo) > LIMITE_DEL_CUERPO:
-            return None
+    try:
+        async for trozo in peticion.stream():
+            cuerpo += trozo
+            if len(cuerpo) > LIMITE_DEL_CUERPO:
+                return None
+    except ClientDisconnect:
+        return None
     return cuerpo
 
 

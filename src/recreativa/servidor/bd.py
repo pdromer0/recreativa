@@ -82,10 +82,11 @@ def aviso_apartada(nombre: str) -> str:
 def ruta_bd(entorno: Mapping[str, str]) -> Path:
     """La ruta de la base, absoluta.
 
-    `RECREATIVA_BD` si está (relativa a la carpeta actual; un `~` inicial se expande);
-    si no, `$XDG_DATA_HOME/recreativa/records.sqlite3` si es absoluta; si no,
-    `~/.local/share/recreativa/records.sqlite3`, con el `HOME` del entorno. Una
-    `RECREATIVA_BD` vacía no es una ruta: `ValueError` con el mensaje para el usuario.
+    `RECREATIVA_BD` si está (relativa a la carpeta actual; un `~` o `~/` inicial es el
+    `HOME` del entorno); si no, `$XDG_DATA_HOME/recreativa/records.sqlite3` si es
+    absoluta; si no, `~/.local/share/recreativa/records.sqlite3`. Una `RECREATIVA_BD`
+    vacía, o no saber cuál es la carpeta personal, da `ValueError` con el mensaje para
+    el usuario.
     """
     explicita = entorno.get("RECREATIVA_BD")
     if explicita is not None:
@@ -95,14 +96,29 @@ def ruta_bd(entorno: Mapping[str, str]) -> Path:
                 "récords o quítala para usar "
                 "~/.local/share/recreativa/records.sqlite3."
             )
-        return Path(explicita).expanduser().absolute()
+        if explicita == "~" or explicita.startswith("~/"):
+            return (_casa(entorno) / explicita[2:]).absolute()
+        return Path(explicita).absolute()
     datos = entorno.get("XDG_DATA_HOME")
     if datos and Path(datos).is_absolute():
         base = Path(datos)
     else:
-        casa = entorno.get("HOME")
-        base = (Path(casa) if casa else Path.home()) / ".local" / "share"
+        base = _casa(entorno) / ".local" / "share"
     return (base / "recreativa" / "records.sqlite3").absolute()
+
+
+def _casa(entorno: Mapping[str, str]) -> Path:
+    """La carpeta personal: el `HOME` del entorno o, sin él, la del usuario."""
+    casa = entorno.get("HOME")
+    if casa:
+        return Path(casa)
+    try:
+        return Path.home()
+    except RuntimeError:
+        raise ValueError(
+            "No encuentro la carpeta personal (HOME) para guardar los récords: "
+            "pon HOME o RECREATIVA_BD con la ruta del fichero de la base."
+        ) from None
 
 
 @dataclass(frozen=True)
@@ -164,12 +180,20 @@ def puesto_en(tabla: Tabla, marca: int, menor_es_mejor: bool) -> int | None:
     return delante + 1 if delante < MAXIMO else None
 
 
-def _conectar(ruta: Path, modo: str) -> sqlite3.Connection:
+ESPERA_AL_ARRANCAR: Final = 5.0
+ESPERA_AL_GUARDAR: Final = 1.0
+"""Segundos que se espera a que otro programa suelte la base. Al guardar es poco: el
+guardado corre en el bucle de eventos del servidor y lo para mientras espera."""
+
+
+def _conectar(ruta: Path, modo: str, espera: float) -> sqlite3.Connection:
     """Una conexión sin transacciones implícitas (se abren y cierran a mano).
 
     `modo` es el de la URI: `rw` no crea el fichero; `rwc`, sí.
     """
-    return sqlite3.connect(f"{ruta.as_uri()}?mode={modo}", uri=True, autocommit=True)
+    return sqlite3.connect(
+        f"{ruta.as_uri()}?mode={modo}", uri=True, autocommit=True, timeout=espera
+    )
 
 
 def _por_codigo(error: sqlite3.Error) -> Exception:
@@ -264,7 +288,7 @@ def _comprobar(ruta: Path) -> dict[str, Tabla] | None:
     if cabecera != CABECERA:
         raise _Danada
     try:
-        conexion = _conectar(ruta, "rw")
+        conexion = _conectar(ruta, "rw", ESPERA_AL_ARRANCAR)
     except sqlite3.Error as error:
         raise _por_codigo(error) from error
     try:
@@ -280,16 +304,32 @@ def _apartar(ruta: Path, ahora: datetime) -> str:
     """Renombra la base dañada a un nombre libre de su carpeta y lo devuelve.
 
     `records.sqlite3.danado-AAAAMMDD-HHMMSS`, o con `-2`, `-3`… si existe: nunca se
-    sustituye una copia. Lanza `OSError` si no se puede renombrar.
+    sustituye una copia. Se enlaza con el nombre nuevo (`os.link` falla si ya existe,
+    sin carrera) y se quita el viejo; donde no hay enlaces duros, se renombra tras
+    comprobar que el nombre está libre. Lanza `OSError` si no se puede apartar.
     """
     base = f"{ruta.name}.danado-{ahora:%Y%m%d-%H%M%S}"
-    nombre = base
     n = 1
-    while os.path.lexists(ruta.with_name(nombre)):
+    while True:
+        nombre = base if n == 1 else f"{base}-{n}"
+        destino = ruta.with_name(nombre)
         n += 1
-        nombre = f"{base}-{n}"
-    os.rename(ruta, ruta.with_name(nombre))
-    return nombre
+        try:
+            os.link(ruta, destino, follow_symlinks=False)
+        except FileExistsError:
+            continue
+        except OSError:
+            if os.path.lexists(destino):
+                continue
+            os.rename(ruta, destino)
+            return nombre
+        try:
+            os.unlink(ruta)
+        except OSError:
+            with contextlib.suppress(OSError):
+                os.unlink(destino)
+            raise
+        return nombre
 
 
 class Almacen:
@@ -384,7 +424,7 @@ class Almacen:
             self.ruta.parent.mkdir(parents=True, exist_ok=True)
             creado_ahora = not os.path.lexists(self.ruta)
         try:
-            conexion = _conectar(self.ruta, "rwc" if crear else "rw")
+            conexion = _conectar(self.ruta, "rwc" if crear else "rw", ESPERA_AL_GUARDAR)
             try:
                 return _transaccion(conexion, crear, juego, marca, fecha)
             finally:

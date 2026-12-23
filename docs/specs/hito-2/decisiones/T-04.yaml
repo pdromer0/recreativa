@@ -12,7 +12,7 @@ decisiones:
     por_que_no_escalo: "Sigue la estructura de diseno.md y de T-03; no cambia ningún contrato."
 
   - id: T-04-D2
-    decision: "ruta_bd(entorno): RECREATIVA_BD si está (con ~ expandido y relativa a la carpeta desde la que se arranca); si no, $XDG_DATA_HOME/recreativa/records.sqlite3 si XDG_DATA_HOME es absoluta y no vacía; si no, HOME/.local/share/recreativa/records.sqlite3. Una RECREATIVA_BD vacía no arranca: mensaje en español y 1."
+    decision: "ruta_bd(entorno): RECREATIVA_BD si está (relativa a la carpeta desde la que se arranca; un ~ o ~/ inicial es el HOME del mismo entorno, y ~usuario se queda como ruta relativa); si no, $XDG_DATA_HOME/recreativa/records.sqlite3 si XDG_DATA_HOME es absoluta y no vacía; si no, HOME/.local/share/recreativa/records.sqlite3. Una RECREATIVA_BD vacía, o no encontrar la carpeta personal (sin HOME y sin usuario en passwd), no arranca: mensaje en español y 1."
     motivo: "Es la ruta de «Datos». Una XDG_DATA_HOME relativa no vale según la especificación de XDG (la terminal hace lo mismo). Con RECREATIVA_BD vacía, usar la ruta real sin avisar podría tocar los récords de verdad cuando se quería otra base; es el trato de RECREATIVA_WEB vacía (T-03-D2)."
     alternativas:
       - "RECREATIVA_BD vacía como si no estuviera (lo que hace la terminal con RECREATIVA_RECORDS)."
@@ -149,3 +149,24 @@ decisiones:
     reversibilidad: reversible
     decidido_por: agente
     por_que_no_escalo: "No cambia lo que comprueba el test."
+
+  - id: T-04-D15
+    decision: "La base dañada se aparta con os.link al nombre libre (falla con FileExistsError si ya existe, y se prueba el siguiente sufijo) y después os.unlink del nombre viejo; si no se puede quitar el viejo, se quita el enlace nuevo y queda Sin escribir. Donde no hay enlaces duros, se renombra con os.rename tras comprobar que el nombre está libre."
+    motivo: "«Nunca se sustituye una copia»: os.rename pisa en silencio un destino que aparece entre comprobarlo y renombrar (dos servidores en puertos distintos con la misma base y el mismo segundo). El enlace no puede pisar nada. Hallazgo de la revisión propia."
+    alternativas:
+      - "Comprobar con lexists y renombrar, como la terminal."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Hace cumplir la regla de la spec sin cambiar el nombre de la copia ni el aviso."
+
+  - id: T-04-D16
+    decision: "Al guardar, SQLite espera como mucho 1 s a que otro programa suelte la base (ESPERA_AL_GUARDAR); al arrancar, 5 s. Pasado ese tiempo, el guardado da 503 «No se ha podido guardar la marca» y el siguiente se intenta igual. Si el cliente se va a mitad del cuerpo de un POST, no se guarda nada y no sale ninguna traza."
+    motivo: "El guardado corre en el bucle de eventos: con la espera por defecto (5 s), una base bloqueada por otro programa pararía todas las peticiones ese rato. Al arrancar todavía no se atiende a nadie. Hallazgos de la revisión propia."
+    alternativas:
+      - "Guardar en un hilo aparte con un cerrojo."
+      - "Sin espera (timeout 0)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es la fila «Falla la escritura» de la tabla de estados; solo fija cuánto se espera."

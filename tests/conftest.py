@@ -133,7 +133,8 @@ class Vigilancia:
     def de_la_base_real(self, ruta: str) -> bool:
         """Si la ruta (absoluta) es de la base real: en su carpeta o su fichero."""
         return any(_dentro(ruta, carpeta) for carpeta in self.carpetas_reales) or any(
-            ruta.startswith(fichero) for fichero in self.ficheros_reales
+            ruta == fichero or ruta.startswith(fichero + "-")
+            for fichero in self.ficheros_reales
         )
 
     def _auditar(self, evento: str, argumentos: tuple[Any, ...]) -> None:

@@ -9,6 +9,7 @@ import os
 import sqlite3
 import stat
 import tempfile
+import time
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -95,6 +96,47 @@ def test_sin_xdg_data_home_va_en_local_share(xdg: str | None) -> None:
 def test_sin_home_en_el_entorno_usa_el_del_usuario() -> None:
     esperada = Path.home() / ".local" / "share" / "recreativa" / "records.sqlite3"
     assert ruta_bd({}) == esperada
+
+
+@pytest.mark.parametrize(
+    ("valor", "esperada"),
+    [
+        ("~", "/casa"),
+        ("~/r.sqlite3", "/casa/r.sqlite3"),
+        ("~/a/b.db", "/casa/a/b.db"),
+    ],
+)
+def test_la_tilde_de_recreativa_bd_es_el_home_del_entorno(
+    valor: str, esperada: str
+) -> None:
+    assert ruta_bd({"RECREATIVA_BD": valor, "HOME": "/casa"}) == Path(esperada)
+
+
+def test_otra_tilde_es_una_ruta_relativa(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    assert ruta_bd({"RECREATIVA_BD": "~nadie/r.db"}) == tmp_path / "~nadie" / "r.db"
+
+
+def test_sin_carpeta_personal_no_arranca(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    def sin_casa() -> Path:
+        raise RuntimeError("Could not determine home directory.")
+
+    monkeypatch.setattr(Path, "home", sin_casa)
+    with pytest.raises(ValueError, match="No encuentro la carpeta personal"):
+        ruta_bd({})
+    with pytest.raises(ValueError, match="No encuentro la carpeta personal"):
+        ruta_bd({"RECREATIVA_BD": "~/r.db"})
+    llamadas: list[object] = []
+    entorno = {"RECREATIVA_WEB": str(tmp_path)}
+    assert arrancar(entorno, lambda *a: llamadas.append(a) or True) == 1
+    assert llamadas == []
+    assert "No encuentro la carpeta personal" in capsys.readouterr().err
 
 
 def test_recreativa_bd_vacia_no_arranca(
@@ -530,15 +572,65 @@ def test_si_no_se_puede_renombrar_no_se_toca(
 ) -> None:
     """Lo mismo, sin depender de los permisos (por si se corre como root)."""
 
-    def no_renombra(*argumentos: object) -> None:
+    def no_renombra(*argumentos: object, **opciones: object) -> None:
         raise PermissionError(13, "Permiso denegado")
 
     _no_sqlite(ruta)
     original = ruta.read_bytes()
+    monkeypatch.setattr(bd.os, "link", no_renombra)
     monkeypatch.setattr(bd.os, "rename", no_renombra)
     _sin_escribir(abrir(ruta))
     assert ruta.read_bytes() == original
     assert sorted(p.name for p in ruta.parent.iterdir()) == ["records.sqlite3"]
+
+
+def test_si_no_se_puede_quitar_el_nombre_viejo_no_queda_la_copia(
+    ruta: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    desenlazar = os.unlink
+
+    def solo_la_copia(camino: object, *argumentos: object, **opciones: object) -> None:
+        if Path(str(camino)) == ruta:
+            raise PermissionError(13, "Permiso denegado")
+        desenlazar(str(camino))
+
+    _no_sqlite(ruta)
+    original = ruta.read_bytes()
+    monkeypatch.setattr(bd.os, "unlink", solo_la_copia)
+    _sin_escribir(abrir(ruta))
+    assert ruta.read_bytes() == original
+    assert sorted(p.name for p in ruta.parent.iterdir()) == ["records.sqlite3"]
+
+
+def test_una_copia_que_aparece_a_la_vez_no_se_sustituye(
+    ruta: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Aunque comprobar el nombre diga que está libre, el enlace no pisa la copia."""
+    (ruta.parent / COPIA).write_bytes(b"de otro servidor")
+    _no_sqlite(ruta)
+    original = ruta.read_bytes()
+    monkeypatch.setattr(bd.os.path, "lexists", lambda camino: False)
+    almacen = abrir(ruta)
+    assert almacen.aviso == AVISO_COPIA.replace(COPIA, f"{COPIA}-2")
+    assert (ruta.parent / COPIA).read_bytes() == b"de otro servidor"
+    assert (ruta.parent / f"{COPIA}-2").read_bytes() == original
+
+
+def test_sin_enlaces_duros_se_renombra_a_un_nombre_libre(
+    ruta: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def sin_enlaces(*argumentos: object, **opciones: object) -> None:
+        raise OSError(1, "Operación no permitida")
+
+    (ruta.parent / COPIA).write_bytes(b"primera")
+    _no_sqlite(ruta)
+    original = ruta.read_bytes()
+    monkeypatch.setattr(bd.os, "link", sin_enlaces)
+    almacen = abrir(ruta)
+    assert almacen.aviso == AVISO_COPIA.replace(COPIA, f"{COPIA}-2")
+    assert (ruta.parent / COPIA).read_bytes() == b"primera"
+    assert (ruta.parent / f"{COPIA}-2").read_bytes() == original
+    assert not ruta.exists()
 
 
 @pytest.mark.parametrize(
@@ -646,6 +738,27 @@ def test_si_la_base_desaparece_no_se_crea_otra(ruta: Path) -> None:
     assert not ruta.exists()
 
 
+def test_una_base_bloqueada_por_otro_da_no_guardado_enseguida(ruta: Path) -> None:
+    """Otro programa con la base bloqueada: se espera poco (el servidor no atiende
+    mientras tanto) y la marca no se guarda."""
+    crear_base(ruta, [("serpiente", 5, FECHA)])
+    almacen = abrir(ruta)
+    otro = sqlite3.connect(ruta, autocommit=True)
+    try:
+        otro.execute("BEGIN IMMEDIATE")
+        inicio = time.monotonic()
+        with pytest.raises(NoGuardado) as fallo:
+            almacen.guardar("serpiente", 42)
+        espera = time.monotonic() - inicio
+        otro.execute("ROLLBACK")
+    finally:
+        otro.close()
+    assert fallo.value.mensaje == NO_GUARDADA
+    assert bd.ESPERA_AL_GUARDAR <= espera < bd.ESPERA_AL_GUARDAR + 1
+    assert bd.ESPERA_AL_GUARDAR <= 1
+    assert almacen.guardar("serpiente", 42) == 1
+
+
 @pytest.mark.skipif(ES_ROOT, reason="como root se puede escribir igual")
 def test_una_base_de_solo_lectura_da_no_guardado(ruta: Path) -> None:
     crear_base(ruta, [("serpiente", 5, FECHA)])
@@ -708,6 +821,8 @@ def test_la_vigilancia_ve_las_rutas_de_la_base_real(vigilancia: Any) -> None:
     dentro = os.path.join(tempfile.gettempdir(), "x", "records.sqlite3")
     assert otra.fuera([dentro], temporales) == []
     assert not otra.vigilada("/casa/.local/share/otra/datos.db")
+    assert not otra.de_la_base_real("/mia/base.db2")
+    assert not otra.de_la_base_real("/casa/.local/share/recreativa2/records.sqlite3")
     uri = "file:///tmp/a%20b/records.sqlite3?mode=rw"
     assert ruta_de_conexion(uri) == "/tmp/a b/records.sqlite3"
     assert ruta_de_conexion(b"/x/records.sqlite3") == "/x/records.sqlite3"
