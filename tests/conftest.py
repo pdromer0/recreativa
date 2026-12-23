@@ -206,6 +206,8 @@ def pytest_sessionfinish(session: pytest.Session, exitstatus: int) -> None:
         "Algún test ha tocado una base de récords fuera de la carpeta temporal:",
         *sorted(set(fuera)),
     ]
+    if informe is not None:
+        informe.ensure_newline()
     for linea in lineas:
         if informe is not None:
             informe.write_line(linea, red=True)

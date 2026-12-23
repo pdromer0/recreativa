@@ -300,6 +300,21 @@ def _paginas_rotas(ruta: Path) -> None:
     ruta.write_bytes(bytes(contenido))
 
 
+def _lista_libre_mal_contada(ruta: Path) -> None:
+    """Las filas se leen bien, pero la cabecera cuenta mal las páginas libres: solo lo
+    ve `integrity_check`."""
+    crear_base(
+        ruta,
+        [("x" * 500, 5, FECHA)] * 200 + [("serpiente", 5, FECHA)],
+        extra=["DELETE FROM marcas WHERE juego <> 'serpiente'"],
+    )
+    contenido = bytearray(ruta.read_bytes())
+    libres = int.from_bytes(contenido[36:40])  # páginas de la lista libre
+    assert libres > 0
+    contenido[36:40] = (libres + 3).to_bytes(4)
+    ruta.write_bytes(bytes(contenido))
+
+
 def _restriccion_saltada(ruta: Path) -> None:
     """Una fila que no cumple un CHECK: la ve `integrity_check`."""
     crear_base(
@@ -385,6 +400,7 @@ CAUSAS = {
     "fichero-vacio": _vacia,
     "cabecera-y-basura": _cabecera_y_basura,
     "integrity-check-paginas": _paginas_rotas,
+    "integrity-check-lista-libre": _lista_libre_mal_contada,
     "integrity-check-restriccion": _restriccion_saltada,
     "user-version-0": lambda ruta: crear_base(ruta, [("serpiente", 5, FECHA)], 0),
     "user-version-2": lambda ruta: crear_base(ruta, [("serpiente", 5, FECHA)], 2),
