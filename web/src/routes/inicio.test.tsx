@@ -4,7 +4,7 @@ import { afterEach, expectTypeOf, test } from "vitest";
 import type { Route } from "./+types/inicio";
 import Inicio from "./inicio";
 
-// Testing Library solo limpia solo con `globals`, que está desactivado.
+// Testing Library solo limpia por sí sola con `globals`, que está desactivado.
 afterEach(cleanup);
 
 test("la página muestra el título «Recreativa»", () => {
