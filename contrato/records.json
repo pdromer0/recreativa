@@ -1,0 +1,59 @@
+{
+  "casos": [
+    {
+      "nombre": "records-sin-aviso",
+      "descripcion": "Sin base de récords: las tablas de los cuatro juegos vacías y sin aviso.",
+      "condiciones": {
+        "base": "sin-base"
+      },
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/api/records",
+        "cabeceras": {
+          "Host": "127.0.0.1:8765"
+        },
+        "cuerpo": null
+      },
+      "respuesta": {
+        "estado": 200,
+        "cuerpo": {
+          "juegos": [
+            { "id": "serpiente", "marcas": [] },
+            { "id": "buscaminas", "marcas": [] },
+            { "id": "bloques", "marcas": [] },
+            { "id": "marcianos", "marcas": [] }
+          ],
+          "aviso": null
+        }
+      }
+    },
+    {
+      "nombre": "records-aviso-base-danada",
+      "descripcion": "La base estaba dañada al arrancar: se ha apartado, las tablas empiezan vacías y el aviso la nombra.",
+      "condiciones": {
+        "base": "danada",
+        "fecha_hora": "2026-12-23T15:30:00"
+      },
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/api/records",
+        "cabeceras": {
+          "Host": "127.0.0.1:8765"
+        },
+        "cuerpo": null
+      },
+      "respuesta": {
+        "estado": 200,
+        "cuerpo": {
+          "juegos": [
+            { "id": "serpiente", "marcas": [] },
+            { "id": "buscaminas", "marcas": [] },
+            { "id": "bloques", "marcas": [] },
+            { "id": "marcianos", "marcas": [] }
+          ],
+          "aviso": "La base de récords estaba dañada: se ha apartado como records.sqlite3.danado-20261223-153000 y se empieza de cero"
+        }
+      }
+    }
+  ]
+}
