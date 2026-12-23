@@ -10,7 +10,7 @@
 - **Pasadas:** 0
 - **Hallazgos:** 35 (detalle 1, refuerza 6, contradiccion-interna 3, mejora 7, contradice-pedro 6, alcance-coste-autonomia 2, opciones 1, duda 1, no-converge 8)
 - **Hallazgos que le llegaron a Pedro:** 12
-- **Revocado por Pedro:** 0 de 16 (0 %)
+- **Revocado por Pedro:** 0 de 17 (0 %)
 - **Preguntas que escaló la CLI:** 1 (1 con la propuesta del solucionador)
 
 ## De Pedro
@@ -161,6 +161,17 @@ Ninguno.
   **Decidido por:** solucionador
   **Revisión completa:** sí
   **Estado:** resuelto
+- **V1-R-34** · `docs/specs/hito-2.md` § Marcianos
+  **Clase:** mejora
+  **Bloqueante:** no
+  **Qué pasa:** T-13 puede detenerse al resolver un paso en el que el último enemigo muere y un disparo enemigo agota la última vida. «Oleadas» exige crear otra formación y «Fin» exige terminar. El orden afecta al estado final y a los sucesos que recibirá T-15.
+  **Cambio:** Lo cierra el arreglo de V1-R-06. En su orden del paso, el fin (4) va antes de la oleada nueva (5), y su frase dice que, si coinciden la muerte del último enemigo y la pérdida de la última vida, cuentan los puntos y hay fin, pero no sale otra oleada ni su suceso. La tabla de estados de la nave y el criterio de T-13, parametrizado por el orden del paso, lo prueban. No hace falta otra frase ni otro criterio.
+  **Apoyo:** El arreglo de V1-R-06 en «Marcianos» de hito-2.md y en el séptimo criterio de T-13 (regla 3: no se gasta una mejora en lo que ya queda cubierto).
+  **Depende de:** V1-R-05
+  **Decidido por:** solucionador
+  **Revisión completa:** no
+  **Mirar:** sin revisión completa
+  **Estado:** descartado: Lo cierra el arreglo de V1-R-06. En su orden del paso, el fin (4) va antes de la oleada nueva (5), y su frase dice que, si coinciden la muerte del último enemigo y la pérdida de la última vida, cuentan los puntos y hay fin, pero no sale otra oleada ni su suceso. La tabla de estados de la nave y el criterio de T-13, parametrizado por el orden del paso, lo prueban. No hace falta otra frase ni otro criterio.
 
 ### contradice-pedro
 
@@ -411,15 +422,6 @@ Ninguno.
   **Qué pasa:** No se fija hacia qué lado empieza a moverse la formación ni hacia cuál sale la de una nueva oleada. Dos partidas con la misma semilla y las mismas teclas pueden tener trayectorias opuestas desde el primer paso y cumplir todos los criterios de T-13.
   **Cambio:** En docs/specs/hito-2.md, «Marcianos», al final de «Movimiento», añadiría: "Cada formación, la primera y la de cada oleada, empieza moviéndose hacia la derecha." En docs/specs/hito-2.tareas.yaml, T-13, en el criterio de la formación, añadiría después de "(comprobado en la 1, la 2 y la 13)": ", empieza hacia la derecha".
   **Apoyo:** Regla 3: cuesta una frase y fija una regla del juego que T-13 tiene que comprobar. «Marcianos» de hito-2.md. Es la mejora 1 de 3 en esta vuelta.
-  **Depende de:** V1-R-05
-  **Decidido por:** sin-decidir
-  **Estado:** abierto
-- **V1-R-34** · `docs/specs/hito-2.md` § Marcianos
-  **Clase:** mejora
-  **Bloqueante:** no
-  **Qué pasa:** T-13 puede detenerse al resolver un paso en el que el último enemigo muere y un disparo enemigo agota la última vida. «Oleadas» exige crear otra formación y «Fin» exige terminar. El orden afecta al estado final y a los sucesos que recibirá T-15.
-  **Cambio:** En docs/specs/hito-2.md, «Marcianos», al final de «Fin», añadiría: "Si en un mismo paso el juego termina y muere el último enemigo, cuentan todos los impactos y puntos de ese paso y manda el fin: no sale otra oleada ni su suceso." En docs/specs/hito-2.tareas.yaml, T-13, en el criterio del escudo, las vidas y el fin, antes de "(test)", añadiría: "; si en un paso coinciden el fin y la muerte del último enemigo, cuentan sus puntos y no llega otra oleada".
-  **Apoyo:** Regla 3: con una frase, la marca y los sucesos que recibe T-15 dejan de depender del orden en que se resuelve el paso. Reglas «Oleadas» y «Fin» de «Marcianos». Es la mejora 3 de 3 en esta vuelta.
   **Depende de:** V1-R-05
   **Decidido por:** sin-decidir
   **Estado:** abierto
