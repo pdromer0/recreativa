@@ -334,6 +334,59 @@ body {
   margin: auto 0 0;
 }
 
+/* La partida: encima del lienzo, las superpuestas y la línea de ayuda abajo. */
+.partida {
+  position: absolute;
+  inset: 0;
+}
+
+.partida-teclas {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  padding: 0.2em 0;
+  font-size: 0.6em;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  background: #000000;
+  color: #f2f2f2;
+}
+
+/* La pausa y la confirmación: un recuadro en el centro, sobre el fondo del juego. */
+.partida-aviso {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  box-sizing: border-box;
+  max-width: 90%;
+  padding: 1em 1.5em;
+  border: 0.2em solid #f8c64a;
+  background: #000000;
+  text-align: center;
+  line-height: 1.6;
+}
+
+.partida-aviso h2 {
+  margin: 0 0 0.8em;
+  font-size: 1em;
+  font-weight: normal;
+  color: #f8c64a;
+}
+
+.partida-aviso p {
+  margin: 0;
+  font-size: 0.7em;
+}
+
+.partida .ayuda {
+  z-index: 1;
+}
+
 /* La página «Récords» (sus tablas llegan con T-06). */
 .records {
   position: absolute;

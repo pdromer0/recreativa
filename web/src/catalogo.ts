@@ -1,4 +1,5 @@
 import { createContext, useContext } from "react";
+import type { Accion, Casilla, CrearJuego, Juego } from "./reglas/juego";
 
 /** Una tecla propia de un juego: la tecla (`KeyboardEvent.key`), cómo se ve y qué hace. */
 export interface TeclaPropia {
@@ -7,7 +8,7 @@ export interface TeclaPropia {
   /** Cómo se escribe en la ayuda: `"↑"`, `"Espacio"`, `"M"`… */
   readonly nombre: string;
   /** La acción lógica que recibe el juego: `"girar"`, `"descubrir"`… */
-  readonly accion: string;
+  readonly accion: Accion;
   /** Qué hace, en español, para la ayuda. */
   readonly descripcion: string;
 }
@@ -25,7 +26,23 @@ export interface JuegoDelCatalogo {
   /** Las teclas propias; una que coincide con una común la sustituye. */
   readonly teclas: readonly TeclaPropia[];
   /** La acción que enciende cada botón del mueble (el azul es siempre `P`). */
-  readonly botones: { readonly rojo?: string; readonly amarillo?: string };
+  readonly botones: { readonly rojo?: Accion; readonly amarillo?: Accion };
+  /** Cómo se crea una partida: las reglas del juego, con su semilla. */
+  readonly crear: CrearJuego;
+  /**
+   * Dibuja la escena y el marcador del juego en el lienzo de 320 × 240, que el motor ha dejado
+   * limpio, sobre el fondo. Con la partida detenida no se llama.
+   */
+  readonly dibujar: (contexto: CanvasRenderingContext2D, juego: Juego) => void;
+  /** La imagen de fondo del juego (`/imagenes/NOMBRE.png`), o `null` si no tiene. */
+  readonly fondo: string | null;
+  /** Si la autorrepetición del teclado (`repeat`) no le llega (Víbora). */
+  readonly ignoraRepeticion: boolean;
+  /**
+   * Solo el juego que admite el ratón (Desminado): la casilla que hay en un punto del lienzo (en
+   * píxeles de 320 × 240), o `null` si cae fuera del tablero.
+   */
+  readonly casillaEn?: (x: number, y: number) => Casilla | null;
 }
 
 /**
