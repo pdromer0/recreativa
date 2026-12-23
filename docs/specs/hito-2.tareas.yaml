@@ -198,7 +198,7 @@ tareas:
   - id: T-11
     titulo: "Derrumbe"
     rama: feat/h2-derrumbe
-    depende_de: [T-10]
+    depende_de: [T-09]
     area: juegos
     especificacion:
       - "hito-2.md#juegos"
@@ -231,7 +231,7 @@ tareas:
   - id: T-13
     titulo: "Marcianos"
     rama: feat/h2-marcianos
-    depende_de: [T-12]
+    depende_de: [T-11]
     area: juegos
     complejidad: delicada
     especificacion:
@@ -250,19 +250,22 @@ tareas:
       - "Cada sprite tiene su tamaño y solo usa colores de su paleta; el marcador enseña las vidas, la puntuación con 6 cifras y los 5 segmentos del escudo, dentro del lienzo y sin solaparse con el juego (test con el contexto falso)."
 
   - id: T-14
-    titulo: "Parada: Marcianos"
+    titulo: "Parada: Desminado, Derrumbe y Marcianos"
     rama: chore/h2-parada-marcianos
     depende_de: [T-13]
     area: paradas
     modo: manual
     especificacion:
       - "hito-2.md#paradas"
+      - "hito-2.md#desminado"
+      - "hito-2.md#derrumbe"
       - "hito-2.md#marcianos"
       - "hito-2.md#v1-r-05-respuesta-de-pedro"
     criterios_aceptacion:
-      - "Pedro juega a Marcianos en su navegador contra el servidor real, moviéndose con las flechas mantenidas, y lo ve como sus imágenes."
-      - "Pedro comprueba que responde bien a los controles."
-      - "Pedro lo juega con gusto; las velocidades, el tope y el ritmo de disparo se pueden ajustar en el PR de ajustes."
+      - "Pedro juega a Desminado, a Derrumbe y a Marcianos en su navegador contra el servidor real, y los ve como sus imágenes."
+      - "Pedro juega a Desminado con teclado y con ratón, y a Marcianos moviéndose con las flechas mantenidas."
+      - "Pedro comprueba que los tres responden bien a los controles, también Desminado al ratón."
+      - "Pedro los juega con gusto; las velocidades, el tope y el ritmo de disparo de Marcianos se pueden ajustar en el PR de ajustes."
       - "Si Pedro pide cambios, están fusionados en un PR de ajustes de esta rama antes de cerrar la parada."
 
   - id: T-15

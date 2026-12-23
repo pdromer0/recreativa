@@ -96,7 +96,7 @@ CU-10 de `producto.md`. Especificación: `specs/hito-2.md`.
 
 ### Contenido
 
-Doce tareas de desarrollo y cuatro paradas, en este orden (el detalle, en `specs/hito-2.tareas.yaml`):
+Doce tareas de desarrollo y dos paradas, en este orden (el detalle, en `specs/hito-2.tareas.yaml`):
 
 1. **Base de la web:** mueble, menú y lienzo (T-01) y motor de partida con su tabla de estados
    (T-02).
@@ -104,11 +104,10 @@ Doce tareas de desarrollo y cuatro paradas, en este orden (el detalle, en `specs
    con su API (T-04, crítica).
 3. **Fin de partida y cliente de la API** (T-05) y **página «Récords»** (T-06).
 4. **Víbora** (T-07) → **parada** de Pedro (T-08).
-5. **Desminado, con ratón** (T-09) → **parada** (T-10).
-6. **Derrumbe** (T-11) → **parada** (T-12).
-7. **Marcianos** (T-13) → **parada** (T-14).
-8. **Sonido** (T-15, en manual, en la nube de Claude Code).
-9. **Recorrido completo y capturas** (T-16).
+5. **Desminado, con ratón** (T-09), **Derrumbe** (T-11) y **Marcianos** (T-13), seguidos → **parada**
+   de Pedro para los tres a la vez (T-14).
+6. **Sonido** (T-15, en manual, en la nube de Claude Code).
+7. **Recorrido completo y capturas** (T-16).
 
 Las paradas y el sonido van en `modo: manual`; el resto, en automático. Con una parada abierta no
 arranca ninguna otra tarea: todas las posteriores dependen de ella.
@@ -117,8 +116,8 @@ arranca ninguna otra tarea: todas las posteriores dependen de ella.
 
 - El PR de Pedro del hito 0 (plantilla `typescript-node`, dependencias, fuente e imágenes) está
   fusionado antes de la primera tarea, y ninguna tarea ha añadido dependencias.
-- Las 16 tareas están cerradas: las de desarrollo, fusionadas, y las cuatro paradas, con el OK de
-  Pedro (y su PR de ajustes, si lo hubo).
+- Las 14 tareas planificadas están cerradas: las de desarrollo, fusionadas, y las dos paradas (T-08
+  y T-14), con el OK de Pedro (y su PR de ajustes, si lo hubo).
 - La integración continua está en verde con las tres plantillas: formato, lint, tipos, tests,
   construcción y tests de navegador.
 - Pasan todas las comprobaciones ✅ de «Validación funcional» de `specs/hito-2.md`, y Pedro ha hecho

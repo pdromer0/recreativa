@@ -145,8 +145,8 @@ Queda fuera:
 - **Licencias:** las dependencias y la fuente, libres y compatibles entre sí.
 - **Modo automático:** la lógica de cada juego, la de los récords y la API se prueban sin pantalla,
   con tests que ejecuta el agente; el parecido con las imágenes, los controles y si se juega con
-  gusto los juzga Pedro en una parada tras cada juego, y el sonido, en la tarea de sonido, antes de
-  fusionarla (lo confirma al validar el hito).
+  gusto los juzga Pedro en dos paradas (una tras Víbora y otra tras Desminado, Derrumbe y Marcianos
+  juntos), y el sonido, en la tarea de sonido, antes de fusionarla (lo confirma al validar el hito).
 
 ## Criterios de éxito
 
@@ -161,7 +161,7 @@ Queda fuera:
 - **Tests:** las reglas de cada juego, la tabla de récords y la API tienen tests automáticos que
   pasan en la integración continua; los de la terminal del hito 1 siguen pasando.
 - **Juicio de Pedro:** el parecido con sus imágenes, los controles y que cada juego se juega con
-  gusto, en la parada que sigue a cada juego; el sonido, en la tarea de sonido, antes de fusionarla,
-  y lo confirma al validar el hito.
+  gusto, en dos paradas (una tras Víbora y otra tras Desminado, Derrumbe y Marcianos juntos); el
+  sonido, en la tarea de sonido, antes de fusionarla, y lo confirma al validar el hito.
 - **Terminal (hito 1):** sigue cumpliendo los criterios con que se cerró el hito 1 (arranque en menos
   de 2 s, 3 teclas o menos hasta jugar, récords en su fichero).
