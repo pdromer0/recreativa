@@ -1,5 +1,7 @@
 import { createContext, useContext } from "react";
+import { dibujarVibora } from "./dibujo/vibora";
 import type { Accion, Casilla, CrearJuego, Juego } from "./reglas/juego";
+import { crearVibora } from "./reglas/vibora";
 
 /** Una tecla propia de un juego: la tecla (`KeyboardEvent.key`), cómo se ve y qué hace. */
 export interface TeclaPropia {
@@ -50,11 +52,25 @@ export interface JuegoDelCatalogo {
   readonly finAlLado?: boolean;
 }
 
+/** Víbora: sin teclas propias ni botones, y la autorrepetición de las flechas no le llega. */
+const VIBORA: JuegoDelCatalogo = {
+  id: "serpiente",
+  nombre: "Víbora",
+  sentido: "mayor",
+  formato: "puntos",
+  teclas: [],
+  botones: {},
+  crear: crearVibora,
+  dibujar: dibujarVibora,
+  fondo: "/imagenes/vibora-bosque.png",
+  ignoraRepeticion: true,
+};
+
 /**
  * Los juegos hechos, en el orden del menú. Cada tarea de juego añade el suyo; al final del hito:
  * Víbora, Desminado, Derrumbe y Marcianos. Los juegos de prueba solo existen en los tests.
  */
-export const CATALOGO: readonly JuegoDelCatalogo[] = [];
+export const CATALOGO: readonly JuegoDelCatalogo[] = [VIBORA];
 
 /** El catálogo que usan las páginas: el real, salvo que un test ponga otro con su proveedor. */
 export const ContextoCatalogo = createContext<readonly JuegoDelCatalogo[]>(CATALOGO);
