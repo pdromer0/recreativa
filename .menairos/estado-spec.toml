@@ -1,6 +1,6 @@
 # Lo escribe «menairos spec»: no se edita a mano.
 version = 1
-fase_actual = 5
+fase_actual = 6
 hito_actual = 2
 diff_desde = 2
 
@@ -21,9 +21,8 @@ estado = "cerrada"
 resumen = "Plantillas base, python-uv y typescript-node; front React 19.3.1 con React Router 8.5.4 en modo SPA y fuente Press Start 2P de npm; back Starlette 1.10.0 con uvicorn 0.57.0 y SQLite de la biblioteca estándar; lista exacta de dependencias de npm y PyPI con versión, licencia y fecha (consultadas el 2026-12-23, al menos 7 días publicadas), instaladas en el PR de Pedro del hito 0, sin tareas que añadan dependencias; coste cero (ADR 0002)"
 
 [fase.5]
-estado = "pendiente"
-resumen_previo = "Dos capas: reglas puras (interfaz Juego con semilla, acciones lógicas, avanzar(segundos), tablero neutro; tabla top 10) y pantalla Textual (menú, récords, juego, superpuestas pausa/confirmar S-N/ayuda/fin R-Esc) con temporizador pausado y tablero tapado bajo cualquier superpuesta; teclas comunes y propias fijadas, teclas por defecto de Textual desactivadas; récords JSON versión 1 en XDG (RECREATIVA_RECORDS), una sola ventana: se lee solo al arrancar y cada guardado escribe toda la memoria de forma atómica, sin releer (gana el último que guarda, limitación conocida); dañado apartado con -2, -3…; ilegible o no apartable: la sesión no escribe y lo avisa; resumen de la API de Textual; 8 riesgos"
-motivo = "Hito 2 web: arquitectura front y back en un mismo puerto, contrato de la API de récords, datos en SQLite y aspecto del mueble de recreativa"
+estado = "cerrada"
+resumen = "Web: reglas puras en TypeScript (semilla, acciones lógicas, avanzar, escena neutra, sucesos para el sonido), motor de partida con reloj inyectado y tabla de estados en hito-2.md, páginas en el mueble (/, /juego/…, /records), lienzo 320×240 con sprites en código y CRT, sonido con Web Audio; back Starlette solo en 127.0.0.1 que sirve build/client (index.html para las rutas de la web) y la API; contrato GET y POST /api/records con Host, Origin y Sec-Fetch-Site locales, POST con Origin obligatoria y JSON, 404 en JSON para otras rutas de /api, ejemplos compartidos en contrato/ para los tests del back y los datos de prueba del front; aspecto del mueble con sus colores, hueco medido, Press Start 2P, oscuro y contraste AA; récords en records.sqlite3 (XDG, RECREATIVA_BD), 10 por juego, dañada apartada, sin escribir si no se puede leer, marca que no se puede escribir se pierde con aviso; riesgos web y de la terminal"
 
 [fase.6]
 estado = "pendiente"
