@@ -7,8 +7,8 @@
 - **Tiempo de Pedro:** 19 min (medido: cota superior)
 - **Vueltas:** 0
 - **Pasadas:** 0
-- **Hallazgos:** 23 (detalle 1, refuerza 4, contradiccion-interna 3, mejora 5, contradice-pedro 3, alcance-coste-autonomia 2, opciones 1, no-converge 4)
-- **Hallazgos que le llegaron a Pedro:** 7
+- **Hallazgos:** 35 (detalle 1, refuerza 5, contradiccion-interna 3, mejora 8, contradice-pedro 6, alcance-coste-autonomia 2, opciones 1, duda 1, no-converge 8)
+- **Hallazgos que le llegaron a Pedro:** 12
 - **Revocado por Pedro:** 0 de 14 (0 %)
 - **Preguntas que escaló la CLI:** 1 (0 con la propuesta del solucionador)
 
@@ -125,6 +125,117 @@
   **Depende de:** ninguno
   **Decidido por:** sin-decidir
   **Estado:** de-pedro
+- **V1-R-24** · `docs/specs/hito-2.tareas.yaml` § T-03
+  **Clase:** no-converge
+  **Bloqueante:** B3
+  **Qué pasa:** (B3) Falta `critica: true`. Esta tarea establece quién puede acceder al servidor local y rechaza peticiones de otras webs. «Riesgos» de `docs/diseno.md` identifica expresamente la posibilidad de introducir marcas falsas si fallan esas comprobaciones. La etiqueta de T-04 no cubre el PR anterior que incorpora las protecciones. Contexto: T-03 hace las comprobaciones de `Host`, `Origin`, `Sec-Fetch-Site` y `Content-Type`, que «Riesgos» relaciona con las marcas falsas. Solo T-04 es crítica. La preparación solo pide que sea crítica la tarea de récords, y T-03 ya tuvo hallazgos en la vuelta anterior.
+  **Cambio:** ¿T-03, que hace las comprobaciones de origen del servidor, pasa a ser crítica?
+  **Opciones:**
+  - **a)** En docs/specs/hito-2.tareas.yaml, T-03 lleva `critica: true` y `motivo_critica: "Hace las comprobaciones de origen que impiden que otra web meta marcas falsas en los récords («Riesgos» de diseno.md)."` **Consecuencia:** Un PR más espera `aprobado-pedro`. Ninguna protección del servidor entra sin el OK de Pedro.
+  - **b)** Dejarlo como está: T-03 no es crítica **Consecuencia:** No hay que esperar más. El código de las comprobaciones se fusiona sin el OK de Pedro, aunque no se puede escribir nada hasta T-04, que sí es crítica y cuyo motivo ya habla de las peticiones que hay que rechazar.
+  - **c)** Pasar los criterios de cabeceras de T-03 a T-04 **Consecuencia:** Quedan dentro de la tarea crítica sin añadir otra, pero T-04 pasa de 8 criterios y queda grande (regla 5).
+  **Recomendación:** a), porque es el cambio más sencillo y deja la protección que señala «Riesgos» bajo la revisión de Pedro sin hacer más grande T-04.
+  **Apoyo:** Lista de clases: decidir qué tarea es crítica es `alcance-coste-autonomia`. La pieza T-03 lleva la marca `no_converge`. Preparación, «Cómo se construye»: solo la tarea de récords del back es crítica.
+  **Depende de:** ninguno
+  **Decidido por:** sin-decidir
+  **Estado:** de-pedro
+- **V1-R-25** · `docs/specs/hito-2.tareas.yaml` § T-03
+  **Clase:** no-converge
+  **Bloqueante:** B1
+  **Qué pasa:** (B1) La tarea no tiene dependencias, pero debe ampliar el fichero de ejemplos que crea T-01. «Back» de `docs/specs/hito-2.md` exige que ambas tareas escriban en el mismo fichero. El orden de ejecución permitido deja que T-03 empiece sin ese fichero y que ambas ramas lo creen por separado.
+  **Cambio:** En docs/specs/hito-2.tareas.yaml, en T-03, cambiaría `depende_de: []` por `depende_de: [T-02]`. Así todas las tareas quedan en una sola cadena, en el orden de «Objetivo» de hito-2.md y de «Contenido» de docs/hitos.md (primero la base, luego el back), y T-03 ya encuentra el fichero de `contrato/` que crea T-01. Simplifica en vez de parchear: ninguna rama en paralelo crea el mismo fichero.
+  **Apoyo:** hito-2.md, «Back»: T-03 amplía el fichero de `contrato/` que crea T-01. Orden de construcción de «Objetivo» de hito-2.md y de «Contenido» de docs/hitos.md. Regla 2, B1.
+  **Depende de:** V1-R-08, V1-R-24
+  **Decidido por:** sin-decidir
+  **Estado:** aparcado
+- **V1-R-26** · `docs/specs/hito-2.md` § Estados de la partida
+  **Clase:** contradice-pedro
+  **Bloqueante:** B2
+  **Qué pasa:** (B2) En la fila de confirmación, perder el foco no hace nada y cancelar con `N` o `Esc` reanuda si debajo estaba la partida. Así, abrir la confirmación, cambiar de pestaña, volver y cancelarla permite seguir jugando sin pulsar `P`. También ocurre al encoger y agrandar durante esa confirmación. CU-04 y «Flujo de la web y teclas» exigen que la pausa se mantenga hasta reanudarla. Contexto: En «Estados de la partida», con la confirmación abierta, perder el foco o encoger no cambia nada, y después «N» o «Esc» reanudan la partida sin `P`. V1 R-23 (terminal) dejaba la pila tal cual; CU-04 pide que siga en pausa hasta que el jugador la reanude.
+  **Cambio:** Con la confirmación abierta sobre la partida, si se pierde el foco, se oculta la pestaña o se encoge la ventana, ¿al cancelarla se vuelve a la pausa o sigue la partida?
+  **Opciones:**
+  - **a)** En «Estados de la partida» de hito-2.md, filas nuevas: con la confirmación abierta sobre la partida, perder el foco, ocultarse la pestaña o encoger meten la pausa debajo de la confirmación, y «N» o «Esc» llevan a la pausa. Se comprueba en el test `motor` de T-02 **Consecuencia:** Se cumple CU-04 también en este caso. En la web, encoger con la confirmación abierta ya no deja la pila igual que la dejaba V1 R-23 en la terminal.
+  - **b)** Dejar la tabla como está y añadir a CU-04 (C2) y a «Flujo de la web y teclas» (C8) que cancelar una confirmación abierta jugando reanuda la partida, aunque entretanto se haya perdido el foco o encogido la ventana **Consecuencia:** Funciona igual que el hito 1. Al volver a la pestaña, un «N» deja la partida corriendo sin pulsar `P`.
+  **Recomendación:** a), porque la pérdida de foco es nueva en la web, el hito 1 no la tenía, y CU-04, reabierto en este hito, pide que la partida siga en pausa hasta que el jugador la reanude.
+  **Apoyo:** V1 R-23 del hito 1 dice que, al recuperar el tamaño, queda la pila que había. CU-04 (C2) y la preparación («Partida y teclas») dicen que, tras perder el foco o encoger, la partida sigue en pausa hasta pulsar `P`. Las dos reglas de Pedro empujan en sentidos distintos.
+  **Depende de:** ninguno
+  **Decidido por:** sin-decidir
+  **Estado:** de-pedro
+- **V1-R-27** · `docs/specs/hito-2.md` § Estados de la partida
+  **Clase:** refuerza
+  **Bloqueante:** no
+  **Qué pasa:** Falta la entrada inicial al abrir directamente una ruta de juego con una ventana ya pequeña. La tabla define encoger como cruzar el umbral y solo contempla retirar el aviso cuando ya había algo debajo. Una partida podría empezar a correr oculta hasta el primer cambio de tamaño.
+  **Cambio:** En docs/specs/hito-2.md, «Estados de la partida», tras la frase que define «encoger» y «agrandar», añadiría: "Si la partida empieza con la ventana ya por debajo de 640 × 540 (al abrir o recargar su ruta), empieza detenida, con la pausa y, encima, el aviso, igual que si se hubiera encogido jugando; al agrandar queda la pausa hasta pulsar `P`." En docs/specs/hito-2.tareas.yaml, T-02, al final del criterio de perder el foco, antes de "(test `motor`)", añadiría: "; abrir `/juego/NOMBRE` con la ventana por debajo del mínimo deja la partida en la pausa con el aviso encima, sin pasar tiempo al juego, y al agrandar sigue en la pausa". T-02 se queda con 8 criterios.
+  **Apoyo:** Preparación, «Partida y teclas» y «El mueble»: por debajo de 640 × 540 la partida se pausa y sigue en pausa hasta pulsar `P`. «Ventana pequeña» de «Base de la web» de hito-2.md. Regla 4: tabla sin huecos.
+  **Depende de:** V1-R-26
+  **Decidido por:** sin-decidir
+  **Estado:** aparcado
+- **V1-R-29** · `docs/specs/hito-2.md` § Marcianos
+  **Clase:** mejora
+  **Bloqueante:** no
+  **Qué pasa:** No se fija hacia qué lado empieza a moverse la formación ni hacia cuál sale la de una nueva oleada. Dos partidas con la misma semilla y las mismas teclas pueden tener trayectorias opuestas desde el primer paso y cumplir todos los criterios de T-13.
+  **Cambio:** En docs/specs/hito-2.md, «Marcianos», al final de «Movimiento», añadiría: "Cada formación, la primera y la de cada oleada, empieza moviéndose hacia la derecha." En docs/specs/hito-2.tareas.yaml, T-13, en el criterio de la formación, añadiría después de "(comprobado en la 1, la 2 y la 13)": ", empieza hacia la derecha".
+  **Apoyo:** Regla 3: cuesta una frase y fija una regla del juego que T-13 tiene que comprobar. «Marcianos» de hito-2.md. Es la mejora 1 de 3 en esta vuelta.
+  **Depende de:** V1-R-05
+  **Decidido por:** sin-decidir
+  **Estado:** aparcado
+- **V1-R-31** · `docs/specs/hito-2.tareas.yaml` § T-01
+  **Clase:** duda
+  **Bloqueante:** no
+  **Qué pasa:** (grande) Tiene ocho criterios e introduce más de una pieza con estados propios. El menú carga los avisos del servidor, la ayuda se abre y se cierra, y el aviso de ventana pequeña bloquea y devuelve los controles. Solo la primera pieza tiene tabla de estados. Contexto: La ayuda del menú y el aviso de ventana pequeña tienen estados, pero solo el aviso del arranque tiene tabla. La tabla sería un arreglo mío (regla 4), pero el bucle no deja dar por resuelto este hallazgo en su primera marca. Añadirla no suma criterios ni piezas a T-01: la ayuda y el aviso ya estaban en la tarea.
+  **Cambio:** T-01 sale grande por primera vez y no se parte. ¿Se le añade ya la tabla de estados de lo que hay encima del menú (ayuda y aviso de ventana pequeña), o se espera a ver si vuelve a salir?
+  **Opciones:**
+  - **a)** En docs/specs/hito-2.md, «Base de la web», tras «Ventana pequeña» y antes de «Rutas», una tabla de lo que hay encima del menú (Menú, Ayuda y Ventana pequeña × teclas, encoger y agrandar, sin celdas vacías; abrir el menú con la ventana ya pequeña empieza en Ventana pequeña; agrandar retira solo el aviso y deja lo que había debajo), independiente de la del aviso del arranque. En T-01, al final del criterio de `?`, "; cada fila de la tabla de lo que hay encima del menú da lo que dice, incluidos abrir el menú con la ventana ya pequeña y encoger y agrandar con la ayuda abierta, que la deja abierta" **Consecuencia:** Se cumple la regla 4 y quien implementa no tiene que adivinar qué pasa al encoger con la ayuda abierta. T-01 sigue con 8 criterios.
+  - **b)** Dejar T-01 como está hasta que vuelva a salir grande **Consecuencia:** No cambia nada en esta vuelta. El hueco de la regla 4 sigue abierto y es probable que el revisor lo vuelva a marcar.
+  **Recomendación:** a), porque falta una tabla que pide la regla 4, cuesta poco y no hace más grande T-01.
+  **Apoyo:** Regla 4: tabla de estados para todo lo que tenga dos estados o más. Regla 5 y la marca `tarea_grande: marcada`: la primera vez no se parte, y en esta vuelta el hallazgo no se puede dar por resuelto. «Menú» y «Ventana pequeña» de «Base de la web» de hito-2.md.
+  **Depende de:** ninguno
+  **Decidido por:** sin-decidir
+  **Estado:** de-pedro
+- **V1-R-32** · `docs/producto.md` § Criterios de éxito
+  **Clase:** contradice-pedro
+  **Bloqueante:** no
+  **Qué pasa:** El cambio C5 exige que Pedro juzgue el sonido en la parada que sigue a cada juego. C4 también lo exige en «Restricciones» y C20 de `docs/diseno.md` lo repite en «Riesgos». Las cuatro paradas terminan antes de T-15, que introduce el sonido y depende de la última. ¿Cuándo debe darse por bueno el sonido? Contexto: C4 y C5 (producto.md) y C20 (diseno.md, «Riesgos») dicen que Pedro juzga el sonido en la parada de cada juego, pero el sonido llega con T-15, después de las cuatro paradas. «Validación funcional» de hito-2.md y el paso 7 de la demo de docs/hitos.md ya lo juzgan al final.
+  **Cambio:** ¿Cuándo juzga Pedro el sonido, si las cuatro paradas terminan antes de T-15?
+  **Opciones:**
+  - **a)** Mantener el orden. En cambios-hito-2.md: C4, "el parecido con las imágenes y si se juega con gusto los juzga Pedro en una parada tras cada juego; el sonido, al validar el hito"; C5, "Juicio de Pedro: el parecido con sus imágenes y que cada juego se juega con gusto, en la parada que sigue a cada juego; el sonido, al validar el hito, tras la tarea de sonido"; C20, en el riesgo del sonido, "Lo juzga Pedro al validar el hito." **Consecuencia:** No cambia ninguna tarea. En las paradas no se juzga el sonido.
+  - **b)** Añadir una parada de sonido (`modo: manual`) después de T-15 **Consecuencia:** El hito pasa a 17 tareas y cambian «Contenido» y «Criterios de salida» de docs/hitos.md. Pedro dedica más tiempo, pero puede pedir ajustes del sonido en un PR, como con los juegos.
+  **Recomendación:** a), porque la preparación ya pone el sonido después de la última parada y su juicio ya está en la validación funcional del hito.
+  **Apoyo:** La preparación pone el sonido después de la última parada («Cómo se construye»), y las paradas solo juzgan el parecido con las imágenes, los controles y si se juega con gusto. C4, C5 y C20 dicen que el sonido se juzga en las paradas.
+  **Depende de:** ninguno
+  **Decidido por:** sin-decidir
+  **Estado:** de-pedro
+- **V1-R-33** · `docs/diseno.md` § Aspecto
+  **Clase:** contradice-pedro
+  **Bloqueante:** no
+  **Qué pasa:** El cambio C18 pide que las bandas laterales que sobran sean negras y que el fondo del juego cubra el hueco entero. El hueco mide 610 × 427 y la capa 4:3 ocupa aproximadamente 569 × 427, por lo que hay unos 41 px de diferencia. ¿Qué debe verse en esas bandas? Contexto: El hueco mide 610 × 427 (1,43) y la capa 4:3, unos 569 × 427, así que quedan unos 41 px. La contradicción viene de la propia preparación, y quien usa la web ve la diferencia.
+  **Cambio:** ¿Qué se ve en las bandas que sobran a los lados de la capa 4:3: negro o el fondo del juego?
+  **Opciones:**
+  - **a)** Bandas negras y fondo solo en la capa del juego. En C18 (cambios-hito-2.md), «El fondo del juego cubre el hueco entero» pasa a «El fondo del juego cubre la capa del juego entera; las bandas, negras» **Consecuencia:** Coincide con «Base de la web» y «Juegos». Los fondos, que son 4:3 (1024 × 768), se ven enteros y sin deformar, con dos franjas negras de unos 20 px.
+  - **b)** El fondo cubre el hueco entero, con las bandas incluidas, y el lienzo 4:3 va centrado encima **Consecuencia:** No hay franjas negras, pero la imagen 4:3 hay que recortarla o deformarla hasta 1,43. Cambian «Base de la web», «Juegos» y el primer criterio de T-01.
+  **Recomendación:** a), porque los fondos son 4:3 y la propia preparación dice que las bandas son negras («son pantalla»).
+  **Apoyo:** La preparación («El mueble») dice a la vez que las bandas quedan en negro y que el fondo del juego cubre el hueco entero, y C18 copia las dos frases. «Base de la web» y «Juegos» de hito-2.md solo ponen el fondo dentro del lienzo 4:3.
+  **Depende de:** ninguno
+  **Decidido por:** sin-decidir
+  **Estado:** de-pedro
+- **V1-R-34** · `docs/specs/hito-2.md` § Marcianos
+  **Clase:** mejora
+  **Bloqueante:** no
+  **Qué pasa:** T-13 puede detenerse al resolver un paso en el que el último enemigo muere y un disparo enemigo agota la última vida. «Oleadas» exige crear otra formación y «Fin» exige terminar. El orden afecta al estado final y a los sucesos que recibirá T-15.
+  **Cambio:** En docs/specs/hito-2.md, «Marcianos», al final de «Fin», añadiría: "Si en un mismo paso el juego termina y muere el último enemigo, cuentan todos los impactos y puntos de ese paso y manda el fin: no sale otra oleada ni su suceso." En docs/specs/hito-2.tareas.yaml, T-13, en el criterio del escudo, las vidas y el fin, antes de "(test)", añadiría: "; si en un paso coinciden el fin y la muerte del último enemigo, cuentan sus puntos y no llega otra oleada".
+  **Apoyo:** Regla 3: con una frase, la marca y los sucesos que recibe T-15 dejan de depender del orden en que se resuelve el paso. Reglas «Oleadas» y «Fin» de «Marcianos». Es la mejora 3 de 3 en esta vuelta.
+  **Depende de:** V1-R-05
+  **Decidido por:** sin-decidir
+  **Estado:** aparcado
+- **V1-R-35** · `docs/specs/hito-2.tareas.yaml` § T-15
+  **Clase:** no-converge
+  **Bloqueante:** no
+  **Qué pasa:** Se exige la línea de `V` en la ayuda de cada juego y del menú. T-01 solo define `?` sobre un juego para abrir la ayuda de ese juego. No hay una entrada definida para consultar una ayuda propia del menú, y «Récords» es una opción sobre la que no se abre ninguna.
+  **Cambio:** No hay una ayuda aparte del menú: `?` sobre un juego abre la ayuda de ese juego. En docs/specs/hito-2.md, «Sonido», cambiaría "con su línea en la ayuda de cada juego y del menú" por "con su línea en la ayuda de cada juego, la misma tanto si se abre desde el menú como desde la pausa". En docs/specs/hito-2.tareas.yaml, T-15, en el tercer criterio, cambiaría "en la ayuda de cada juego y del menú" por "en la ayuda de cada juego del catálogo, abierta desde el menú y desde la pausa".
+  **Apoyo:** «Base de la web» de hito-2.md («Menú»: `?` sobre un juego abre su ayuda) y «Flujo de la web y teclas» (C8: `?` abre la ayuda del juego señalado). Ninguna sección habla de otra ayuda del menú. Se simplifica el texto en vez de crear una pantalla nueva.
+  **Depende de:** V1-R-14, V1-R-23
+  **Decidido por:** sin-decidir
+  **Estado:** aparcado
 
 ## Resuelto
 
@@ -285,4 +396,21 @@
 
 ## Sin resolver
 
-Ninguno.
+- **V1-R-28** · `docs/specs/hito-2.md` § Fin de partida y récords
+  **Clase:** no-converge
+  **Bloqueante:** no
+  **Qué pasa:** La tabla de «Récords» reúne en Con datos las marcas visibles, el juego sin marcas y el catálogo vacío. Falta el estado Vacía y su transición al cambiar de un juego sin marcas a otro con marcas. T-06 tampoco exige comprobar ese cambio.
+  **Cambio:** No añadiría ningún estado. En docs/specs/hito-2.md, tras la tabla de «Récords», añadiría: "En Con datos, qué juego se enseña y si tiene marcas no es otro estado: `←` y `→` solo cambian el juego que se ve, y «Sin marcas» es lo que se ve de un juego sin marcas o con el catálogo vacío." En docs/specs/hito-2.tareas.yaml, T-06, al final del segundo criterio, antes de "(test `records`)", añadiría: "; con un catálogo de prueba, `←` y `→` pasan de un juego con «Sin marcas» a uno con marcas y vuelven, y con el catálogo vacío se ve «Sin marcas» y `←` y `→` no hacen nada".
+  **Apoyo:** La tabla de «Récords» de hito-2.md ya cubre esas transiciones (Con datos con «Sin marcas» y con el catálogo vacío). Regla 1: lo comprobable va en los criterios. Se simplifica en vez de añadir un estado.
+  **Depende de:** ninguno
+  **Decidido por:** sin-decidir
+  **Estado:** abierto
+- **V1-R-30** · `docs/specs/hito-2.tareas.yaml` § T-13
+  **Clase:** mejora
+  **Bloqueante:** no
+  **Qué pasa:** Ningún criterio comprueba los sucesos de Marcianos. T-15 comprueba el sonido que corresponde a un suceso recibido, pero podría pasar aunque el juego nunca emitiese disparo o explosión. Los otros tres juegos sí comprueban sus sucesos.
+  **Cambio:** En docs/specs/hito-2.tareas.yaml, T-13, al final del criterio del escudo, las vidas, el fin y la oleada, antes de "(test)", añadiría: "; disparo, explosión, impacto, vida perdida, oleada nueva y fin dan sus sucesos, uno por cada hecho que los provoca". T-13 se queda con 8 criterios.
+  **Apoyo:** Regla 3: evita que T-15 pase sin que Marcianos dé nunca sus sucesos. En «Marcianos» de hito-2.md están los sucesos, y «Sonido» los usa. T-07, T-09 y T-11 ya comprueban los suyos. Es la mejora 2 de 3 en esta vuelta.
+  **Depende de:** ninguno
+  **Decidido por:** sin-decidir
+  **Estado:** abierto
