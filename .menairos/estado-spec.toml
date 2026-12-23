@@ -14,8 +14,9 @@ resumen_previo = "Un único jugador anónimo; CU-01 a CU-09 (menú, teclas, juga
 motivo = "Hito 2 web: el jugador abre una dirección local, el menú web no tiene «Salir» (se cierra la pestaña), Desminado admite ratón y el sonido se silencia con V"
 
 [fase.3]
-estado = "cerrada"
-resumen = "Dentro: menú, serpiente/buscaminas/bloques (marcianos después), partida completa, top 10, ayuda de teclas, solo teclado; fuera: dificultad, iniciales, ratón, sonido, perfiles, remapeo, estadísticas, red y distribución; solo Linux/WSL, coste cero, sin red, textos en español, juegos originales, récords fuera del repo, lógica testable sin pantalla; criterios medibles (arranque <2 s en el equipo de Pedro, ≤3 teclas, récords persistentes y fichero dañado apartado)"
+estado = "pendiente"
+resumen_previo = "Dentro: menú, serpiente/buscaminas/bloques (marcianos después), partida completa, top 10, ayuda de teclas, solo teclado; fuera: dificultad, iniciales, ratón, sonido, perfiles, remapeo, estadísticas, red y distribución; solo Linux/WSL, coste cero, sin red, textos en español, juegos originales, récords fuera del repo, lógica testable sin pantalla; criterios medibles (arranque <2 s en el equipo de Pedro, ≤3 teclas, récords persistentes y fichero dañado apartado)"
+motivo = "Hito 2 web: entran web local, marcianos, ratón en Desminado y sonido; siguen fuera dificultad, iniciales, perfiles, cambio de teclas, móvil, juego en línea y publicación en internet"
 
 [fase.4]
 estado = "cerrada"
@@ -37,7 +38,7 @@ motivo = "especificar el hito 2"
 [fase.8]
 estado = "a_revisar"
 resumen = "Hito 1 «Tres clásicos con récords»: 8 tareas (T-01 y T-04 delicadas, T-02 crítica); la pantalla de juego es una tabla de estados (en marcha, detenida, terminada) con poner al día y fin como pasos, que T-04 recorre con un test parametrizado (temporizador pausado en los tests de teclas); si poner al día termina el juego, manda el fin; con «Agranda la terminal» no responde ninguna tecla; decisiones hasta V2 R-35 anotadas; informe sin abiertos"
-por = [2, 7]
+por = [2, 3, 7]
 
 [hito.1]
 aprobado = "2026-12-18"
