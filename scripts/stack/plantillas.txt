@@ -2,3 +2,4 @@
 # Cada línea: una plantilla de lenguaje y lo que es suyo, primero las
 # extensiones (.x) y después las carpetas (x/). Lo lee scripts/n1.sh.
 python-uv .py .pyi src/ tests/
+typescript-node .ts .tsx .mts .cts .js .jsx .mjs .cjs web/

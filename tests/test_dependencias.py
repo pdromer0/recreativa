@@ -1,4 +1,4 @@
-"""Las dependencias directas son exactamente las del ADR 0001 (T-01).
+"""Las dependencias directas de Python son exactamente las de los ADR 0001 y 0002.
 
 La lista va escrita aquí y no se lee de `docs/diseno.md`, que es texto para personas.
 Una tarea que añada una dependencia cambia esta lista, y se ve en el PR.
@@ -15,13 +15,22 @@ import pytest
 
 PYPROJECT = Path(__file__).resolve().parents[1] / "pyproject.toml"
 
-EJECUCION = frozenset({"textual"})
-"""De ejecución (ADR 0001)."""
+EJECUCION = frozenset({"textual", "starlette", "uvicorn"})
+"""De ejecución: Textual (ADR 0001) y, para la web, Starlette y uvicorn (ADR 0002)."""
 
 DESARROLLO = frozenset(
-    {"pytest", "pytest-timeout", "ruff", "pyright", "pre-commit", "pytest-asyncio"}
+    {
+        "pytest",
+        "pytest-timeout",
+        "ruff",
+        "pyright",
+        "pre-commit",
+        "pytest-asyncio",
+        "httpx",
+    }
 )
-"""De desarrollo (ADR 0001): las de la plantilla `python-uv` y `pytest-asyncio`."""
+"""De desarrollo: las de la plantilla `python-uv`, `pytest-asyncio` (ADR 0001) y
+`httpx`, que pide el `TestClient` de Starlette (ADR 0002)."""
 
 
 def normalizar(requisito: str) -> str:
@@ -66,7 +75,7 @@ def diferencias(pyproject: Path) -> list[str]:
     return errores
 
 
-def test_las_dependencias_son_las_del_adr() -> None:
+def test_las_dependencias_son_las_de_los_adr() -> None:
     assert diferencias(PYPROJECT) == []
 
 
@@ -74,6 +83,10 @@ def test_las_dependencias_son_las_del_adr() -> None:
     ("requisito", "nombre"),
     [
         ("textual>=8.2.8,<9", "textual"),
+        ("starlette>=1.10.0,<2", "starlette"),
+        ("uvicorn>=0.57.0,<1", "uvicorn"),
+        ("uvicorn[standard]>=0.57.0,<1", "uvicorn"),
+        ("httpx>=0.29.0,<1", "httpx"),
         ("pyright[nodejs]>=1.1.414", "pyright"),
         ("pytest-asyncio>=1.5.0,<2", "pytest-asyncio"),
         ("Pytest_Asyncio>=1", "pytest-asyncio"),
@@ -89,10 +102,10 @@ def test_normaliza_el_nombre(requisito: str, nombre: str) -> None:
 PYPROJECT_BUENO = """
 [project]
 name = "x"
-dependencies = ["Textual>=8"]
+dependencies = ["Textual>=8", "starlette>=1.10", "Uvicorn>=0.57"]
 
 [dependency-groups]
-dev = ["pytest>=9", "pytest_timeout", "ruff", "pyright[nodejs]", "pre-commit"]
+dev = ["pytest>=9", "pytest_timeout", "ruff", "pyright[nodejs]", "pre-commit", "httpx"]
 test = ["pytest-asyncio<2", {include-group = "dev"}]
 """
 
@@ -114,7 +127,22 @@ def test_un_pyproject_con_las_permitidas_pasa(tmp_path: Path) -> None:
             ('"Textual>=8"', '"Textual>=8", "requests"'),
             ["sobra de ejecución: requests"],
         ),
-        (('"Textual>=8"', ""), ["falta de ejecución: textual"]),
+        (('"Textual>=8", ', ""), ["falta de ejecución: textual"]),
+        (('"starlette>=1.10", ', ""), ["falta de ejecución: starlette"]),
+        (('"Uvicorn>=0.57"', ""), ["falta de ejecución: uvicorn"]),
+        (
+            ('"Uvicorn>=0.57"', '"Uvicorn[standard]", "uvloop"'),
+            ["sobra de ejecución: uvloop"],
+        ),
+        ((', "httpx"', ""), ["falta de desarrollo: httpx"]),
+        (
+            ('"pytest-asyncio<2"', '"pytest-asyncio<2", "starlette"'),
+            ["sobra de desarrollo: starlette"],
+        ),
+        (
+            ('"pytest>=9"', '"pytest>=9", "uvicorn"'),
+            ["sobra de desarrollo: uvicorn"],
+        ),
         (('"ruff", ', ""), ["falta de desarrollo: ruff"]),
         (('"ruff"', '"ruff", "black"'), ["sobra de desarrollo: black"]),
         (

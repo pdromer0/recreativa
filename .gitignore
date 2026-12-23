@@ -9,3 +9,12 @@ __pycache__/
 dist/
 build/
 *.egg-info/
+
+node_modules/
+web/dist/
+.react-router/
+*.tsbuildinfo
+*.local
+.env.*
+!.env.example
+.envrc
