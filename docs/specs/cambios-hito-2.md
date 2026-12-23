@@ -50,7 +50,7 @@ Lo que dirá.
 ## C1 · Modificado
 
 - **Sección:** `docs/producto.md#usuarios`
-- **Estado:** propuesto
+- **Estado:** fusionado
 
 **Antes:**
 
@@ -89,7 +89,7 @@ Necesita:
 ## C2 · Modificado
 
 - **Sección:** `docs/producto.md#casos-de-uso`
-- **Estado:** propuesto
+- **Estado:** fusionado
 
 **Antes:**
 
@@ -184,7 +184,7 @@ Casos:
 ## C3 · Modificado
 
 - **Sección:** `docs/producto.md#alcance`
-- **Estado:** propuesto
+- **Estado:** fusionado
 
 **Antes:**
 
@@ -259,7 +259,7 @@ Queda fuera:
 ## C4 · Modificado
 
 - **Sección:** `docs/producto.md#restricciones`
-- **Estado:** propuesto
+- **Estado:** fusionado
 
 **Antes:**
 
@@ -308,7 +308,7 @@ Queda fuera:
 ## C5 · Modificado
 
 - **Sección:** `docs/producto.md#criterios-de-éxito`
-- **Estado:** propuesto
+- **Estado:** fusionado
 
 **Antes:**
 
@@ -355,7 +355,7 @@ Queda fuera:
 ## C6 · Modificado
 
 - **Sección:** `docs/diseno.md#stack`
-- **Estado:** propuesto
+- **Estado:** fusionado
 
 **Antes:**
 
@@ -458,7 +458,7 @@ declaran Python 3.14 en PyPI.
 ## C7 · Modificado
 
 - **Sección:** `docs/diseno.md#coste`
-- **Estado:** propuesto
+- **Estado:** fusionado
 
 **Antes:**
 
@@ -492,7 +492,7 @@ declaran Python 3.14 en PyPI.
 ## C8 · Modificado
 
 - **Sección:** `docs/diseno.md#arquitectura`
-- **Estado:** propuesto
+- **Estado:** fusionado
 
 **Antes:**
 
@@ -929,7 +929,7 @@ Resumen para las sesiones automáticas, que no pueden leer la documentación de 
 ## C9 · Modificado
 
 - **Sección:** `docs/diseno.md#catálogo-catalogopy`
-- **Estado:** propuesto
+- **Estado:** fusionado
 
 **Antes:**
 
@@ -958,7 +958,7 @@ Resumen para las sesiones automáticas, que no pueden leer la documentación de 
 ## C10 · Añadido
 
 - **Sección:** `docs/diseno.md#web-y-back-dónde-está-cada-cosa`
-- **Estado:** propuesto
+- **Estado:** fusionado
 - **Dentro de:** `docs/diseno.md#componentes`
 
 **Después:**
@@ -977,7 +977,7 @@ juego compartidos por el front, el back y la base de datos son `serpiente` (Víb
 ## C11 · Añadido
 
 - **Sección:** `docs/diseno.md#web--reglas-de-los-juegos`
-- **Estado:** propuesto
+- **Estado:** fusionado
 - **Dentro de:** `docs/diseno.md#componentes`
 
 **Después:**
@@ -1002,7 +1002,7 @@ juego compartidos por el front, el back y la base de datos son `serpiente` (Víb
 ## C12 · Añadido
 
 - **Sección:** `docs/diseno.md#web--motor-de-partida`
-- **Estado:** propuesto
+- **Estado:** fusionado
 - **Dentro de:** `docs/diseno.md#componentes`
 
 **Después:**
@@ -1023,7 +1023,7 @@ juego compartidos por el front, el back y la base de datos son `serpiente` (Víb
 ## C13 · Añadido
 
 - **Sección:** `docs/diseno.md#web--páginas-y-mueble`
-- **Estado:** propuesto
+- **Estado:** fusionado
 - **Dentro de:** `docs/diseno.md#componentes`
 
 **Después:**
@@ -1043,7 +1043,7 @@ juego compartidos por el front, el back y la base de datos son `serpiente` (Víb
 ## C14 · Añadido
 
 - **Sección:** `docs/diseno.md#web--dibujo`
-- **Estado:** propuesto
+- **Estado:** fusionado
 - **Dentro de:** `docs/diseno.md#componentes`
 
 **Después:**
@@ -1063,7 +1063,7 @@ juego compartidos por el front, el back y la base de datos son `serpiente` (Víb
 ## C15 · Añadido
 
 - **Sección:** `docs/diseno.md#web--sonido`
-- **Estado:** propuesto
+- **Estado:** fusionado
 - **Dentro de:** `docs/diseno.md#componentes`
 
 **Después:**
@@ -1081,7 +1081,7 @@ juego compartidos por el front, el back y la base de datos son `serpiente` (Víb
 ## C16 · Añadido
 
 - **Sección:** `docs/diseno.md#back--servidor-y-almacén-de-récords`
-- **Estado:** propuesto
+- **Estado:** fusionado
 - **Dentro de:** `docs/diseno.md#componentes`
 
 **Después:**
@@ -1101,7 +1101,7 @@ juego compartidos por el front, el back y la base de datos son `serpiente` (Víb
 ## C17 · Añadido
 
 - **Sección:** `docs/diseno.md#contrato-de-la-api`
-- **Estado:** propuesto
+- **Estado:** fusionado
 - **Dentro de:** `docs/diseno.md#componentes`
 
 **Después:**
@@ -1196,7 +1196,7 @@ fichero y esta sección en el mismo PR.
 ## C18 · Añadido
 
 - **Sección:** `docs/diseno.md#aspecto`
-- **Estado:** propuesto
+- **Estado:** fusionado
 - **Dentro de:** `docs/diseno.md#componentes`
 
 **Después:**
@@ -1235,7 +1235,7 @@ Lo que ve el usuario en todas las páginas. El de cada juego (paletas, sprites y
 ## C19 · Modificado
 
 - **Sección:** `docs/diseno.md#datos`
-- **Estado:** propuesto
+- **Estado:** fusionado
 
 **Antes:**
 
@@ -1379,7 +1379,7 @@ Solo se guardan los récords.
 ## C20 · Modificado
 
 - **Sección:** `docs/diseno.md#riesgos`
-- **Estado:** propuesto
+- **Estado:** fusionado
 
 **Antes:**
 
@@ -1426,7 +1426,7 @@ Solo se guardan los récords.
 ## C21 · Modificado
 
 - **Sección:** `docs/diseno.md#entornos`
-- **Estado:** propuesto
+- **Estado:** fusionado
 
 **Antes:**
 
