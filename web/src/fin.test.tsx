@@ -379,7 +379,10 @@ describe("las respuestas, estando en Con puesto, Sin puesto o No guardada: se ig
       abrir(SERPIENTE);
       terminar({ marca: 42 });
       pulsar("r");
+      expect(estado()).toBe("en-marcha");
+      // La petición de la partida abandonada es la primera pendiente; la de la nueva, la segunda.
       await llegar();
+      expect(api.peticiones()).toBe(esperado === "sin-puesto" ? 1 : 2);
       expect(estadoFin()).toBe(esperado);
       const antes = ventana().textContent;
       const peticiones = api.peticiones();

@@ -64,11 +64,12 @@ export function ponerDobleDeApi(): DobleDeApi {
   };
   vi.stubGlobal("fetch", doble);
   const siguiente = (cual = 0): Pendiente => {
-    const [pendiente] = pendientes.splice(cual, 1);
-    if (!pendiente) {
-      throw new Error("El doble de la API no tiene ninguna petición pendiente");
+    if (!Number.isInteger(cual) || cual < 0 || cual >= pendientes.length) {
+      throw new Error(
+        `El doble de la API no tiene la petición pendiente ${cual} (hay ${pendientes.length})`,
+      );
     }
-    return pendiente;
+    return pendientes.splice(cual, 1)[0] as Pendiente;
   };
   return {
     peticiones: () => hechas.length,
