@@ -46,6 +46,37 @@ function contraste(uno: string, otro: string): number {
   return ((claro ?? 0) + 0.05) / ((oscuro ?? 0) + 0.05);
 }
 
+/** Cada texto de la pantalla (la capa del juego) contrasta 4,5:1 o más con su fondo. */
+async function comprobarContrastes(page: Page, donde: string): Promise<string[]> {
+  const textos = await page.getByTestId("capa").evaluate((capa) => {
+    const fondoDe = (inicio: Element) => {
+      for (let el: Element | null = inicio; el; el = el.parentElement) {
+        const fondo = getComputedStyle(el).backgroundColor;
+        if (!/^rgba\(.*, 0\)$/.test(fondo) && fondo !== "transparent") {
+          return fondo;
+        }
+      }
+      return "rgb(0, 0, 0)";
+    };
+    return [...capa.querySelectorAll("*")]
+      .filter((el) =>
+        [...el.childNodes].some(
+          (nodo) => nodo.nodeType === Node.TEXT_NODE && nodo.textContent?.trim(),
+        ),
+      )
+      .map((el) => ({
+        texto: el.textContent ?? "",
+        color: getComputedStyle(el).color,
+        fondo: fondoDe(el),
+      }));
+  });
+  expect(textos.length, donde).toBeGreaterThan(0);
+  for (const { texto, color, fondo } of textos) {
+    expect(contraste(color, fondo), `${donde}: «${texto}»`).toBeGreaterThanOrEqual(4.5);
+  }
+  return textos.map((texto) => texto.color);
+}
+
 test("el mueble encaja a cada tamaño, con el lienzo nítido y el aviso de ventana pequeña", async ({
   page,
 }) => {
@@ -130,64 +161,50 @@ test("el menú se usa con teclado, con el foco visible, buen contraste, joystick
   await page.evaluate(() => document.fonts.ready);
 
   // Tab y Mayús+Tab recorren las opciones con un recuadro de 2 px que contrasta 3:1 con el fondo.
-  // Al abrir, el foco está en la primera opción, la señalada.
-  await expect(opciones.first()).toBeFocused();
-  for (let i = 1; i < esperadas.length; i++) {
-    await page.keyboard.press("Tab");
-    await expect(opciones.nth(i)).toBeFocused();
-  }
-  for (let i = esperadas.length - 2; i >= 0; i--) {
-    await page.keyboard.press("Shift+Tab");
-    await expect(opciones.nth(i)).toBeFocused();
-  }
-  const foco = await opciones.first().evaluate((opcion) => {
-    const estilo = getComputedStyle(opcion);
-    let fondo = "rgba(0, 0, 0, 0)";
-    for (let el = opcion.parentElement; el; el = el.parentElement) {
-      fondo = getComputedStyle(el).backgroundColor;
-      if (!/^rgba\(.*, 0\)$/.test(fondo) && fondo !== "transparent") {
-        break;
-      }
-    }
-    return {
-      estilo: estilo.outlineStyle,
-      ancho: Number.parseFloat(estilo.outlineWidth),
-      color: estilo.outlineColor,
-      fondo,
-    };
-  });
-  expect(foco.estilo).toBe("solid");
-  expect(foco.ancho).toBeGreaterThanOrEqual(2);
-  expect(contraste(foco.color, foco.fondo)).toBeGreaterThanOrEqual(3);
-
-  // El texto de la pantalla y el dorado contrastan 4,5:1 con su fondo.
-  const textos = await page.getByTestId("capa").evaluate((capa) => {
-    const fondoDe = (inicio: Element) => {
-      for (let el: Element | null = inicio; el; el = el.parentElement) {
-        const fondo = getComputedStyle(el).backgroundColor;
+  // Al abrir, el foco está en la primera opción, la señalada. Un clic en la marquesina (antes del
+  // menú y sin foco) lo quita, para que también con una sola opción la recorran Tab y Mayús+Tab.
+  const recuadroDelFoco = async (indice: number) => {
+    const opcion = opciones.nth(indice);
+    await expect(opcion).toBeFocused();
+    const foco = await opcion.evaluate((elemento) => {
+      const estilo = getComputedStyle(elemento);
+      let fondo = "rgba(0, 0, 0, 0)";
+      for (let el = elemento.parentElement; el; el = el.parentElement) {
+        fondo = getComputedStyle(el).backgroundColor;
         if (!/^rgba\(.*, 0\)$/.test(fondo) && fondo !== "transparent") {
-          return fondo;
+          break;
         }
       }
-      return "rgb(0, 0, 0)";
-    };
-    return [...capa.querySelectorAll("*")]
-      .filter((el) =>
-        [...el.childNodes].some(
-          (nodo) => nodo.nodeType === Node.TEXT_NODE && nodo.textContent?.trim(),
-        ),
-      )
-      .map((el) => ({
-        texto: el.textContent ?? "",
-        color: getComputedStyle(el).color,
-        fondo: fondoDe(el),
-      }));
-  });
-  expect(textos.length).toBeGreaterThan(0);
-  for (const { texto, color, fondo } of textos) {
-    expect(contraste(color, fondo), `«${texto}»`).toBeGreaterThanOrEqual(4.5);
+      return {
+        estilo: estilo.outlineStyle,
+        ancho: Number.parseFloat(estilo.outlineWidth),
+        color: estilo.outlineColor,
+        fondo,
+      };
+    });
+    const donde = `foco en «${esperadas[indice]}»`;
+    expect(foco.estilo, donde).toBe("solid");
+    expect(foco.ancho, donde).toBeGreaterThanOrEqual(2);
+    expect(contraste(foco.color, foco.fondo), donde).toBeGreaterThanOrEqual(3);
+  };
+  await expect(opciones.first()).toBeFocused();
+  await page.getByRole("heading", { level: 1 }).click();
+  await expect(opciones.first()).not.toBeFocused();
+  for (let i = 0; i < esperadas.length; i++) {
+    await page.keyboard.press("Tab");
+    await recuadroDelFoco(i);
   }
-  expect(textos.map((texto) => texto.color)).toContain("rgb(248, 198, 74)");
+  // Tras la última, Tab sale del menú y Mayús+Tab vuelve a ella y sube hasta la primera.
+  await page.keyboard.press("Tab");
+  await expect(opciones.last()).not.toBeFocused();
+  for (let i = esperadas.length - 1; i >= 0; i--) {
+    await page.keyboard.press("Shift+Tab");
+    await recuadroDelFoco(i);
+  }
+
+  // El texto de la pantalla y el dorado contrastan 4,5:1 con su fondo.
+  const colores = await comprobarContrastes(page, "menú");
+  expect(colores).toContain("rgb(248, 198, 74)");
   expect(contraste("#F8C64A", "#000000")).toBeGreaterThanOrEqual(4.5);
   // La marquesina: #212122 sobre la crema #FEF4D9 del mueble.
   await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("color", "rgb(33, 33, 34)");
@@ -205,6 +222,29 @@ test("el menú se usa con teclado, con el foco visible, buen contraste, joystick
   await expect(palanca).toBeHidden();
 
   await captura(page, "menu");
+
+  // Lo demás que hay en la pantalla también contrasta: la ayuda del primer juego del catálogo (si
+  // ya hay uno), «Récords» y el aviso «Agranda la ventana».
+  await expect(opciones.first()).toBeFocused();
+  for (const juego of CATALOGO.slice(0, 1)) {
+    await page.keyboard.press("?");
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await comprobarContrastes(page, `ayuda de ${juego.nombre}`);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  }
+  for (let i = 1; i < esperadas.length; i++) {
+    await page.keyboard.press("ArrowDown");
+  }
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/records$/);
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText("Récords");
+  await comprobarContrastes(page, "Récords");
+  await page.setViewportSize({ width: 600, height: 500 });
+  await expect(page.getByRole("alert")).toHaveText("Agranda la ventana");
+  await comprobarContrastes(page, "Agranda la ventana");
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await expect(page.getByRole("alert")).toHaveCount(0);
 
   // El efecto CRT parpadea, salvo con `prefers-reduced-motion: reduce`.
   const animacion = () =>
