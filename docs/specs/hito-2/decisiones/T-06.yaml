@@ -1,0 +1,73 @@
+tarea: T-06
+decisiones:
+  - id: T-06-D1
+    decision: "El estado de la página «Récords» es de cada visita (un useReducer en records.tsx), no de la raíz como el aviso del menú: cada vez que se abre nace en Cargando y pide los datos. «Abrir la página» no es un evento de la tabla (records.ts: transicionRecords con llegan, falla, reintentar, anterior y siguiente); las celdas «Se abre la página» de Con datos y Con error se cumplen porque abrir siempre pide y pasa a Cargando, y la de Cargando (se ignora), porque una visita nueva nunca la hereda a medias."
+    motivo: "La tabla de hito-2.md dice que abrir la página desde Con datos o Con error pide los datos y pasa a Cargando, y lo que se ve es lo mismo con un estado por visita; un almacén en la raíz (como T-01 hizo con el aviso, que sí dura toda la sesión) añadiría un contexto y un proveedor sin cambiar nada de lo que ve el usuario."
+    alternativas:
+      - "Un almacén en la raíz como el del aviso, con el evento «abrir» y un estado inicial ficticio."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es organización interna del front; la tabla de estados y lo que se ve no cambian, y los tests recorren la tabla entera y la apertura desde cada estado."
+
+  - id: T-06-D2
+    decision: "En Cargando la página no enseña texto de estado (ni «Cargando…»): solo el título «Récords» y la línea «Esc: menú»."
+    motivo: "La tabla dice qué enseña con las tablas (el primer juego) y con el fallo (el aviso y «Reintentar»), pero no qué se ve mientras llegan: un texto nuevo sería inventar una cadena, como T-05-D6 con Guardando. La respuesta tarda lo que tarde el servidor local y Esc vale desde el primer momento."
+    alternativas:
+      - "Enseñar «Cargando…» mientras llega la respuesta."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Lo contrario habría añadido una cadena que la especificación no pide; se cambia con una línea si Pedro la quiere."
+
+  - id: T-06-D3
+    decision: "La respuesta de una petición que sobra no se descarta con un contador: la tabla de estados ya la ignora fuera de Cargando, y la de una visita cerrada llega a una página desmontada. Se probó un contador de peticiones y su versión incorrecta no hacía fallar ningún test, así que se quitó."
+    motivo: "En una misma visita solo hay una petición en vuelo (Reintentar solo está en Con error, cuando la anterior ya acabó, también a los 5 s porque el cliente la aborta), así que no hay respuestas que se pisen. Menos código y sin guardas que ningún test pueda ejercer."
+    alternativas:
+      - "Mantener el contador como defensa (lo que hace el motor con las partidas, T-05-D4, donde sí hay peticiones que sobreviven al reinicio)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "No cambia el comportamiento y el test «salir y volver» sigue comprobando que la respuesta vieja no pisa la nueva."
+
+  - id: T-06-D4
+    decision: "Enter reintenta con un keydown de window (sin autorrepetición y solo en Con error), como el menú; el botón «Reintentar» tiene su onClick para el ratón (sin efecto con la ventana pequeña) y recibe el foco al aparecer el error. Con Ctrl, Alt o Meta no se atiende ninguna tecla."
+    motivo: "La celda dice «Enter en Reintentar». Con el foco en el botón, Enter lo pulsaría de todos modos; el manejador de window, con preventDefault, hace que valga también si el foco se perdió y evita pulsarlo dos veces. Es el patrón del menú (Enter y clic con guarda de ventana pequeña)."
+    alternativas:
+      - "Solo el botón nativo (Enter funciona únicamente con el foco en él)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Sigue el patrón ya aprobado del menú y no cambia ninguna cadena."
+
+  - id: T-06-D5
+    decision: "La fecha DD/MM/AAAA la da formatearFecha(fecha) en marcas.ts, con la forma AAAA-MM-DD del contrato; si una fecha no tiene esa forma se enseña tal cual, sin cambiarla ni rechazar la respuesta."
+    motivo: "El cliente de T-05 solo exige que la fecha sea texto, y el contrato la garantiza con esa forma; inventar o descartar una fecha rara escondería un fallo del back, y rechazarla obligaría a cambiar el cliente y sus tests, que no son de esta tarea."
+    alternativas:
+      - "Hacer fallar la carga si la fecha no tiene la forma (cambia el cliente y su test)."
+      - "Enseñar una fecha vacía o «--/--/----»."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Con las respuestas del contrato las alternativas se ven igual; el contrato no define fechas rotas."
+
+  - id: T-06-D6
+    decision: "Con datos enseña siempre el título «Récords» (h2) y, debajo, el nombre del juego (h3) y su tabla de puesto, marca y fecha, o «Sin marcas»; con el catálogo vacío, solo «Sin marcas». Las líneas de teclas son «Esc: menú» (Cargando y sin juegos), «← →: otro juego · Esc: menú» (Con datos con algún juego) y «Enter: reintentar · Esc: menú» (Con error). Las tres cadenas son nuevas."
+    motivo: "La marquesina dice «Recreativa» en esta página, y el test de navegador del mueble ya espera el h2 «Récords»; la spec pide el nombre del juego y sus marcas pero no la línea de teclas, que hace falta como en la partida y la ventana de fin (T-05)."
+    alternativas:
+      - "Sin la línea de teclas."
+      - "El nombre del juego como único título."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Son textos de ayuda sin consecuencias para el contrato ni el comportamiento."
+
+  - id: T-06-D7
+    decision: "El test de navegador del mueble que ya visitaba «Récords» no cambia; no se añade otro test de navegador. El menú.test cambia a qué página sale para contar las peticiones del aviso (a la de un juego, que no pide nada, y no a «Récords», que ahora pide sus tablas). Que las 10 marcas caben en la pantalla del mueble lo comprueba T-07 (su criterio de navegador), cuando el catálogo real deja ver marcas."
+    motivo: "Los tests de navegador son de humo (como mucho cinco flujos) y el catálogo real sigue vacío hasta T-07; el criterio de T-06 pide solo el test records de Vitest. El menú.test contaba peticiones del doble de la API y «Récords» ahora hace una, así que salir por ahí cambiaba la cuenta sin que cambiara el aviso."
+    alternativas:
+      - "Contar las peticiones del aviso restando las de «Récords»."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es solo cómo se prueba; el comportamiento del menú no cambia."
