@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "tramos": [
+    {
+      "origen": "crear-spec",
+      "bloque": "reabiertas",
+      "presentado": "2026-12-23T11:41:39Z",
+      "respondido": "2026-12-23T11:47:44Z"
+    },
+    {
+      "origen": "crear-spec",
+      "bloque": "tecnico-b",
+      "presentado": "2026-12-23T11:56:48Z",
+      "respondido": "2026-12-23T12:09:38Z"
+    },
+    {
+      "origen": "validar-spec",
+      "bloque": "informe-V1",
+      "presentado": "2026-12-23T12:55:01Z",
+      "respondido": "2026-12-23T12:58:39Z"
+    }
+  ],
+  "revocados": [],
+  "preguntas": [
+    "V1-R-13",
+    "V1-R-14",
+    "V1-R-15",
+    "V1-R-16",
+    "V1-R-23",
+    "V1-R-32",
+    "V1-R-33"
+  ],
+  "escaladas": [
+    "V1-R-23"
+  ]
+}

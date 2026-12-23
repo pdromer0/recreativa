@@ -1,6 +1,8 @@
 # Lo escribe «menairos spec»: no se edita a mano.
 version = 1
 fase_actual = 9
+hito_actual = 2
+diff_desde = 2
 
 [fase.1]
 estado = "cerrada"
@@ -8,32 +10,35 @@ resumen = "Plataforma local y sin conexión de juegos clásicos propios (serpien
 
 [fase.2]
 estado = "cerrada"
-resumen = "Un único jugador anónimo; CU-01 a CU-09 (menú, teclas, jugar, pausa con tablero tapado, reiniciar, salir al menú, fin de partida con puesto, récords, salir); top 10 con fecha por juego, empate a favor de la más antigua, partidas abandonadas no cuentan, buscaminas puntúa tiempo solo si gana, configuración fija"
+resumen = "Web local: el jugador abre la dirección local en su navegador; CU-01 a CU-10 (CU-09 dejar de jugar cerrando la pestaña, sin «Salir»; CU-10 quitar el sonido con V, recordado en el navegador); ratón en Desminado; pausa sola al perder el foco o con la ventana pequeña; mismas reglas de marca, récords y partidas que no cuentan"
 
 [fase.3]
 estado = "cerrada"
-resumen = "Dentro: menú, serpiente/buscaminas/bloques (marcianos después), partida completa, top 10, ayuda de teclas, solo teclado; fuera: dificultad, iniciales, ratón, sonido, perfiles, remapeo, estadísticas, red y distribución; solo Linux/WSL, coste cero, sin red, textos en español, juegos originales, récords fuera del repo, lógica testable sin pantalla; criterios medibles (arranque <2 s en el equipo de Pedro, ≤3 teclas, récords persistentes y fichero dañado apartado)"
+resumen = "Entran web local con mueble de recreativa, Víbora, Desminado y Derrumbe (reglas del hito 1) y Marcianos, ratón en Desminado y sonido que se quita con V; la terminal del hito 1 queda congelada con sus récords; fuera dificultad, iniciales, perfiles, cambio de teclas, estadísticas, móvil, música, ratón fuera de Desminado, juego en línea y publicación; Chrome y Edge de escritorio, ventana de 640×540 como mínimo, sin internet y solo en local; éxito: 3 teclas hasta jugar, récords tras reiniciar el servidor, base ausente o dañada tratada, aviso sin poder guardar y juicio de Pedro en las paradas; ratón y sonido salen de abiertas.md"
 
 [fase.4]
 estado = "cerrada"
-resumen = "Python 3.14 + uv + Textual (>=8.2.8,<9) en la terminal; reglas en Python puro sin Textual y pantalla aparte (reversibilidad media); plantillas base y python-uv; dev pytest-asyncio (>=1.5.0,<2) con asyncio_mode=auto, sin snapshots; dependencias en uv.lock instaladas al preparar el entorno; coste cero; teclas mantenidas a revisar antes de marcianos (ADR 0001)"
+resumen = "Plantillas base, python-uv y typescript-node; front React 19.3.1 con React Router 8.5.4 en modo SPA y fuente Press Start 2P de npm; back Starlette 1.10.0 con uvicorn 0.57.0 y SQLite de la biblioteca estándar; lista exacta de dependencias de npm y PyPI con versión, licencia y fecha (consultadas el 2026-12-23, al menos 7 días publicadas), instaladas en el PR de Pedro del hito 0, sin tareas que añadan dependencias; coste cero (ADR 0002)"
 
 [fase.5]
 estado = "cerrada"
-resumen = "Dos capas: reglas puras (interfaz Juego con semilla, acciones lógicas, avanzar(segundos), tablero neutro; tabla top 10) y pantalla Textual (menú, récords, juego, superpuestas pausa/confirmar S-N/ayuda/fin R-Esc) con temporizador pausado y tablero tapado bajo cualquier superpuesta; teclas comunes y propias fijadas, teclas por defecto de Textual desactivadas; récords JSON versión 1 en XDG (RECREATIVA_RECORDS), una sola ventana: se lee solo al arrancar y cada guardado escribe toda la memoria de forma atómica, sin releer (gana el último que guarda, limitación conocida); dañado apartado con -2, -3…; ilegible o no apartable: la sesión no escribe y lo avisa; resumen de la API de Textual; 8 riesgos"
+resumen = "Web: reglas puras en TypeScript (semilla, acciones lógicas, avanzar, escena neutra, sucesos para el sonido), motor de partida con reloj inyectado y tabla de estados en hito-2.md, páginas en el mueble (/, /juego/…, /records), lienzo 320×240 con sprites en código y CRT, sonido con Web Audio; back Starlette solo en 127.0.0.1 que sirve build/client (index.html para las rutas de la web) y la API; contrato GET y POST /api/records con Host, Origin y Sec-Fetch-Site locales, POST con Origin obligatoria y JSON, 404 en JSON para otras rutas de /api, ejemplos compartidos en contrato/ para los tests del back y los datos de prueba del front; aspecto del mueble con sus colores, hueco medido, Press Start 2P, oscuro y contraste AA; récords en records.sqlite3 (XDG, RECREATIVA_BD), 10 por juego, dañada apartada, sin escribir si no se puede leer, marca que no se puede escribir se pierde con aviso; riesgos web y de la terminal"
 
 [fase.6]
 estado = "cerrada"
-resumen = "Desarrollo en WSL2 Ubuntu 24.04 con uv y Python 3.14; CI y sesiones automáticas en GitHub Actions sin red; ejecución con uv run recreativa; repo pdromer0/recreativa público; modo automatico; revisores spec codex y PR claude; esfuerzo high como máximo; módulos orquestador y auto_merge en piloto (solo informan); código en español sin tildes ni ñ en identificadores, salvo nombres impuestos por Textual, Python o pytest"
+resumen = "Desarrollo en WSL2 con uv, Python 3.14 y Node 26; navegador de Windows contra el servidor de WSL por localhost (modo NAT, comprobado el 2026-12-23; nunca 0.0.0.0); CI y sesiones automáticas en Actions con las tres plantillas, sin red, con dominios de documentación de React, React Router, Testing Library, Starlette, uvicorn y Python; tarea de sonido en la nube de Claude Code; ejecución con npm run build y uv run recreativa-web en localhost:8765; repo público, modo automatico con paradas y sonido en manual; código en español sin tildes, salvo nombres impuestos por las herramientas"
 
 [fase.7]
 estado = "cerrada"
-resumen = "Hito 0 entorno; hito 1 «Tres clásicos con récords»: plataforma + serpiente, buscaminas y bloques en 8 tareas como máximo (récords crítica), demo con 4 ✅ y 7 👁; hito 2 «Marcianos»: primero decisión escrita sobre teclas mantenidas, después marcianos; mejoras (dificultad, iniciales, ratón, sonido) en abiertas.md, sin hito, se deciden al cerrar el hito 1; el almacén del hito 1 es de una sola ventana (lee solo al arrancar)"
+resumen = "Hito 2 «Web y Marcianos» reescrito en hitos.md (vista general, objetivo, contenido en 16 tareas en el orden de construcción, criterios de salida con el PR de Pedro del hito 0 y la terminal intacta, demo con 4 ✅ y 6 👁); mejoras que siguen fuera: dificultad e iniciales"
 
 [fase.8]
 estado = "cerrada"
-resumen = "Hito 1 «Tres clásicos con récords»: 8 tareas (T-01 y T-04 delicadas, T-02 crítica); la pantalla de juego es una tabla de estados (en marcha, detenida, terminada) con poner al día y fin como pasos, que T-04 recorre con un test parametrizado (temporizador pausado en los tests de teclas); si poner al día termina el juego, manda el fin; con «Agranda la terminal» no responde ninguna tecla; decisiones hasta V2 R-35 anotadas; informe sin abiertos"
+resumen = "Hito 2 «Web y Marcianos»: 12 tareas de desarrollo y 4 paradas manuales (T-08, T-10, T-12, T-14, juzgadas por Pedro, con todas las posteriores dependiendo de ellas); T-04 récords del back crítica; T-02, T-13 y T-16 delicadas; T-15 sonido en manual con V y CU-10; tablas de estados de la partida, del menú, de la base, de la ventana de fin y de «Récords»; menú solo con juegos hechos; reglas del hito 1 portadas con sus casos; números de Marcianos fijados; recorrido contra el back real con la excepción de bypass de Pedro (solo ese fichero, 127.0.0.1 y el puerto de pruebas, base temporal, servidor parado siempre)"
 
 [hito.1]
 aprobado = "2026-12-18"
 publicado = "2026-12-18"
+
+[hito.2]
+aprobado = "2026-12-23"

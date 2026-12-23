@@ -10,12 +10,14 @@
 - **Hito 1 · Tres clásicos con récords:** la plataforma completa (menú, partida con pausa,
   confirmación y ayuda, récords) y tres juegos: serpiente, buscaminas y bloques que caen. Piloto de
   Menairos en modo automático, en 8 tareas como máximo.
-- **Hito 2 · Marcianos:** primero, una decisión escrita sobre las teclas mantenidas; después,
-  marcianos sobre la misma plataforma.
+- **Hito 2 · Web y Marcianos:** recreativa pasa a una web local con aspecto de mueble de
+  recreativa: Víbora, Desminado y Derrumbe con sus reglas, Marcianos nuevo, ratón en Desminado y
+  sonido; el back en Python guarda los récords en SQLite. Antes, un PR de Pedro del hito 0 añade la
+  plantilla `typescript-node`, las dependencias de npm y PyPI, la fuente y las imágenes. La terminal
+  del hito 1 queda congelada.
 
-Las mejoras que quedaron fuera (dificultad, iniciales, ratón en el buscaminas y sonido) no tienen
-hito: están en `abiertas.md`, y Pedro decide al cerrar el hito 1, después de jugar, si alguna entra
-en el hito 2.
+Las mejoras que siguen fuera (elegir la dificultad e iniciales al batir un récord) no tienen hito:
+están en `abiertas.md`, y Pedro decide al cerrar el hito 2 si alguna entra en el siguiente.
 
 ## Hito 1 — Tres clásicos con récords
 
@@ -82,34 +84,65 @@ y sus tests) sobre la pantalla de juego común. Reparto previsto, que se ajusta 
 10. 👁 `Ctrl+C` en su terminal real no cierra el programa.
 11. 👁 Con la red desactivada, todo funciona igual.
 
-## Hito 2 — Marcianos
+## Hito 2 — Web y Marcianos
 
 ### Objetivo
 
-Jugar a una versión propia de marcianos en la misma plataforma, con su tabla de récords, después de
-haber decidido por escrito cómo se resuelve moverse con una tecla mantenida en la terminal.
+Abrir recreativa en el navegador, con el servidor en el mismo ordenador, elegir Víbora, Desminado,
+Derrumbe o Marcianos en el menú de un mueble de recreativa, jugar una partida completa (con pausa,
+reinicio, salida, ayuda, sonido que se silencia con `V` y, en Desminado, ratón) y que la marca quede
+entre los récords de ese juego, también al reiniciar el servidor. Cubre los casos de uso CU-01 a
+CU-10 de `producto.md`. Especificación: `specs/hito-2.md`.
 
 ### Contenido
 
-1. **Revisión de las teclas mantenidas** (primero): prueba en la terminal de Pedro de cómo llega la
-   autorrepetición de teclas a Textual y si basta para moverse en marcianos. Decisión escrita: seguir
-   en la terminal o cambiar la capa de pantalla; si cambia, con un ADR.
-2. **Marcianos:** reglas, teclas propias, entrada en el catálogo y sus tests, sobre la pantalla de
-   juego común (o la que resulte de la decisión anterior).
-3. **Mejoras de `abiertas.md`** que Pedro decida incluir al cerrar el hito 1, si alguna.
+Doce tareas de desarrollo y cuatro paradas, en este orden (el detalle, en `specs/hito-2.tareas.yaml`):
+
+1. **Base de la web:** mueble, menú y lienzo (T-01) y motor de partida con su tabla de estados
+   (T-02).
+2. **Back:** servidor de la web con la comprobación de origen (T-03, crítica) y récords en SQLite
+   con su API (T-04, crítica).
+3. **Fin de partida y cliente de la API** (T-05) y **página «Récords»** (T-06).
+4. **Víbora** (T-07) → **parada** de Pedro (T-08).
+5. **Desminado, con ratón** (T-09) → **parada** (T-10).
+6. **Derrumbe** (T-11) → **parada** (T-12).
+7. **Marcianos** (T-13) → **parada** (T-14).
+8. **Sonido** (T-15, en manual, en la nube de Claude Code).
+9. **Recorrido completo y capturas** (T-16).
+
+Las paradas y el sonido van en `modo: manual`; el resto, en automático. Con una parada abierta no
+arranca ninguna otra tarea: todas las posteriores dependen de ella.
 
 ### Criterios de salida
 
-- La decisión sobre las teclas mantenidas está escrita (y su ADR, si cambia la capa de pantalla)
-  antes de empezar marcianos.
-- Marcianos está en el menú, en la ayuda y en «Récords», y su marca se guarda como la de los demás.
-- Los tres juegos del hito 1 siguen funcionando: sus tests pasan sin cambios en sus reglas.
-- La integración continua está en verde y Pedro ha hecho los pasos 👁 de la demo.
+- El PR de Pedro del hito 0 (plantilla `typescript-node`, dependencias, fuente e imágenes) está
+  fusionado antes de la primera tarea, y ninguna tarea ha añadido dependencias.
+- Las 16 tareas están cerradas: las de desarrollo, fusionadas, y las cuatro paradas, con el OK de
+  Pedro (y su PR de ajustes, si lo hubo).
+- La integración continua está en verde con las tres plantillas: formato, lint, tipos, tests,
+  construcción y tests de navegador.
+- Pasan todas las comprobaciones ✅ de «Validación funcional» de `specs/hito-2.md`, y Pedro ha hecho
+  los pasos 👁 y los da por buenos.
+- Se cumplen los criterios de éxito de `producto.md`: 3 teclas o menos hasta jugar, sin internet,
+  los cuatro juegos con teclado y Desminado también con ratón, récords que se conservan al reiniciar
+  el servidor, base ausente o dañada tratada como dice `diseno.md` («Datos»), aviso cuando no se puede
+  guardar.
+- La terminal del hito 1 sigue funcionando y sus tests pasan sin cambios.
 
 ### Demo funcional
 
-1. ✅ Los tests de reglas de marcianos pasan, y los de los juegos del hito 1 siguen pasando.
-2. ✅ Con `Pilot`: marcianos aparece en el menú, en la ayuda y en «Récords», y una partida acabada
-   guarda su marca.
-3. 👁 Pedro juega una partida de marcianos moviéndose con una tecla mantenida y le resulta jugable.
-4. 👁 Su marca de marcianos aparece en «Récords» al volver a abrir el programa.
+1. ✅ Los tests del front pasan: reglas de los cuatro juegos (las de Víbora, Desminado y Derrumbe,
+   las mismas del hito 1), motor de partida, páginas, cliente y sonido.
+2. ✅ Los tests del back pasan: servidor, cabeceras, base de récords y API, con todos los ejemplos
+   de `contrato/`.
+3. ✅ La web se construye y los tests de navegador pasan, incluido el recorrido contra el back real
+   (guardar una marca, reiniciar el servidor y volver a verla).
+4. ✅ Los tests de la terminal del hito 1 siguen pasando.
+5. 👁 Pedro arranca el servidor en WSL, abre `http://localhost:8765` en el navegador de Windows y está
+   jugando en 3 teclas o menos.
+6. 👁 Juega a los cuatro juegos (Desminado también con ratón): se ven como sus imágenes, responden
+   bien y se juegan con gusto.
+7. 👁 Los sonidos suenan bien; `V` los quita y los devuelve, también al volver a abrir la web.
+8. 👁 Perder el foco o encoger la ventana pausa la partida, que sigue en pausa hasta pulsar `P`.
+9. 👁 Consigue un récord, reinicia el servidor y la marca sigue en «Récords» con su fecha.
+10. 👁 Con internet desactivado, todo funciona igual.

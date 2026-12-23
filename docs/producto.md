@@ -38,100 +38,130 @@ cuentas, perfiles ni nombres: los récords son anónimos y se guardan por juego.
 
 Necesita:
 
-- Pasar de abrir el programa a estar jugando en unos segundos, sin conexión.
-- Controles coherentes: las teclas comunes (moverse, pausar, reiniciar y salir) son iguales en todos
-  los juegos, y cada juego añade solo las que necesita; poder consultarlas sin salir del juego.
+- Pasar de abrir la web en su navegador a estar jugando en unos segundos, sin conexión a internet.
+- Controles coherentes: las teclas comunes (moverse, pausar, reiniciar, salir al menú, ayuda y
+  silenciar) son iguales en todos los juegos, y cada juego añade solo las que necesita; poder
+  consultarlas sin salir del juego. En Desminado, además, el ratón.
 - Que sus mejores marcas queden guardadas y juntas, y saber al acabar si ha entrado entre ellas.
+- Poder quitar el sonido cuando no conviene, y que se quede quitado la próxima vez.
 
 ## Casos de uso
 
 Reglas comunes:
 
-- **Marca de cada juego.** Es la puntuación al acabar la partida, salvo en el buscaminas, donde es el
-  tiempo en ganar (menor es mejor) y solo cuenta si se gana.
+- **Marca de cada juego.** Es la puntuación al acabar la partida (mayor es mejor), salvo en
+  Desminado, donde es el tiempo en ganar (menor es mejor) y solo cuenta si se gana. Marcianos no se
+  gana: su marca son los puntos.
 - **Récords.** Cada juego guarda sus 10 mejores marcas, cada una con su fecha. En un empate va
-  delante la marca más antigua (la que entró antes); por eso igualar la décima marca no entra en la tabla. Una marca de 0
-  (por ejemplo, una serpiente que no come) se muestra al acabar, pero no es récord.
-- **Partidas que no cuentan.** Si se sale o se reinicia a mitad de partida, esa partida no cuenta y no
-  guarda marca.
+  delante la marca más antigua (la que entró antes); por eso igualar la décima marca no entra en la
+  tabla. Una marca de 0 (por ejemplo, una víbora que no come) se muestra al acabar, pero no es
+  récord y no se guarda.
+- **Partidas que no cuentan.** Si se sale, se reinicia o se cierra la pestaña a mitad de partida,
+  esa partida no cuenta y no guarda marca.
 - **Configuración fija.** Cada juego se juega siempre con la misma configuración: no hay elección de
   dificultad ni de teclas.
 
 Casos:
 
-- **CU-01 · Elegir un juego.** El jugador abre el programa y elige un juego en el menú principal;
-  empieza una partida nueva de ese juego.
-- **CU-02 · Ver las teclas.** El jugador consulta las teclas de un juego (las comunes y las suyas)
-  antes de jugar o desde la pausa; al cerrar la ayuda vuelve a donde estaba.
-- **CU-03 · Jugar una partida.** El jugador juega con las teclas comunes y las propias del juego, y
-  ve en pantalla su marca en curso (puntuación o tiempo).
+- **CU-01 · Elegir un juego.** El jugador abre en su navegador la dirección local de recreativa y
+  elige un juego en el menú principal; empieza una partida nueva de ese juego.
+- **CU-02 · Ver las teclas.** El jugador consulta las teclas de un juego (las comunes y las suyas, y
+  en Desminado también el ratón) antes de jugar o desde la pausa; al cerrar la ayuda vuelve a donde
+  estaba.
+- **CU-03 · Jugar una partida.** El jugador juega con las teclas comunes y las propias del juego (en
+  Desminado, también con el ratón: clic izquierdo descubre y clic derecho pone o quita la bandera), y
+  ve en pantalla su marca en curso (puntuación, o tiempo y minas que faltan).
 - **CU-04 · Pausar y reanudar.** El jugador pausa la partida, que queda congelada (el tiempo tampoco
   corre), y la reanuda donde la dejó. Durante la pausa el tablero queda tapado, en todos los juegos,
-  para que no se pueda pensar la jugada con el tiempo parado.
+  para que no se pueda pensar la jugada con el tiempo parado. La partida también se pausa sola si la
+  ventana pierde el foco o se queda pequeña, y sigue en pausa hasta que el jugador la reanuda.
 - **CU-05 · Reiniciar.** El jugador reinicia a mitad de partida y empieza una nueva del mismo juego;
   la partida abandonada no cuenta y no guarda marca.
 - **CU-06 · Salir al menú.** El jugador sale a mitad de partida y vuelve al menú principal; la partida
   abandonada no cuenta y no guarda marca.
 - **CU-07 · Acabar una partida.** Al acabar la partida, el jugador ve su marca y si entra entre las 10
-  mejores y en qué puesto (en el buscaminas, si pierde, ve que la partida no tiene marca); después
-  elige volver a jugar o ir al menú.
+  mejores y en qué puesto (en Desminado, si pierde, ve que la partida no tiene marca); si la marca no
+  se ha podido guardar, lo ve avisado y puede seguir jugando. Después elige volver a jugar o ir al
+  menú.
 - **CU-08 · Ver los récords.** Desde el menú, el jugador ve, para cada juego, sus 10 mejores marcas
   con su fecha, en orden.
-- **CU-09 · Salir del programa.** Desde el menú principal, el jugador cierra el programa; los récords
-  ya guardados se conservan para la próxima vez.
+- **CU-09 · Dejar de jugar.** El jugador cierra la pestaña: la web no tiene opción «Salir». Los
+  récords ya guardados se conservan para la próxima vez, también si se reinicia el servidor.
+- **CU-10 · Silenciar el sonido.** El jugador pulsa `V` en cualquier pantalla para quitar el sonido,
+  y otra vez para devolverlo; el navegador lo recuerda la próxima vez que abre la web.
 
 ## Alcance
 
 Entra:
 
-- **Menú principal** para elegir juego, ver los récords, ver las teclas y salir del programa
-  (CU-01, CU-02, CU-08, CU-09).
-- **Juegos**: serpiente, buscaminas y bloques que caen; más adelante, marcianos. Se reparten por
-  hitos en `hitos.md`.
-- **Partida**: jugar, pausar con el tablero tapado, reanudar, reiniciar, salir al menú y pantalla de
-  fin con la marca y su puesto (CU-03 a CU-07).
-- **Récords**: las 10 mejores marcas de cada juego con su fecha, guardadas entre sesiones.
+- **Web local:** recreativa se abre en el navegador del ordenador del jugador, con aspecto de mueble
+  de recreativa; el servidor corre en ese mismo ordenador.
+- **Menú principal** para elegir juego, ver los récords y ver las teclas (CU-01, CU-02, CU-08). No
+  tiene «Salir»: se cierra la pestaña (CU-09).
+- **Juegos:** Víbora (serpiente), Desminado (buscaminas), Derrumbe (bloques que caen) y Marcianos.
+  Los tres primeros conservan las reglas del hito 1.
+- **Partida:** jugar, pausar con el tablero tapado, reanudar, reiniciar, salir al menú y ventana de
+  fin con la marca y su puesto (CU-03 a CU-07); pausa sola al perder el foco o con la ventana
+  pequeña.
+- **Récords:** las 10 mejores marcas de cada juego con su fecha, guardadas en el servidor entre
+  sesiones. Empiezan de cero: no se pasan los de la terminal.
 - **Ayuda de teclas** de cada juego (comunes y propias), antes de jugar y desde la pausa.
-- **Solo teclado**, también en el buscaminas (cursor con flechas, una tecla para descubrir y otra
-  para marcar).
+- **Controles:** todo con teclado; en Desminado, también con ratón.
+- **Sonido:** efectos cortos, sin música, que se quitan y se devuelven con `V` (CU-10).
+- **La versión de terminal del hito 1 se conserva tal como está:** sigue funcionando y sus tests
+  siguen pasando, pero no recibe Marcianos, ratón ni sonido, y sus récords van aparte.
 
 Queda fuera:
 
-- **Elegir dificultad, iniciales al batir un récord, ratón en el buscaminas y sonido.** Motivo:
-  posibles mejoras para más adelante; en el piloto añaden pantallas, entradas y pruebas, y el sonido
-  suele dar problemas en WSL.
+- **Elegir dificultad e iniciales al batir un récord.** Motivo: posibles mejoras para más adelante;
+  añaden pantallas, entradas y pruebas, y la dificultad obligaría a separar los récords.
 - **Perfiles de jugador, cambiar teclas y estadísticas.** Motivo: no hacen falta para un único
   jugador y añaden configuración que guardar y probar; cambiar teclas, además, choca con los
   controles coherentes.
-- **Juego en línea, multijugador y cualquier conexión.** Motivo: el producto es local y sin red.
+- **Móvil, tableta y pantallas táctiles.** Motivo: se juega con teclado en un ordenador, y el mueble
+  pide una ventana de 640 × 540 como mínimo.
+- **Ratón fuera de Desminado y música.** Motivo: el resto de los juegos se juega con teclado, y el
+  sonido son solo efectos cortos.
+- **Juego en línea, multijugador y publicación en internet.** Motivo: el producto es local; el
+  servidor solo escucha en el propio ordenador.
 - **Distribución pública (instaladores, tiendas).** Motivo: es para uso personal.
 
 ## Restricciones
 
-- **Plataforma:** solo Linux, incluido WSL.
+- **Plataforma:** el servidor, en Linux, incluido WSL; el navegador, en el mismo ordenador (en el de
+  Pedro, el de Windows contra el servidor de WSL). Navegadores: Chrome y Edge de escritorio
+  actuales.
+- **Tamaño de la ventana:** 640 × 540 como mínimo; por debajo, la web lo avisa y pausa la partida.
 - **Coste:** cero; sin servicios ni dependencias de pago.
-- **Red:** ninguna en ejecución; el programa funciona sin conexión.
-- **Idioma:** los textos del programa van en español.
-- **Juegos originales:** nombres, gráficos y textos propios. Se toman géneros, nunca el nombre, el
-  aspecto ni los niveles de un juego concreto, ni marcas registradas.
-- **Datos:** solo los récords, en un fichero local que vive fuera del repositorio (la ruta se fija en
-  la fase 5 de la especificación, Arquitectura y datos).
-- **Licencias:** las dependencias, libres y compatibles entre sí.
-- **Piloto en modo automático:** la lógica de cada juego y la de los récords se prueban sin pantalla,
-  con tests que ejecuta el agente; lo visual se comprueba a ojo en la demo.
+- **Red:** ninguna conexión a internet en ejecución: el código, la fuente y las imágenes los sirve el
+  propio servidor. El servidor solo escucha en el propio ordenador y rechaza las peticiones que
+  vengan de otras webs. Sin usuarios ni claves.
+- **Idioma:** los textos de la web van en español.
+- **Juegos originales:** nombres, gráficos, sonidos y textos propios. Se toman géneros, nunca el
+  nombre, el aspecto ni los niveles de un juego concreto, ni marcas registradas. Las imágenes del
+  mueble y de los fondos las aporta Pedro, con permiso para usarlas en el repositorio público.
+- **Datos:** solo los récords, en una base de datos local que vive fuera del repositorio (la ruta se
+  fija en «Datos» de `diseno.md`), y en el navegador, si el sonido está quitado.
+- **Licencias:** las dependencias y la fuente, libres y compatibles entre sí.
+- **Modo automático:** la lógica de cada juego, la de los récords y la API se prueban sin pantalla,
+  con tests que ejecuta el agente; el parecido con las imágenes, los controles y si se juega con
+  gusto los juzga Pedro en una parada tras cada juego, y el sonido, en la tarea de sonido, antes de
+  fusionarla (lo confirma al validar el hito).
 
 ## Criterios de éxito
 
-- **Arranque:** de lanzar el programa a ver el menú, menos de 2 s, medido en el ordenador de Pedro
-  (no en la integración continua).
-- **Rapidez:** de abrir el programa a estar jugando, 3 teclas o menos.
-- **Sin red:** funciona igual con la red desactivada.
-- **Récords persistentes:** se conservan al cerrar y reabrir el programa.
-- **Fichero de récords ausente:** el programa arranca con la tabla vacía, sin avisar.
-- **Fichero de récords dañado:** el programa no lo sobrescribe; lo aparta con otro nombre, avisa y
-  arranca con la tabla vacía.
-- **Tests:** las reglas de cada juego y de la tabla de récords tienen tests automáticos que pasan en
-  la integración continua.
-- **Uso real (criterio de producto, no de hito):** en las dos semanas siguientes a acabar el hito 1,
-  Pedro usa recreativa en lugar de los juegos web. Lo valora él después; no es condición para cerrar
-  el hito 1.
+- **Rapidez:** de abrir la web a estar jugando, 3 teclas o menos.
+- **Sin internet:** funciona igual con internet desactivado.
+- **Controles:** los cuatro juegos se juegan enteros con teclado; Desminado, también con ratón.
+- **Récords persistentes:** se conservan al cerrar la pestaña y al reiniciar el servidor.
+- **Base de récords ausente:** la web arranca con las tablas vacías, sin avisar.
+- **Base de récords dañada:** no se sobrescribe; se aparta con otro nombre, se avisa y se arranca
+  con las tablas vacías.
+- **Sin poder guardar:** se avisa y se puede seguir jugando.
+- **Tests:** las reglas de cada juego, la tabla de récords y la API tienen tests automáticos que
+  pasan en la integración continua; los de la terminal del hito 1 siguen pasando.
+- **Juicio de Pedro:** el parecido con sus imágenes, los controles y que cada juego se juega con
+  gusto, en la parada que sigue a cada juego; el sonido, en la tarea de sonido, antes de fusionarla,
+  y lo confirma al validar el hito.
+- **Terminal (hito 1):** sigue cumpliendo los criterios con que se cerró el hito 1 (arranque en menos
+  de 2 s, 3 teclas o menos hasta jugar, récords en su fichero).

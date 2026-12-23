@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "hito": 2,
+  "validacion": 1,
+  "estado": "cerrado",
+  "paso": null,
+  "vueltas": [
+    {
+      "estado": "pasada",
+      "inicio": "759ff094d790d35bd6375a256dcf984cc61e69a2",
+      "revision": [
+        {
+          "id": "V1-R-06",
+          "section": "",
+          "document": "docs/specs/hito-2.md",
+          "heading": "Marcianos",
+          "problem": "(B1) Falta la tabla de estados del escudo y las vidas. No se resuelve qué ocurre si en el mismo paso muere el último enemigo y la nave pierde la última vida, o si un enemigo alcanza `y = 216` y recibe un disparo. Según el orden elegido cambian el fin, la puntuación y la aparición de otra oleada.",
+          "change": "En docs/specs/hito-2.md, «Marcianos», añadiría el orden de cada paso de 1/120 s: (1) se mueven la nave, la formación y los disparos; (2) el disparo propio contra los enemigos (el enemigo muere y suma sus puntos); (3) los disparos enemigos contra la nave, uno a uno; (4) fin, sin vidas o con un enemigo vivo cuyo borde de abajo llega a y = 216; (5) si no ha habido fin y no quedan enemigos, oleada nueva. Añadiría también la tabla de la nave, con los estados Vulnerable (escudo de 2 a 5 / escudo 1 con más de una vida / escudo 1 en la última vida), Invulnerable y Terminada, y los eventos «Impacto de un disparo enemigo», «Vence el segundo sin daño», «Un enemigo vivo llega a y = 216» y «Muere el último enemigo». Vulnerable con escudo de 2 a 5: el impacto quita un segmento y sigue. Con escudo 1 y más vidas: pierde una vida, el escudo vuelve a 5 y pasa a Invulnerable. En la última vida: fin y pasa a Terminada. Invulnerable: el disparo desaparece sin quitar nada; al vencer el segundo, vuelve a Vulnerable; con la última oleada vaciada, oleada nueva y sigue Invulnerable. En cualquier estado, el enemigo que llega a y = 216 da fin y pasa a Terminada. Terminada: nada, y sigue Terminada. Ninguna celda queda vacía. Así, si en el mismo paso muere el último enemigo y se pierde la última vida, cuentan los puntos, hay fin y no sale otra oleada; y un enemigo que recibe un disparo al llegar a y = 216 muere y no da fin. En T-13, el séptimo criterio diría «(test parametrizado por fila de la tabla de la nave y por el orden del paso)».",
+          "case": "B1",
+          "no_converge": false,
+          "big": null
+        },
+        {
+          "id": "V1-R-19",
+          "section": "",
+          "document": "docs/specs/hito-2.tareas.yaml",
+          "heading": "T-03",
+          "problem": "(B1) T-03 debe añadir ejemplos al fichero que crea T-01, pero declara `depende_de: []`. Puede empezar antes de que exista el fichero. T-04, que solo depende de T-03, también exige comprobar los dos ejemplos de T-01.",
+          "change": "Simplificación: la dependencia sigue a quien crea el fichero. En docs/specs/hito-2.tareas.yaml, T-03, `depende_de: []` pasa a `depende_de: [T-01]`. Así T-03 añade sus casos al fichero de `contrato/` que ya existe, y T-04, que depende de T-03, tiene los dos ejemplos de T-01 que su criterio pide pasar. No se toca nada más: las tareas críticas siguen igual (solo T-04) y el orden coincide con el de «Objetivo» (base → back y récords).",
+          "case": "B1",
+          "no_converge": false,
+          "big": null
+        },
+        {
+          "id": "V1-R-25",
+          "section": "",
+          "document": "docs/specs/hito-2.tareas.yaml",
+          "heading": "T-03",
+          "problem": "(B1) La tarea no tiene dependencias, pero debe ampliar el fichero de ejemplos que crea T-01. «Back» de `docs/specs/hito-2.md` exige que ambas tareas escriban en el mismo fichero. El orden de ejecución permitido deja que T-03 empiece sin ese fichero y que ambas ramas lo creen por separado.",
+          "change": "En docs/specs/hito-2.tareas.yaml, en T-03, cambiaría `depende_de: []` por `depende_de: [T-02]`. Así todas las tareas quedan en una sola cadena, en el orden de «Objetivo» de hito-2.md y de «Contenido» de docs/hitos.md (primero la base, luego el back), y T-03 ya encuentra el fichero de `contrato/` que crea T-01. Simplifica en vez de parchear: ninguna rama en paralelo crea el mismo fichero.",
+          "case": "B1",
+          "no_converge": false,
+          "big": null
+        },
+        {
+          "id": "V1-R-27",
+          "section": "",
+          "document": "docs/specs/hito-2.md",
+          "heading": "Estados de la partida",
+          "problem": "Falta la entrada inicial al abrir directamente una ruta de juego con una ventana ya pequeña. La tabla define encoger como cruzar el umbral y solo contempla retirar el aviso cuando ya había algo debajo. Una partida podría empezar a correr oculta hasta el primer cambio de tamaño.",
+          "change": "En docs/specs/hito-2.md, «Estados de la partida», tras la frase que define «encoger» y «agrandar», añadiría: \"Si la partida empieza con la ventana ya por debajo de 640 × 540 (al abrir o recargar su ruta), empieza detenida, con la pausa y, encima, el aviso, igual que si se hubiera encogido jugando; al agrandar queda la pausa hasta pulsar `P`.\" En docs/specs/hito-2.tareas.yaml, T-02, al final del criterio de perder el foco, antes de \"(test `motor`)\", añadiría: \"; abrir `/juego/NOMBRE` con la ventana por debajo del mínimo deja la partida en la pausa con el aviso encima, sin pasar tiempo al juego, y al agrandar sigue en la pausa\". T-02 se queda con 8 criterios.",
+          "case": "no",
+          "no_converge": false,
+          "big": null
+        },
+        {
+          "id": "V1-R-29",
+          "section": "",
+          "document": "docs/specs/hito-2.md",
+          "heading": "Marcianos",
+          "problem": "No se fija hacia qué lado empieza a moverse la formación ni hacia cuál sale la de una nueva oleada. Dos partidas con la misma semilla y las mismas teclas pueden tener trayectorias opuestas desde el primer paso y cumplir todos los criterios de T-13.",
+          "change": "En docs/specs/hito-2.md, «Marcianos», al final de «Movimiento», añadiría: \"Cada formación, la primera y la de cada oleada, empieza moviéndose hacia la derecha.\" En docs/specs/hito-2.tareas.yaml, T-13, en el criterio de la formación, añadiría después de \"(comprobado en la 1, la 2 y la 13)\": \", empieza hacia la derecha\".",
+          "case": "no",
+          "no_converge": false,
+          "big": null
+        },
+        {
+          "id": "V1-R-34",
+          "section": "",
+          "document": "docs/specs/hito-2.md",
+          "heading": "Marcianos",
+          "problem": "T-13 puede detenerse al resolver un paso en el que el último enemigo muere y un disparo enemigo agota la última vida. «Oleadas» exige crear otra formación y «Fin» exige terminar. El orden afecta al estado final y a los sucesos que recibirá T-15.",
+          "change": "En docs/specs/hito-2.md, «Marcianos», al final de «Fin», añadiría: \"Si en un mismo paso el juego termina y muere el último enemigo, cuentan todos los impactos y puntos de ese paso y manda el fin: no sale otra oleada ni su suceso.\" En docs/specs/hito-2.tareas.yaml, T-13, en el criterio del escudo, las vidas y el fin, antes de \"(test)\", añadiría: \"; si en un paso coinciden el fin y la muerte del último enemigo, cuentan sus puntos y no llega otra oleada\".",
+          "case": "no",
+          "no_converge": false,
+          "big": null
+        },
+        {
+          "id": "V1-R-35",
+          "section": "",
+          "document": "docs/specs/hito-2.tareas.yaml",
+          "heading": "T-15",
+          "problem": "Se exige la línea de `V` en la ayuda de cada juego y del menú. T-01 solo define `?` sobre un juego para abrir la ayuda de ese juego. No hay una entrada definida para consultar una ayuda propia del menú, y «Récords» es una opción sobre la que no se abre ninguna.",
+          "change": "No hay una ayuda aparte del menú: `?` sobre un juego abre la ayuda de ese juego. En docs/specs/hito-2.md, «Sonido», cambiaría \"con su línea en la ayuda de cada juego y del menú\" por \"con su línea en la ayuda de cada juego, la misma tanto si se abre desde el menú como desde la pausa\". En docs/specs/hito-2.tareas.yaml, T-15, en el tercer criterio, cambiaría \"en la ayuda de cada juego y del menú\" por \"en la ayuda de cada juego del catálogo, abierta desde el menú y desde la pausa\".",
+          "case": "no",
+          "no_converge": false,
+          "big": null
+        }
+      ],
+      "cuentan": null,
+      "evento": null,
+      "aplicar": [],
+      "paro": false,
+      "parte": "decidir",
+      "pedro": [
+        "V1-R-05",
+        "V1-R-08",
+        "V1-R-24",
+        "V1-R-13",
+        "V1-R-32",
+        "V1-R-14",
+        "V1-R-15",
+        "V1-R-16",
+        "V1-R-33",
+        "V1-R-23",
+        "V1-R-26",
+        "V1-R-31"
+      ]
+    },
+    {
+      "estado": "pasada",
+      "inicio": "8a802777c102f27d36357383e413f5c4fc19cc38",
+      "revision": [
+        {
+          "id": "V1-R-36",
+          "section": "Mejoras",
+          "document": "docs/specs/hito-2.md",
+          "heading": "Marcianos",
+          "problem": "El nuevo orden del paso omite el vencimiento del segundo sin daño, aunque la tabla de la nave lo incluye. Un impacto justo al cumplirse ese segundo puede quitar un segmento o ignorarse según cuándo se procese el vencimiento.",
+          "change": "Al cumplirse el segundo sin daño, la nave vuelve a ser vulnerable antes de resolver los impactos de ese paso.",
+          "case": "no",
+          "no_converge": false,
+          "big": null
+        },
+        {
+          "id": "V1-R-37",
+          "section": "Mejoras",
+          "document": "docs/specs/hito-2.md",
+          "heading": "Marcianos",
+          "problem": "El nuevo orden tampoco sitúa el disparo enemigo que toca por intervalo. Si en ese paso muere el último enemigo de una columna, puede disparar antes de morir o quedar excluido de la elección.",
+          "change": "Resolver los disparos enemigos que toquen por intervalo después de los choques y antes de crear otra oleada, solo si quedan enemigos vivos y la partida continúa.",
+          "case": "no",
+          "no_converge": false,
+          "big": null
+        },
+        {
+          "id": "V1-R-38",
+          "section": "Mejoras",
+          "document": "docs/specs/hito-2.tareas.yaml",
+          "heading": "T-01",
+          "problem": "(grande) La tarea exige comprobar dos piezas nuevas con estados independientes: el aviso del arranque y lo que hay encima del menú. Cada una tiene su propia tabla en «Base de la web».",
+          "change": "Marcar T-01 como grande y, si vuelve a recibir esta marca en la siguiente vuelta, separar el aviso del arranque y sus casos del contrato.",
+          "case": "no",
+          "no_converge": false,
+          "big": "marcada"
+        },
+        {
+          "id": "V1-R-39",
+          "section": "Mejoras",
+          "document": "docs/specs/cambios-hito-2.md",
+          "heading": "C20 · Modificado",
+          "problem": "La mitigación del riesgo de sonido sigue diciendo que arranca con la primera tecla o clic. La nueva regla de «Sonido» y el criterio de T-15 excluyen los gestos con el aviso de ventana pequeña.",
+          "change": "Precisar que el sonido arranca con la primera tecla o clic sin el aviso de ventana pequeña.",
+          "case": "no",
+          "no_converge": false,
+          "big": null
+        }
+      ],
+      "cuentan": 0,
+      "evento": "revisión sin bloqueantes que cuenten",
+      "aplicar": [],
+      "paro": false,
+      "parte": "cambios",
+      "pedro": []
+    }
+  ]
+}
