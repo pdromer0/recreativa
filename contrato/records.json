@@ -154,6 +154,61 @@
       }
     },
     {
+      "nombre": "records-diez-marcas-serpiente",
+      "descripcion": "Con las 10 marcas que caben de Víbora, guardadas sin orden: salen todas, de mejor a peor, y los demás juegos sin marcas.",
+      "condiciones": {
+        "base": "con-marcas",
+        "marcas": {
+          "serpiente": [
+            { "marca": 37, "fecha": "2026-12-14" },
+            { "marca": 91, "fecha": "2026-12-15" },
+            { "marca": 12, "fecha": "2026-12-16" },
+            { "marca": 64, "fecha": "2026-12-17" },
+            { "marca": 80, "fecha": "2026-12-18" },
+            { "marca": 5, "fecha": "2026-12-19" },
+            { "marca": 58, "fecha": "2026-12-20" },
+            { "marca": 23, "fecha": "2026-12-21" },
+            { "marca": 76, "fecha": "2026-12-22" },
+            { "marca": 45, "fecha": "2026-12-23" }
+          ]
+        }
+      },
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/api/records",
+        "cabeceras": {
+          "Host": "127.0.0.1:8765"
+        },
+        "cuerpo": null
+      },
+      "respuesta": {
+        "estado": 200,
+        "cuerpo": {
+          "juegos": [
+            {
+              "id": "serpiente",
+              "marcas": [
+                { "marca": 91, "fecha": "2026-12-15" },
+                { "marca": 80, "fecha": "2026-12-18" },
+                { "marca": 76, "fecha": "2026-12-22" },
+                { "marca": 64, "fecha": "2026-12-17" },
+                { "marca": 58, "fecha": "2026-12-20" },
+                { "marca": 45, "fecha": "2026-12-23" },
+                { "marca": 37, "fecha": "2026-12-14" },
+                { "marca": 23, "fecha": "2026-12-21" },
+                { "marca": 12, "fecha": "2026-12-16" },
+                { "marca": 5, "fecha": "2026-12-19" }
+              ]
+            },
+            { "id": "buscaminas", "marcas": [] },
+            { "id": "bloques", "marcas": [] },
+            { "id": "marcianos", "marcas": [] }
+          ],
+          "aviso": null
+        }
+      }
+    },
+    {
       "nombre": "records-aviso-ilegible",
       "descripcion": "La base no se podía leer o apartar al arrancar: tablas vacías y el aviso de que no se guardarán.",
       "condiciones": {

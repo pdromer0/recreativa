@@ -1,0 +1,73 @@
+tarea: T-07
+decisiones:
+  - id: T-07-D1
+    decision: "La semilla de Víbora alimenta un generador propio (mulberry32) en reglas/vibora.ts; la comida es la casilla libre de índice floor(azar × libres) entre las libres en orden de fila y columna. No se busca la misma partida que en Python."
+    motivo: "Las reglas no pueden usar Math.random ni crypto (lo vigila el test `capas`) y hace falta que la misma semilla dé la misma partida; hito-2.md dice que no hace falta que una semilla dé la misma partida que en Python, así que no se porta random.Random de Python."
+    alternativas:
+      - "Portar el Mersenne Twister de Python para repetir sus partidas (mucho código sin ningún criterio que lo pida)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Está dentro de lo que dice la especificación y no cambia lo que ve el usuario."
+
+  - id: T-07-D2
+    decision: "La escena de Víbora es una cuadrícula con las celdas vacia, comida, cuerpo y cabeza-arriba, cabeza-abajo, cabeza-izquierda o cabeza-derecha (la dirección del último paso, derecha al empezar). El marcador es { puntos }. Lo que ya no entra en la interfaz común (el tiempo de partida que mueve la lengua) lo da la clase Vibora (`tiempo` y `lengua`), y el dibujo la usa comprobando `instanceof Vibora`."
+    motivo: "La interfaz común no tiene un sitio para el tiempo y cambiarla afectaría a los cuatro juegos; ojos y lengua son del dibujo, así que la escena solo dice hacia dónde mira la cabeza."
+    alternativas:
+      - "Añadir `tiempo` al marcador (mezcla un número de dibujo con los del marcador)."
+      - "Cambiar `Juego` para dar el tiempo de partida a todos los juegos."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es organización interna del front, sin cambios en la interfaz común ni en lo que ve el usuario."
+
+  - id: T-07-D3
+    decision: "La lengua empieza oculta: se ve en los segundos de partida [0,5; 1), [1,5; 2)… y se oculta en [0; 0,5), [1; 1,5)…, con un margen de 1e-9 s como el de los pasos. El tiempo es el que recibe `avanzar` y se para al terminar o con la partida detenida (el motor no le pasa tiempo)."
+    motivo: "«Aparece y desaparece cada 0,5 s de partida» no dice con cuál empieza; empezar sin lengua deja la primera imagen igual de limpia que la de las demás tareas."
+    alternativas:
+      - "Empezar con la lengua a la vista."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Se cambia con un operador; ni la especificación ni los criterios fijan el primer estado."
+
+  - id: T-07-D4
+    decision: "Disposición en el lienzo de 320 × 240: la banda del marcador en (40, 12) de 240 × 24, con «PUNTOS» a la izquierda y la puntuación de 6 cifras en #F8C64A a la derecha (Press Start 2P de 8 px, cada carácter de 8 px), y el tablero de 240 × 144 en (40, 48), con su fondo translúcido y la rejilla tenue de 1 px. «PUNTOS» va en blanco."
+    motivo: "La especificación da el tamaño del tablero y las cifras del marcador pero no sus coordenadas. Centrar el tablero a lo ancho y dejar el marcador encima, con 12 px de margen arriba y 8 px entre la banda y el tablero, queda dentro del lienzo, no se solapa con la línea de teclas de abajo (el tablero acaba en y = 192) y la banda oscura da contraste sobre el bosque."
+    alternativas:
+      - "El marcador a un lado del tablero (no cabe: 240 + marcador > 320)."
+      - "Texto sin banda (sin contraste asegurado sobre la imagen)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Son coordenadas de dibujo que Pedro ve y puede ajustar en la parada de Víbora; ningún criterio las fija."
+
+  - id: T-07-D5
+    decision: "Sprites de 8 × 8: cuerpo (los tres verdes, con bisel), cuatro cabezas (ojos de un blanco #FFFFFF y una pupila #1B1B1B en el lado hacia donde avanza), cuatro lenguas rojas #FF3B3B que se pintan sobre la cabeza en el borde de delante, y la manzana (#E8352C con brillo #FF8A80, sombra #A81E18, hoja #5FB82E y rabito #6B3A1E). Los colores de ojos, lengua y los extras de la manzana son míos: la especificación solo da los verdes y el rojo de la manzana."
+    motivo: "Hacen falta colores para los ojos, la lengua y el brillo de la manzana; los elegí contrastados y distintos de los demás para que el test pueda leerlos por separado."
+    alternativas:
+      - "Ojos y lengua con colores de la paleta del cuerpo (no se distinguirían en el test de píxeles)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Son colores de dibujo sin criterio en contra; Pedro los revisa en la parada."
+
+  - id: T-07-D6
+    decision: "El caso del contrato se llama `records-diez-marcas-serpiente`: 10 marcas de serpiente guardadas sin orden (5 a 91, un día cada una) y la respuesta con todas, de mejor a peor, y los otros tres juegos vacíos. `test_contrato.py` lo pasa contra el servidor sin cambiar el contrato."
+    motivo: "Es el caso que pide el criterio de la tarea; valores distintos entre sí para que el orden de la respuesta no dependa de desempates."
+    alternativas:
+      - "Reutilizar `records-con-marcas` ampliándolo (cambia un caso que otros tests ya usan)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Un caso nuevo no cambia el contrato ni los casos existentes."
+
+  - id: T-07-D7
+    decision: "Los tests de navegador de la tarea son dos y entran en los ficheros existentes: el de `partida.spec.ts` (teclas, ventana pequeña a mitad de partida) y el de `mueble.spec.ts` («Récords» con 10 marcas). El primero comprueba que las teclas no desplazan ni mueven el foco con un oyente de `keydown` añadido después del de la partida, que ve si ya se canceló su acción por defecto."
+    motivo: "Con la web construida `html` y `body` no se desplazan (overflow oculto), así que medir el desplazamiento no distingue nada; lo que de verdad importa es que el `keydown` llegue cancelado."
+    alternativas:
+      - "Medir solo scrollX, scrollY y el foco (pasa siempre, también sin la cancelación)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Cumple el criterio con una comprobación más fuerte; la probé quitando Tab y Espacio de las teclas del navegador y el test falla."

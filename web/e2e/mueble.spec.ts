@@ -235,8 +235,7 @@ test("el menú se usa con teclado, con el foco visible, buen contraste, joystick
   await captura(page, "menu");
 
   // Lo demás que hay en la pantalla también contrasta: «Récords», el aviso «Agranda la ventana» y
-  // la ayuda del primer juego del catálogo. Mientras el catálogo real esté vacío (hasta Víbora), la
-  // ayuda no se puede abrir en la web construida y su contraste no se mide aquí.
+  // la ayuda del primer juego del catálogo.
   await expect(opciones.first()).toBeFocused();
   for (const juego of CATALOGO.slice(0, 1)) {
     await page.keyboard.press("?");
@@ -264,4 +263,64 @@ test("el menú se usa con teclado, con el foco visible, buen contraste, joystick
   expect(await animacion()).not.toBe("none");
   await page.emulateMedia({ reducedMotion: "reduce" });
   expect(await animacion()).toBe("none");
+});
+
+test("«Récords» con 10 marcas de Víbora se ve entera dentro de la pantalla del mueble", async ({
+  page,
+}) => {
+  // Las 10 marcas salen de `contrato/`, no de datos escritos aquí.
+  const caso = casoContrato("records-diez-marcas-serpiente");
+  await page.route("**/api/records", (ruta) =>
+    ruta.fulfill({
+      status: caso.respuesta.estado,
+      contentType: "application/json",
+      body: JSON.stringify(caso.respuesta.cuerpo),
+    }),
+  );
+  await page.setViewportSize({ width: 640, height: 540 });
+  await page.goto("/records");
+  const records = page.getByTestId("records");
+  await expect(records).toHaveAttribute("data-estado", "con-datos");
+  await expect(page.getByRole("heading", { level: 3 })).toHaveText("Víbora");
+  const filas = page.getByRole("table", { name: "Marcas de Víbora" }).getByRole("row");
+  // La cabecera y las 10 marcas, de mejor a peor.
+  await expect(filas).toHaveCount(11);
+  await expect(filas.nth(1)).toContainText("91 puntos");
+  await expect(filas.nth(10)).toContainText("5 puntos");
+
+  // Todo cabe dentro de la capa del juego (la pantalla), sin recortes ni solapes con la línea de teclas.
+  const capa = await caja(page, "capa");
+  const cajas = async (localizadores: Locator[], donde: string) => {
+    for (const [i, localizador] of localizadores.entries()) {
+      const medida = await localizador.boundingBox();
+      if (!medida) {
+        throw new Error(`${donde} ${i} no se ve`);
+      }
+      expect(medida.x, `${donde} ${i}`).toBeGreaterThanOrEqual(capa.x - TOLERANCIA);
+      expect(medida.y, `${donde} ${i}`).toBeGreaterThanOrEqual(capa.y - TOLERANCIA);
+      expect(medida.x + medida.width, `${donde} ${i}`).toBeLessThanOrEqual(
+        capa.x + capa.width + TOLERANCIA,
+      );
+      expect(medida.y + medida.height, `${donde} ${i}`).toBeLessThanOrEqual(
+        capa.y + capa.height + TOLERANCIA,
+      );
+    }
+  };
+  await cajas(
+    [
+      page.getByRole("heading", { level: 2 }),
+      page.getByRole("heading", { level: 3 }),
+      ...(await filas.all()),
+      records.locator(".records-teclas"),
+    ],
+    "Récords",
+  );
+  const ultima = await filas.nth(10).boundingBox();
+  const teclas = await records.locator(".records-teclas").boundingBox();
+  if (!ultima || !teclas) {
+    throw new Error("Récords no se ve");
+  }
+  expect(ultima.y + ultima.height).toBeLessThanOrEqual(teclas.y + TOLERANCIA);
+  await comprobarContrastes(page, "Récords con 10 marcas");
+  await captura(page, "records-vibora");
 });
