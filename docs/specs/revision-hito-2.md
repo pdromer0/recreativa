@@ -138,8 +138,7 @@
   **Apoyo:** hito-2.md, «Pruebas» («Capas») y «Validación funcional» (`npm run test -- capas`). T-02 crea la interfaz común de las reglas (hito-2.md, «Partida»).
   **Depende de:** ninguno
   **Decidido por:** solucionador
-  **Revisión completa:** no
-  **Mirar:** sin revisión completa
+  **Revisión completa:** sí
   **Estado:** resuelto
 
 ### refuerza
@@ -152,8 +151,7 @@
   **Apoyo:** Decisión de Pedro «Ajustes al contrato» (un solo fichero de ejemplos, que usan los tests del back y del front), hito-2.md, Decisiones de Pedro. Tabla «Estados de la base» de hito-2.md, «Back».
   **Depende de:** ninguno
   **Decidido por:** solucionador
-  **Revisión completa:** no
-  **Mirar:** sin revisión completa
+  **Revisión completa:** sí
   **Estado:** resuelto
 - **V1-R-07** · `docs/specs/hito-2.md` § Fin de partida y récords
   **Clase:** refuerza
@@ -163,8 +161,7 @@
   **Apoyo:** El contrato limita la marca a un entero de 1 a 999 999 (C17, «Contrato de la API»), y el marcador tiene 6 cifras (hito-2.md, «Fin de partida y récords»). Regla 4: la tabla de estados no puede tener respuestas sin transición.
   **Depende de:** ninguno
   **Decidido por:** solucionador
-  **Revisión completa:** no
-  **Mirar:** sin revisión completa
+  **Revisión completa:** sí
   **Estado:** resuelto
 - **V1-R-12** · `docs/specs/hito-2.md` § Sonido
   **Clase:** refuerza
@@ -174,8 +171,7 @@
   **Apoyo:** Regla 4 (tabla de estados para todo lo que tiene dos estados o más). Decisión de Pedro «`V` y CU-10 entran con T-15» (hito-2.md, Decisiones de Pedro).
   **Depende de:** ninguno
   **Decidido por:** solucionador
-  **Revisión completa:** no
-  **Mirar:** sin revisión completa
+  **Revisión completa:** sí
   **Estado:** resuelto
 
 ### contradiccion-interna
@@ -188,8 +184,7 @@
   **Apoyo:** Decisión de Pedro «Ajustes al contrato» (los ejemplos van en un solo fichero de `contrato/`, que usan los tests del back y los datos de prueba del front), docs/specs/hito-2.md, Decisiones de Pedro. El orden de construcción empieza por T-01 (hito-2.md, «Objetivo»).
   **Depende de:** ninguno
   **Decidido por:** solucionador
-  **Revisión completa:** no
-  **Mirar:** sin revisión completa
+  **Revisión completa:** sí
   **Estado:** resuelto
 - **V1-R-02** · `docs/specs/hito-2.tareas.yaml` § T-02
   **Clase:** contradiccion-interna
@@ -199,8 +194,7 @@
   **Apoyo:** Decisión de Pedro «El menú solo enseña juegos hechos» (hito-2.md, Decisiones de Pedro): el catálogo real está vacío hasta T-07, así que la web construida no tiene ninguna partida que abrir antes.
   **Depende de:** ninguno
   **Decidido por:** solucionador
-  **Revisión completa:** no
-  **Mirar:** sin revisión completa
+  **Revisión completa:** sí
   **Estado:** resuelto
 - **V1-R-03** · `docs/specs/hito-2.tareas.yaml` § T-06
   **Clase:** contradiccion-interna
@@ -210,8 +204,7 @@
   **Apoyo:** Decisión de Pedro «El menú solo enseña juegos hechos» (hito-2.md, Decisiones de Pedro). «Récords» solo presenta juegos del catálogo (hito-2.md, «Fin de partida y récords»).
   **Depende de:** ninguno
   **Decidido por:** solucionador
-  **Revisión completa:** no
-  **Mirar:** sin revisión completa
+  **Revisión completa:** sí
   **Estado:** resuelto
 
 ### mejora
@@ -224,8 +217,7 @@
   **Apoyo:** Regla 5 y «En el bucle»: con `"tarea_grande": "marcada"`, `resuelto` no vale.
   **Depende de:** ninguno
   **Decidido por:** solucionador
-  **Revisión completa:** no
-  **Mirar:** sin revisión completa
+  **Revisión completa:** sí
   **Estado:** descartado: No se parte en esta vuelta: es la primera vez que se marca T-01 como grande, y la regla 5 solo la parte si el revisor la marca dos vueltas seguidas. Si vuelve a salir en la siguiente, se parte. Además, con el arreglo de V1-R-01 la carga del aviso sigue en T-01, pero sus datos ya no dependen de otras tareas. No cuenta en el tope de cinco mejoras.
 - **V1-R-10** · `docs/specs/hito-2.tareas.yaml` § T-13
   **Clase:** mejora
@@ -235,8 +227,7 @@
   **Apoyo:** Regla 5 y «En el bucle»: con `"tarea_grande": "marcada"`, `resuelto` no vale.
   **Depende de:** ninguno
   **Decidido por:** solucionador
-  **Revisión completa:** no
-  **Mirar:** sin revisión completa
+  **Revisión completa:** sí
   **Estado:** descartado: No se parte en esta vuelta: es la primera vez que se marca T-13 como grande, y la regla 5 solo la parte si el revisor la marca dos vueltas seguidas. Si vuelve a salir en la siguiente, se parte. La tabla de la nave de V1-R-06 deja escritas sus transiciones. No cuenta en el tope de cinco mejoras.
 - **V1-R-11** · `docs/specs/hito-2.md` § Estados de la partida
   **Clase:** mejora
@@ -246,8 +237,7 @@
   **Apoyo:** Regla 3: cuesta una frase y evita perder el desplazamiento de Marcianos. Es coherente con las demás filas de En marcha, que ponen al día antes de actuar (hito-2.md, «Estados de la partida»).
   **Depende de:** ninguno
   **Decidido por:** solucionador
-  **Revisión completa:** no
-  **Mirar:** sin revisión completa
+  **Revisión completa:** sí
   **Estado:** resuelto
 - **V1-R-17** · `docs/specs/hito-2.tareas.yaml` § T-16
   **Clase:** mejora
@@ -257,8 +247,7 @@
   **Apoyo:** Regla 3: cuesta una frase y evita una duda probable en T-16. Decisión de Pedro «Ajustes al contrato» (un solo fichero de ejemplos para el back y el front), hito-2.md, Decisiones de Pedro.
   **Depende de:** ninguno
   **Decidido por:** solucionador
-  **Revisión completa:** no
-  **Mirar:** sin revisión completa
+  **Revisión completa:** sí
   **Estado:** resuelto
 - **V1-R-22** · `docs/specs/hito-2.tareas.yaml` § T-07
   **Clase:** mejora
@@ -268,8 +257,7 @@
   **Apoyo:** Regla 3 (cuesta una línea y evita un ejemplo de contrato mal formado); el último criterio de T-07 pide añadir ese caso a `contrato/`.
   **Depende de:** ninguno
   **Decidido por:** solucionador
-  **Revisión completa:** no
-  **Mirar:** sin revisión completa
+  **Revisión completa:** sí
   **Estado:** resuelto
 
 ### no-converge
@@ -282,8 +270,7 @@
   **Apoyo:** Regla 4 (tabla de estados sin celdas vacías); «Página «Récords»» de hito-2.md («solo los del catálogo»); decisión de Pedro «El menú solo enseña juegos hechos» (hito-2.md): la simplificación la refuerza y no cambia lo que ve el usuario.
   **Depende de:** ninguno
   **Decidido por:** solucionador
-  **Revisión completa:** no
-  **Mirar:** sin revisión completa
+  **Revisión completa:** sí
   **Estado:** resuelto
 - **V1-R-21** · `docs/specs/hito-2.tareas.yaml` § T-02
   **Clase:** no-converge
@@ -293,8 +280,7 @@
   **Apoyo:** «Pruebas», viñeta «Capas», de hito-2.md (las reglas no dependen del navegador); regla 1: el criterio dice la invariante entera. No cambia ni el alcance ni ninguna decisión de Pedro.
   **Depende de:** ninguno
   **Decidido por:** solucionador
-  **Revisión completa:** no
-  **Mirar:** sin revisión completa
+  **Revisión completa:** sí
   **Estado:** resuelto
 
 ## Sin resolver
