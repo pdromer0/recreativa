@@ -27,8 +27,9 @@ Lo que T-01 deja hecho para todas las páginas («Aspecto» y «Web · Páginas 
 - **Mueble:** `mueble.png` como marco, sobre el fondo de la sala, escalado entero para caber en la
   ventana y centrado. El hueco de la pantalla, en porcentajes del mueble (de 20,1 % a 79,7 % del
   ancho y de 28,4 % a 74,0 % del alto); dentro, la capa del juego en 4:3, centrada, con bandas negras
-  a los lados. Medidas que se comprueban: a 1280 × 720 y a 800 × 600, la capa del juego queda entera
-  dentro del hueco (con 1 px de tolerancia por redondeo) y su proporción es 4:3 (±1 %).
+  a los lados. El fondo del juego cubre la capa del juego entera, no las bandas. Medidas que se
+  comprueban: a 1280 × 720 y a 800 × 600, la capa del juego queda entera dentro del hueco (con 1 px
+  de tolerancia por redondeo) y su proporción es 4:3 (±1 %).
 - **Lienzo:** 320 × 240 píxeles internos, escalado a la capa del juego sin suavizado. Con el mínimo
   de ventana (640 × 540), la capa del juego mide al menos 320 × 240 píxeles de CSS.
 - **Marquesina:** «Recreativa» en el menú y en «Récords»; el nombre del juego en la partida. Texto en
@@ -63,6 +64,18 @@ Lo que T-01 deja hecho para todas las páginas («Aspecto» y «Web · Páginas 
 - **Ventana pequeña:** con menos de 640 de ancho o de 540 de alto, en cualquier página, se ve
   «Agranda la ventana» encima de todo y no responde ninguna tecla; al agrandarla, desaparece. En la
   partida, además, la pausa (ver «Partida»).
+- **Encima del menú:** la ayuda y el aviso de ventana pequeña. Su tabla de estados es independiente
+  de la del aviso del arranque:
+
+| Estado (lo de arriba) | `↑`, `↓`, `Enter`, `Tab`, `Mayús+Tab` | `?` | `Esc` | Encoger | Agrandar |
+| --- | --- | --- | --- | --- | --- |
+| Menú | Funcionan como dice «Menú»; sigue en Menú (o sale de él con `Enter`) | Sobre un juego, abre su ayuda y pasa a Ayuda; sobre «Récords», nada y sigue en Menú | Nada; sigue en Menú | Pone el aviso encima; pasa a Ventana pequeña, con el menú debajo | No ocurre (la ventana ya es grande); sigue en Menú |
+| Ayuda | Nada; sigue en Ayuda | Cierra la ayuda; pasa a Menú | Cierra la ayuda; pasa a Menú | Pone el aviso encima; pasa a Ventana pequeña, con la ayuda debajo | No ocurre; sigue en Ayuda |
+| Ventana pequeña | Nada; sigue en Ventana pequeña | Nada; sigue en Ventana pequeña | Nada; sigue en Ventana pequeña | No ocurre (ya es pequeña); sigue en Ventana pequeña | Retira solo el aviso; pasa a lo que había debajo (Menú o Ayuda, que sigue abierta) |
+
+Al abrir el menú empieza en Menú; si la ventana ya es pequeña, en Ventana pequeña, con el menú
+debajo.
+
 - **Rutas:** `/`, `/juego/serpiente`, `/juego/buscaminas`, `/juego/bloques`, `/juego/marcianos` y
   `/records`. Cualquier otra lleva al menú. Abrir o recargar cualquiera de ellas directamente
   funciona (el back devuelve la página).
@@ -121,7 +134,10 @@ Pasos que usa la tabla:
 
 Si al poner al día el juego termina, se procesa el fin y la tecla, el clic o el evento que lo provocó
 ya no hace nada más (salvo la ventana pequeña, cuyo aviso sale igual, encima de todo). «Encoger» es
-pasar a menos de 640 × 540 (de ancho o de alto); «agrandar», volver a 640 × 540 o más.
+pasar a menos de 640 × 540 (de ancho o de alto); «agrandar», volver a 640 × 540 o más. Si la partida
+empieza con la ventana ya por debajo de 640 × 540 (al abrir o recargar su ruta), empieza detenida,
+con la pausa y, encima, el aviso, igual que si se hubiera encogido jugando; al agrandar queda la
+pausa hasta pulsar `P`.
 
 | Estado (lo de arriba) | Tecla o evento | Qué hace | Lleva a |
 | --- | --- | --- | --- |
@@ -144,10 +160,13 @@ pasar a menos de 640 × 540 (de ancho o de alto); «agrandar», volver a 640 × 
 | Detenida (confirmación) | `S`, tras `R` | Empezar otra partida del mismo juego con la semilla siguiente (también desde la pausa); la abandonada no cuenta | En marcha (partida nueva) |
 | Detenida (confirmación) | `S`, tras `Esc` | Ir al menú; la partida abandonada no cuenta | Menú |
 | Detenida (confirmación) | `N` o `Esc` | Cerrar la confirmación: si debajo está la partida, reanudar; si está la pausa, quedarse en ella | En marcha, o detenida (pausa) |
-| Detenida (confirmación) | Cualquier otra tecla, clic, fotograma, perder o recuperar el foco | Nada | Detenida (confirmación) |
-| Detenida (pausa, ayuda o confirmación) | Encoger | Abrir el aviso encima | Detenida (ventana pequeña) |
+| Detenida (confirmación sobre la partida) | Perder el foco u ocultarse la pestaña | Meter la pausa debajo de la confirmación, que sigue abierta | Detenida (confirmación sobre la pausa) |
+| Detenida (confirmación sobre la partida) | Encoger | Meter la pausa debajo de la confirmación y abrir el aviso encima | Detenida (ventana pequeña) |
+| Detenida (confirmación sobre la pausa) | Perder el foco u ocultarse la pestaña | Nada | Detenida (confirmación sobre la pausa) |
+| Detenida (confirmación) | Cualquier otra tecla, clic, fotograma o recuperar el foco | Nada | Detenida (confirmación) |
+| Detenida (pausa, ayuda o confirmación sobre la pausa) | Encoger | Abrir el aviso encima | Detenida (ventana pequeña) |
 | Detenida (ventana pequeña) | Cualquier tecla, clic, fotograma, perder o recuperar el foco | Nada | Detenida (ventana pequeña) |
-| Detenida (ventana pequeña) | Agrandar | Retirar el aviso; queda lo que había debajo (la pausa, si se encogió jugando) | Detenida (lo de debajo) |
+| Detenida (ventana pequeña) | Agrandar | Retirar el aviso; queda lo que había debajo (la pausa, si se encogió jugando; la confirmación sobre la pausa, si se encogió con la confirmación abierta sobre la partida) | Detenida (lo de debajo) |
 | Terminada | `Esc` | Hasta T-05, ir al menú. Con la ventana de fin, lo que diga su tabla | Menú, o lo que diga la ventana de fin |
 | Terminada | `R` | Hasta T-05, nada. Con la ventana de fin, lo que diga su tabla | Terminada, o lo que diga la ventana de fin |
 | Terminada | Flecha, tecla propia, clic, `P`, `?`, `S`, `N`, fotograma, perder o recuperar el foco | Nada | Terminada |
@@ -162,7 +181,7 @@ no responde ninguna tecla.
 El servidor y la API de «Back · Servidor y almacén de récords», «Contrato de la API» y «Datos» de
 `../diseno.md`.
 
-- **T-03, servidor:** la orden `uv run recreativa-web` (puerto 8765 o `RECREATIVA_PUERTO`), solo en
+- **T-03, servidor (crítica):** la orden `uv run recreativa-web` (puerto 8765 o `RECREATIVA_PUERTO`), solo en
   `127.0.0.1`; los ficheros de `build/client` y el `index.html` para las rutas de la web; los 404 de
   `/api/`; las comprobaciones de `Host`, `Origin`, `Sec-Fetch-Site` y `Content-Type`; sin la web
   construida o con el puerto ocupado, no arranca y lo dice en español. La carpeta de la web
@@ -297,12 +316,15 @@ lienzo). Choques: dos objetos chocan si sus rectángulos se solapan.
 - **Tiempo:** las reglas avanzan en pasos fijos de 1/120 s, acumulando el tiempo de `avanzar`: un
   `avanzar` largo deja el mismo estado que varios cortos que sumen lo mismo.
 - **Formación:** 3 filas de 7 enemigos; de arriba abajo, el rombo pequeño (8 × 8, 30 puntos), el
-  rombo con alas (12 × 8, 20 puntos) y el acorazado (16 × 16, 10 puntos). Columnas cada 24 px y filas
-  cada 20 px; la primera formación empieza con su borde izquierdo en `x` = 80 y su borde de arriba en
-  `y` = 32. Cada enemigo tiene dos dibujos que se alternan cada 0,5 s.
+  rombo con alas (12 × 8, 20 puntos) y el acorazado (16 × 16, 10 puntos). En la posición de salida
+  (la de la primera formación y la de cada oleada), el centro de cada enemigo está en
+  `x` = 88 + 24 × columna (columnas 0 a 6, de izquierda a derecha) y el borde de arriba de cada fila
+  en `y` = 32 + 20 × fila (filas 0 a 2, de arriba abajo). Cada enemigo tiene dos dibujos que se
+  alternan cada 0,5 s.
 - **Movimiento:** la formación se mueve de lado a velocidad constante dentro de cada oleada; cuando el
   enemigo vivo más a un lado llega a 8 px del borde, baja 8 px y cambia de sentido. Velocidad de la
-  oleada `n` (desde 1): 16 × 1,1^(n − 1) px/s, con un tope de 48 px/s.
+  oleada `n` (desde 1): 16 × 1,1^(n − 1) px/s, con un tope de 48 px/s. Cada formación, la primera y
+  la de cada oleada, empieza moviéndose hacia la derecha.
 - **Nave:** 16 × 8, con el borde de arriba en `y` = 216; empieza centrada. Se mueve a 96 px/s
   mientras se mantiene `←` o `→` (con las dos, no se mueve) y se para a 8 px de cada borde.
 - **Disparo propio:** `Espacio` dispara si no hay otro disparo propio en vuelo (la autorrepetición
@@ -319,6 +341,23 @@ lienzo). Choques: dos objetos chocan si sus rectángulos se solapan.
   la velocidad y el intervalo de la oleada siguiente. Los disparos que estén en vuelo siguen.
 - **Fin:** sin vidas, o cuando el borde de abajo de un enemigo vivo llega a `y` = 216 (la altura de
   la nave). No se gana (`ganada` siempre falso) y la marca son los puntos.
+- **Orden de cada paso de 1/120 s:** (1) se mueven la nave, la formación y los disparos; (2) el
+  disparo propio contra los enemigos (el enemigo alcanzado muere y suma sus puntos); (3) los disparos
+  enemigos contra la nave, uno a uno; (4) fin, si no quedan vidas o si el borde de abajo de un enemigo
+  vivo llega a `y` = 216; (5) si no ha habido fin y no quedan enemigos, oleada nueva. Así, si en el
+  mismo paso muere el último enemigo y se pierde la última vida, los puntos cuentan, hay fin y no sale
+  otra oleada; y un enemigo que recibe el disparo en el paso en que llega a `y` = 216 muere y no da
+  fin.
+- **Estados de la nave** (los eventos de un mismo paso, en el orden de arriba):
+
+| Estado | Impacto de un disparo enemigo | Vence el segundo sin daño | Un enemigo vivo llega a `y` = 216 | Muere el último enemigo |
+| --- | --- | --- | --- | --- |
+| Vulnerable, escudo de 2 a 5 | El disparo desaparece y el escudo pierde un segmento; sigue en Vulnerable | No ocurre (no hay segundo sin daño en marcha); sigue en Vulnerable | Fin; pasa a Terminada | Oleada nueva; sigue en Vulnerable |
+| Vulnerable, escudo 1 y más de una vida | El disparo desaparece; se pierde una vida, el escudo vuelve a 5, empieza el segundo sin daño y la nave parpadea; pasa a Invulnerable | No ocurre; sigue en Vulnerable | Fin; pasa a Terminada | Oleada nueva; sigue en Vulnerable |
+| Vulnerable, escudo 1 en la última vida | El disparo desaparece; se pierde la última vida y hay fin; pasa a Terminada | No ocurre; sigue en Vulnerable | Fin; pasa a Terminada | Oleada nueva; sigue en Vulnerable |
+| Invulnerable | El disparo desaparece sin quitar nada; sigue en Invulnerable | La nave deja de parpadear; vuelve a Vulnerable, con el escudo a 5 | Fin; pasa a Terminada | Oleada nueva; sigue en Invulnerable, con el segundo en marcha |
+| Terminada | Nada; sigue en Terminada | Nada; sigue en Terminada | Nada; sigue en Terminada | Nada; sigue en Terminada |
+
 - **Aspecto:** enemigos dorados `#F8C64A` con núcleo `#FF5A1F`; nave cian `#2FD6C8` con núcleo naranja
   y una estela que parpadea; disparo propio cian y disparos enemigos naranjas. Marcador arriba: las
   vidas (naves pequeñas) a la izquierda, la puntuación en dorado (6 cifras) en el centro y el escudo
@@ -336,12 +375,15 @@ T-15, con `modo: manual` en la nube de Claude Code («Web · Sonido» de `../dis
 - **Cuándo suena cada uno:** con el suceso de su juego, en el mismo fotograma; el de nuevo récord,
   al pasar la ventana de fin a Con puesto; el de fin, al abrirse la ventana de fin.
 - **`V` y CU-10 entran con T-15:** antes, `V` no hace nada y no aparece en ninguna ayuda, porque no
-  hay sonido que anunciar. T-15 la añade a las teclas comunes, con su línea en la ayuda de cada juego
-  y del menú («V: quitar o devolver el sonido»).
+  hay sonido que anunciar. T-15 la añade a las teclas comunes, con su línea en la ayuda de cada juego,
+  la misma tanto si se abre desde el menú como desde la pausa («V: quitar o devolver el sonido»).
 - **`V`:** quita o devuelve el sonido en todas las páginas; el estado se ve (un icono en la
   marquesina o en el marcador) y el navegador lo recuerda al volver a abrir la web.
-- **Antes de un gesto:** hasta la primera tecla o clic, no suena nada y no hay ningún error en la
-  consola.
+- **Antes de un gesto:** hasta la primera tecla o clic sin el aviso de ventana pequeña, no suena nada
+  y no hay ningún error en la consola (con el aviso no responde ninguna tecla, así que ese gesto no
+  cuenta).
+- **Juicio de Pedro:** antes de fusionar T-15, Pedro escucha cada efecto en su navegador; si pide
+  cambios, van en el PR de T-15. Lo confirma al validar el hito. Las paradas no juzgan el sonido.
 - **Estados del sonido:** al abrir la web empieza sin arrancar, activo o silenciado según lo que
   recuerda el navegador.
 
@@ -362,7 +404,7 @@ de ella.
   Windows, `http://localhost:8765`. Juega al juego de la parada (y vuelve a mirar los anteriores si
   quiere).
 - **Qué juzga:** que se ve como sus imágenes (`docs/diseno/referencias/`), que responde bien a los
-  controles y que se juega con gusto.
+  controles y que se juega con gusto. El sonido no: llega después, con T-15 (ver «Sonido»).
 - **Cómo se cierra:** si le gusta, cierra el issue a mano. Si pide cambios, se hacen en un PR de
   ajustes en la rama de la parada, que Pedro revisa y fusiona; después la cierra.
 

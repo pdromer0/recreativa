@@ -300,8 +300,9 @@ Queda fuera:
   fija en «Datos» de `diseno.md`), y en el navegador, si el sonido está quitado.
 - **Licencias:** las dependencias y la fuente, libres y compatibles entre sí.
 - **Modo automático:** la lógica de cada juego, la de los récords y la API se prueban sin pantalla,
-  con tests que ejecuta el agente; el parecido con las imágenes, el sonido y si se juega con gusto
-  los juzga Pedro en una parada tras cada juego.
+  con tests que ejecuta el agente; el parecido con las imágenes, los controles y si se juega con
+  gusto los juzga Pedro en una parada tras cada juego, y el sonido, en la tarea de sonido, antes de
+  fusionarla (lo confirma al validar el hito).
 `````
 
 ## C5 · Modificado
@@ -344,8 +345,9 @@ Queda fuera:
 - **Sin poder guardar:** se avisa y se puede seguir jugando.
 - **Tests:** las reglas de cada juego, la tabla de récords y la API tienen tests automáticos que
   pasan en la integración continua; los de la terminal del hito 1 siguen pasando.
-- **Juicio de Pedro:** el parecido con sus imágenes, el sonido y que cada juego se juega con gusto,
-  en la parada que sigue a cada juego.
+- **Juicio de Pedro:** el parecido con sus imágenes, los controles y que cada juego se juega con
+  gusto, en la parada que sigue a cada juego; el sonido, en la tarea de sonido, antes de fusionarla,
+  y lo confirma al validar el hito.
 - **Terminal (hito 1):** sigue cumpliendo los criterios con que se cerró el hito 1 (arranque en menos
   de 2 s, 3 teclas o menos hasta jugar, récords en su fichero).
 `````
@@ -1213,7 +1215,7 @@ Lo que ve el usuario en todas las páginas. El de cada juego (paletas, sprites y
 - **Hueco de la pantalla:** de 20,1 % a 79,7 % del ancho del mueble y de 28,4 % a 74,0 % de su alto
   (610 × 427 px en la imagen). Se coloca en porcentajes, para que encaje a cualquier tamaño. Dentro,
   la capa del juego es 4:3 y va centrada; las bandas que sobran a los lados son negras. El fondo del
-  juego cubre el hueco entero.
+  juego cubre la capa del juego entera, no las bandas.
 - **Escala:** el mueble entero cabe siempre en la ventana. Con el mínimo de 640 × 540, el lienzo del
   juego nunca se ve a menos de su tamaño real (320 × 240); los bordes de los píxeles se ven nítidos a
   cualquier escala, también no entera.
@@ -1409,12 +1411,12 @@ Solo se guardan los récords.
 | **La construcción del modo SPA ejecuta la raíz en Node**, donde no hay `window` ni Web Audio. | Media | Medio (la construcción falla) | Esas API, solo en efectos y manejadores («Lo que usa la web»); `npm run build` está en la N3. |
 | **Los tests de navegador de la plantilla no pasan por el back** (sirven la web con `vite preview`). | Segura | Bajo | En ellos la API se contesta con `page.route` y los ejemplos de `contrato/`, los mismos que recorren los tests del back («Contrato de la API»); el recorrido completo del hito prueba además la web construida contra el back real (`specs/hito-2.md`). Si `vite preview` no sirviera la construcción de React Router, se ajusta en el PR de Pedro del hito 0. |
 | **jsdom no tiene lienzo 2D ni Web Audio.** | Segura | Bajo | Dibujo con un contexto falso que apunta lo que se pinta; sonido con un doble de `AudioContext`. |
-| **El sonido no suena o da error** porque el navegador no deja sonar antes de un gesto. | Alta si no se trata | Bajo | El sonido arranca con la primera tecla o clic; antes no suena y no da error. Lo juzga Pedro en la parada. |
+| **El sonido no suena o da error** porque el navegador no deja sonar antes de un gesto. | Alta si no se trata | Bajo | El sonido arranca con la primera tecla o clic; antes no suena y no da error. Lo juzga Pedro en la tarea de sonido, antes de fusionarla, y lo confirma al validar el hito. |
 | **Los píxeles se ven borrosos al escalar.** | Media | Medio (no se parece a sus imágenes) | Lienzo sin suavizado y escalado `pixelated`; lo juzga Pedro en cada parada. |
 | **El navegador de Windows no llega al servidor de WSL.** | Baja (comprobado el 2026-12-23 en modo NAT) | Alto (no se puede jugar) | Se usa `http://localhost:8765`; si deja de funcionar, el modo de red `mirrored` de WSL. Nunca se escucha en `0.0.0.0`. |
 | **Las sesiones automáticas usan mal React Router 8, TypeScript 7 o Starlette** (casi no tienen red). | Media | Medio | El resumen «Lo que usa la web», los dominios de documentación de `menairos.toml`, `tsc`, pyright y los tests. |
 | **La base de récords se daña o no se puede escribir.** | Baja | Medio (se pierden marcas) | Nunca se sobrescribe una base que no se ha podido leer; la dañada se aparta sin sustituir copias; cada guardado es una transacción («Datos»). Tests del back con cada caso. |
-| **Nombres o aspecto demasiado parecidos a un juego concreto.** | Baja | Alto (restricción del producto) | Nombres, sprites, sonidos y textos propios, fijados en la especificación del hito; los revisa Pedro en las paradas (👁). |
+| **Nombres o aspecto demasiado parecidos a un juego concreto.** | Baja | Alto (restricción del producto) | Nombres, sprites, sonidos y textos propios, fijados en la especificación del hito; los revisa Pedro en las paradas y, los sonidos, en la tarea de sonido (👁). |
 | **Terminal: el temporizador sigue corriendo bajo la pausa** (Textual 8.2.8). | Tratado en el hito 1 | Alto | `timer.pause()` con todo lo que se pone encima; tests con `Pilot`. Sin cambios. |
 | **Terminal: teclas mantenidas.** La terminal no informa de cuándo se suelta una tecla. | Segura | Ninguno ahora | Marcianos solo está en la web, donde el navegador avisa al soltar la tecla. La revisión prevista antes de Marcianos ya no hace falta. |
 | **Terminal: teclas de Textual que cierran el programa** (`Ctrl+Q`, `Ctrl+C`, `Ctrl+P`, `Tab`). | Tratado en el hito 1 | Medio | `inherit_bindings=False` y `ENABLE_COMMAND_PALETTE = False`; tests con `Pilot`. Sin cambios. |

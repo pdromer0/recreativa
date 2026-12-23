@@ -22,7 +22,7 @@ tareas:
       - "El lienzo mide 320 × 240 internos, se pinta sin suavizado y se escala con `image-rendering: pixelated`; a 640 × 540, la capa del juego mide al menos 320 × 240 píxeles de CSS (test de navegador `mueble`)."
       - "Menú: lista los juegos del catálogo en su orden y «Récords», con el primero señalado; `↑` y `↓` se paran en los extremos; `Enter` lleva a `/juego/NOMBRE` o a `/records`; una ruta desconocida lleva al menú; con el catálogo real todavía vacío, el menú enseña solo «Récords» (test de componentes `menu` con un catálogo de prueba de dos juegos; los recuentos salen del catálogo)."
       - "`Tab` y `Mayús+Tab` recorren las opciones del menú con el foco visible: un recuadro de 2 px o más con contraste de 3:1 o más sobre el fondo (test de navegador `mueble` que lee el estilo calculado)."
-      - "`?` sobre un juego abre su ayuda con las teclas comunes (flechas, `P`, `R`, `Esc` y `?`; sin `V`, que llega con T-15) y las propias, cada una con su descripción en español y sin la común sustituida; `?` o `Esc` la cierran (test `menu` con un juego de prueba que sustituye `↑`)."
+      - "`?` sobre un juego abre su ayuda con las teclas comunes (flechas, `P`, `R`, `Esc` y `?`; sin `V`, que llega con T-15) y las propias, cada una con su descripción en español y sin la común sustituida; `?` o `Esc` la cierran; cada fila de la tabla de lo que hay encima del menú da lo que dice, incluidos abrir el menú con la ventana ya pequeña y encoger y agrandar con la ayuda abierta, que la deja abierta (test `menu` con un juego de prueba que sustituye `↑`)."
       - "El menú recorre su tabla de estados de hito-2.md#base-de-la-web con un doble de la API que responde con los ejemplos de `contrato/` que crea esta tarea (`GET /api/records` sin aviso y con el aviso de base dañada, con sus condiciones de partida) y con un fallo de red (test `menu` parametrizado por fila)."
       - "Con menos de 640 de ancho o de 540 de alto se ve «Agranda la ventana» y ninguna tecla hace nada; al agrandar desaparece. La marquesina dice «Recreativa» en el menú; las flechas inclinan el joystick mientras se mantienen y vuelve a reposo al soltarlas (tests `mueble`)."
       - "Con `prefers-reduced-motion: reduce`, el efecto CRT no tiene animación; el texto de las páginas y el dorado `#F8C64A` contrastan 4,5:1 o más con su fondo, calculado con la fórmula de WCAG en el test (tests `mueble`)."
@@ -43,7 +43,7 @@ tareas:
       - "La interfaz común de las reglas está escrita y un juego de prueba la cumple (`npm run typecheck` pasa); `/juego/NOMBRE` abre la partida de ese juego del catálogo con una semilla, y con el reloj manual movido 0,3 s y un fotograma provocado, el juego recibe 0,3 s; el juego de prueba solo existe en los tests, y el menú de la web construida enseña exactamente los juegos del catálogo real y «Récords» (test `motor` y test de navegador `partida`)."
       - "Cada fila de la tabla de hito-2.md#estados-de-la-partida, con el juego de prueba y el reloj manual, da lo que dice («Qué hace» y «Lleva a») (test `motor` parametrizado por fila)."
       - "Si al poner al día el juego termina, la tecla, el clic o el evento que lo provocó no llega al juego ni abre nada; encoger es la excepción y su aviso sale igual (test `motor` con `P`, `?`, `R`, `Esc`, una flecha, perder el foco y encoger)."
-      - "Perder el foco (`blur`) u ocultarse la pestaña (`visibilitychange`) pausa la partida; recuperarlo no la reanuda; el tiempo que pasa detenida no llega al juego al reanudar con `P` (test `motor`)."
+      - "Perder el foco (`blur`) u ocultarse la pestaña (`visibilitychange`) pausa la partida, también con la confirmación abierta sobre ella (la pausa queda debajo y `N` o `Esc` llevan a la pausa); recuperarlo no la reanuda; el tiempo que pasa detenida no llega al juego al reanudar con `P`; abrir `/juego/NOMBRE` con la ventana por debajo del mínimo deja la partida en la pausa con el aviso encima, sin pasar tiempo al juego, y al agrandar sigue en la pausa (test `motor`)."
       - "El motor pasa al juego que lo pide las flechas mantenidas; detener las vacía; en un juego que ignora la autorrepetición, un `keydown` con `repeat` no llega (test `motor`)."
       - "Durante la partida, los `keydown` de las flechas, `Espacio` y `Tab` llegan con `defaultPrevented` (test `motor`)."
       - "Detenida, el lienzo no dibuja nada del juego (el contexto falso no recibe ninguna orden de su escena); `S` tras `R` empieza otra partida con la semilla siguiente y `S` tras `Esc` lleva al menú (test `motor`)."
@@ -52,8 +52,10 @@ tareas:
   - id: T-03
     titulo: "Back: servidor de la web y comprobación de origen"
     rama: feat/h2-servidor
-    depende_de: []
+    depende_de: [T-02]
     area: back
+    critica: true
+    motivo_critica: "Hace las comprobaciones de origen que deciden quién puede llamar al servidor local: un fallo deja que otra web meta marcas falsas en los récords o lea los ficheros («Riesgos» de diseno.md)."
     especificacion:
       - "hito-2.md#back"
       - "../diseno.md#contrato-de-la-api"
@@ -240,10 +242,10 @@ tareas:
       - "El catálogo incluye `marcianos`, «Marcianos», mayor es mejor, `Espacio` dispara (botón rojo) y pide las flechas mantenidas; `↑` y `↓` no hacen nada (test `marcianos`)."
       - "Pasos fijos de 1/120 s: con la misma semilla y las mismas teclas, `avanzar(1)` deja el mismo estado que 120 de 1/120 s y que una mezcla de pasos que sumen 1 s (test)."
       - "Formación de salida: 3 filas de 7 con los tamaños, los puntos y las posiciones de hito-2.md#marcianos; cada enemigo alterna sus dos dibujos cada 0,5 s (test)."
-      - "La formación va a 16 × 1,1^(n − 1) px/s en la oleada n, con tope de 48 px/s (comprobado en la 1, la 2 y la 13), y a 8 px del borde baja 8 px y cambia de sentido (test)."
+      - "La formación va a 16 × 1,1^(n − 1) px/s en la oleada n, con tope de 48 px/s (comprobado en la 1, la 2 y la 13), empieza hacia la derecha, y a 8 px del borde baja 8 px y cambia de sentido (test)."
       - "La nave va a 96 px/s con una flecha mantenida, no se mueve con las dos y se para a 8 px de cada borde; `Espacio` dispara solo si no hay otro disparo propio, que sube a 192 px/s y al dar a un enemigo lo mata y suma sus puntos (test)."
       - "Como mucho 3 disparos enemigos a la vez, cada max(0,4; 1,0 × 0,9^(n − 1)) s, desde el enemigo vivo más bajo de una columna elegida con la semilla (misma semilla, mismos disparos), a 96 px/s (test)."
-      - "Cada impacto quita un segmento del escudo; a 0 se pierde una vida, el escudo vuelve a 5 y durante 1 s los impactos se ignoran; sin vidas, o con un enemigo vivo a la altura de la nave, termina con `ganada` falso y la marca en puntos (la puntuación no pasa de 999 999); al vaciar la formación llega la oleada siguiente; disparo, explosión, impacto, vida perdida, oleada nueva y fin dan sus sucesos, uno por cada hecho que los provoca (test)."
+      - "Cada impacto quita un segmento del escudo; a 0 se pierde una vida, el escudo vuelve a 5 y durante 1 s los impactos se ignoran; sin vidas, o con un enemigo vivo a la altura de la nave, termina con `ganada` falso y la marca en puntos (la puntuación no pasa de 999 999); al vaciar la formación llega la oleada siguiente; disparo, explosión, impacto, vida perdida, oleada nueva y fin dan sus sucesos, uno por cada hecho que los provoca (test parametrizado por fila de la tabla de la nave y por el orden del paso)."
       - "Cada sprite tiene su tamaño y solo usa colores de su paleta; el marcador enseña las vidas, la puntuación con 6 cifras y los 5 segmentos del escudo, dentro del lienzo y sin solaparse con el juego (test con el contexto falso)."
 
   - id: T-14
@@ -272,14 +274,16 @@ tareas:
       - "hito-2.md#sonido"
       - "../diseno.md#web--sonido"
       - "../producto.md#casos-de-uso"
+      - "hito-2.md#v1-r-13-respuesta-de-pedro"
       - "hito-2.md#v1-r-14-respuesta-de-pedro"
       - "hito-2.md#v1-r-23-respuesta-de-pedro"
     criterios_aceptacion:
       - "Cada suceso de hito-2.md#sonido lanza su efecto en el mismo fotograma, comprobado con un doble de Web Audio que apunta qué se toca (test `sonido` parametrizado por suceso)."
       - "La ventana de fin toca «nuevo récord» al pasar a Con puesto y «fin de partida» al abrirse (test `sonido`)."
-      - "`V` entra en las teclas comunes, con la línea «V: quitar o devolver el sonido» en la ayuda de cada juego y del menú; quita y devuelve el sonido en el menú, en la partida y en «Récords»; se ve si está quitado y se recuerda al volver a abrir la web; con el aviso de ventana pequeña, `V` no responde (test `sonido` parametrizado por fila de la tabla de sonido)."
-      - "Antes de la primera tecla o clic no se toca nada ni hay errores en la consola; con la primera, el sonido arranca (test `sonido` y test de navegador)."
+      - "`V` entra en las teclas comunes, con la línea «V: quitar o devolver el sonido» en la ayuda de cada juego del catálogo, abierta desde el menú y desde la pausa; quita y devuelve el sonido en el menú, en la partida y en «Récords»; se ve si está quitado y se recuerda al volver a abrir la web; con el aviso de ventana pequeña, `V` no responde (test `sonido` parametrizado por fila de la tabla de sonido)."
+      - "Antes de la primera tecla o clic sin el aviso de ventana pequeña no se toca nada ni hay errores en la consola; con ella, el sonido arranca, como dice la tabla de hito-2.md#sonido (test `sonido` y test de navegador)."
       - "No hay ficheros de audio en `web/` ni en `build/client` (test)."
+      - "Pedro escucha cada efecto en su navegador y le suenan bien; si pide cambios, van en el PR de T-15 antes de fusionarlo."
 
   - id: T-16
     titulo: "Recorrido completo y capturas"

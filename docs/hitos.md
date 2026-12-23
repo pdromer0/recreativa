@@ -100,8 +100,8 @@ Doce tareas de desarrollo y cuatro paradas, en este orden (el detalle, en `specs
 
 1. **Base de la web:** mueble, menú y lienzo (T-01) y motor de partida con su tabla de estados
    (T-02).
-2. **Back:** servidor de la web con la comprobación de origen (T-03) y récords en SQLite con su API
-   (T-04, crítica).
+2. **Back:** servidor de la web con la comprobación de origen (T-03, crítica) y récords en SQLite
+   con su API (T-04, crítica).
 3. **Fin de partida y cliente de la API** (T-05) y **página «Récords»** (T-06).
 4. **Víbora** (T-07) → **parada** de Pedro (T-08).
 5. **Desminado, con ratón** (T-09) → **parada** (T-10).

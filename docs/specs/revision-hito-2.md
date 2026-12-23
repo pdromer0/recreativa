@@ -8,9 +8,9 @@
 - **Tiempo de Pedro:** 23 min (medido: cota superior)
 - **Vueltas:** 3
 - **Pasadas:** 0
-- **Hallazgos:** 35 (detalle 1, refuerza 6, contradiccion-interna 3, mejora 7, contradice-pedro 6, alcance-coste-autonomia 2, opciones 1, duda 1, no-converge 8)
+- **Hallazgos:** 35 (detalle 1, refuerza 6, contradiccion-interna 6, jurisprudencia 1, mejora 6, contradice-pedro 6, alcance-coste-autonomia 2, opciones 1, duda 1, no-converge 5)
 - **Hallazgos que le llegaron a Pedro:** 12
-- **Revocado por Pedro:** 0 de 17 (0 %)
+- **Revocado por Pedro:** 0 de 23 (0 %)
 - **Preguntas que escaló la CLI:** 1 (1 con la propuesta del solucionador)
 
 ## De Pedro
@@ -75,6 +75,28 @@ Ninguno.
   **Revisión completa:** no
   **Mirar:** sin revisión completa
   **Estado:** resuelto
+- **V1-R-06** · `docs/specs/hito-2.md` § Marcianos
+  **Clase:** refuerza
+  **Bloqueante:** B1
+  **Qué pasa:** (B1) Falta la tabla de estados del escudo y las vidas. No se resuelve qué ocurre si en el mismo paso muere el último enemigo y la nave pierde la última vida, o si un enemigo alcanza `y = 216` y recibe un disparo. Según el orden elegido cambian el fin, la puntuación y la aparición de otra oleada.
+  **Cambio:** En docs/specs/hito-2.md, «Marcianos», tras «Fin», dos viñetas nuevas. La primera, «Orden de cada paso de 1/120 s»: (1) se mueven la nave, la formación y los disparos; (2) el disparo propio contra los enemigos; (3) los disparos enemigos contra la nave, uno a uno; (4) fin; (5) si no ha habido fin y no quedan enemigos, oleada nueva. Dice también los dos casos del hallazgo: si mueren el último enemigo y la última vida, cuentan los puntos, hay fin y no hay oleada; un enemigo alcanzado al llegar a y = 216 muere y no da fin. La segunda, «Estados de la nave», con su tabla: Vulnerable (escudo de 2 a 5 / escudo 1 con más vidas / escudo 1 en la última vida), Invulnerable y Terminada × impacto, vence el segundo sin daño, un enemigo llega a y = 216 y muere el último enemigo, sin celdas vacías. En docs/specs/hito-2.tareas.yaml, el séptimo criterio de T-13 termina en "(test parametrizado por fila de la tabla de la nave y por el orden del paso)".
+  **Apoyo:** Regla de contenido 4 (tabla de estados para lo que tiene dos estados o más); «Escudo y vidas», «Oleadas» y «Fin» de hito-2.md, que la tabla no cambia.
+  **Depende de:** V1-R-05
+  **Decidido por:** solucionador
+  **Revisión completa:** no
+  **Mirar:** sin revisión completa
+  **Estado:** resuelto
+- **V1-R-27** · `docs/specs/hito-2.md` § Estados de la partida
+  **Clase:** refuerza
+  **Bloqueante:** no
+  **Qué pasa:** Falta la entrada inicial al abrir directamente una ruta de juego con una ventana ya pequeña. La tabla define encoger como cruzar el umbral y solo contempla retirar el aviso cuando ya había algo debajo. Una partida podría empezar a correr oculta hasta el primer cambio de tamaño.
+  **Cambio:** En docs/specs/hito-2.md, «Estados de la partida», tras la definición de «encoger» y «agrandar»: "Si la partida empieza con la ventana ya por debajo de 640 × 540 (al abrir o recargar su ruta), empieza detenida, con la pausa y, encima, el aviso, igual que si se hubiera encogido jugando; al agrandar queda la pausa hasta pulsar `P`." En docs/specs/hito-2.tareas.yaml, en el criterio de T-02 sobre perder el foco, antes de "(test `motor`)": "abrir `/juego/NOMBRE` con la ventana por debajo del mínimo deja la partida en la pausa con el aviso encima, sin pasar tiempo al juego, y al agrandar sigue en la pausa". T-02 sigue con 8 criterios.
+  **Apoyo:** Regla de contenido 4 (la tabla tiene que decir el estado inicial); CU-04 de C2 (la partida se pausa sola con la ventana pequeña y sigue en pausa hasta que el jugador la reanuda).
+  **Depende de:** V1-R-26
+  **Decidido por:** solucionador
+  **Revisión completa:** no
+  **Mirar:** sin revisión completa
+  **Estado:** resuelto
 
 ### contradiccion-interna
 
@@ -107,6 +129,53 @@ Ninguno.
   **Depende de:** ninguno
   **Decidido por:** solucionador
   **Revisión completa:** sí
+  **Estado:** resuelto
+- **V1-R-19** · `docs/specs/hito-2.tareas.yaml` § T-03
+  **Clase:** contradiccion-interna
+  **Bloqueante:** B1
+  **Qué pasa:** (B1) T-03 debe añadir ejemplos al fichero que crea T-01, pero declara `depende_de: []`. Puede empezar antes de que exista el fichero. T-04, que solo depende de T-03, también exige comprobar los dos ejemplos de T-01.
+  **Cambio:** En docs/specs/hito-2.tareas.yaml, T-03 queda con `depende_de: [T-02]` y no con [T-01]. Se aplica el cambio de V1-R-25 porque los dos cambios clasificados chocaban, y este resuelve también el hallazgo: T-02 depende de T-01, así que T-03 encuentra el fichero de `contrato/` y T-04, que depende de T-03, tiene los dos ejemplos de T-01.
+  **Apoyo:** «Back» de hito-2.md (T-01 crea el fichero de `contrato/` y T-03 lo amplía) y el orden de «Objetivo» de hito-2.md: base, luego back.
+  **Depende de:** V1-R-08
+  **Decidido por:** solucionador
+  **Revisión completa:** no
+  **Mirar:** sin revisión completa
+  **Estado:** resuelto
+- **V1-R-25** · `docs/specs/hito-2.tareas.yaml` § T-03
+  **Clase:** contradiccion-interna
+  **Bloqueante:** B1
+  **Qué pasa:** (B1) La tarea no tiene dependencias, pero debe ampliar el fichero de ejemplos que crea T-01. «Back» de `docs/specs/hito-2.md` exige que ambas tareas escriban en el mismo fichero. El orden de ejecución permitido deja que T-03 empiece sin ese fichero y que ambas ramas lo creen por separado.
+  **Cambio:** En docs/specs/hito-2.tareas.yaml, T-03, `depende_de: []` pasa a `depende_de: [T-02]`. Las tareas van en una sola cadena, en el orden de «Objetivo» de hito-2.md y de «Contenido» de docs/hitos.md, y ninguna rama en paralelo crea el mismo fichero de `contrato/`.
+  **Apoyo:** «Back» de hito-2.md (T-03 añade al fichero que crea T-01); «Objetivo» de hito-2.md y «Contenido» del hito 2 en docs/hitos.md («en este orden»).
+  **Depende de:** V1-R-08, V1-R-24
+  **Decidido por:** solucionador
+  **Revisión completa:** no
+  **Mirar:** sin revisión completa
+  **Estado:** resuelto
+- **V1-R-35** · `docs/specs/hito-2.tareas.yaml` § T-15
+  **Clase:** contradiccion-interna
+  **Bloqueante:** no
+  **Qué pasa:** Se exige la línea de `V` en la ayuda de cada juego y del menú. T-01 solo define `?` sobre un juego para abrir la ayuda de ese juego. No hay una entrada definida para consultar una ayuda propia del menú, y «Récords» es una opción sobre la que no se abre ninguna.
+  **Cambio:** En docs/specs/hito-2.md, «Sonido», "con su línea en la ayuda de cada juego y del menú" pasa a "con su línea en la ayuda de cada juego, la misma tanto si se abre desde el menú como desde la pausa". En docs/specs/hito-2.tareas.yaml, en el tercer criterio de T-15, "en la ayuda de cada juego y del menú" pasa a "en la ayuda de cada juego del catálogo, abierta desde el menú y desde la pausa". No existe una ayuda propia del menú: `?` sobre un juego abre la de ese juego.
+  **Apoyo:** «Menú» de hito-2.md, «Base de la web» (`?` sobre un juego abre su ayuda); CU-02 de C2 (las teclas de un juego, antes de jugar o desde la pausa).
+  **Depende de:** V1-R-14, V1-R-23
+  **Decidido por:** solucionador
+  **Revisión completa:** no
+  **Mirar:** sin revisión completa
+  **Estado:** resuelto
+
+### jurisprudencia
+
+- **V1-R-29** · `docs/specs/hito-2.md` § Marcianos
+  **Clase:** jurisprudencia
+  **Bloqueante:** no
+  **Qué pasa:** No se fija hacia qué lado empieza a moverse la formación ni hacia cuál sale la de una nueva oleada. Dos partidas con la misma semilla y las mismas teclas pueden tener trayectorias opuestas desde el primer paso y cumplir todos los criterios de T-13.
+  **Cambio:** Lo responde la decisión de Pedro sobre V1-R-05 (empieza hacia la derecha). Añadido en docs/specs/hito-2.md, «Marcianos», al final de «Movimiento»: "Cada formación, la primera y la de cada oleada, empieza moviéndose hacia la derecha." En docs/specs/hito-2.tareas.yaml, en el criterio de la formación de T-13, después de "(comprobado en la 1, la 2 y la 13)": ", empieza hacia la derecha".
+  **Apoyo:** Decisión de Pedro V1-R-05 (docs/specs/hito-2.md, Decisiones de Pedro).
+  **Depende de:** V1-R-05
+  **Decidido por:** solucionador
+  **Revisión completa:** no
+  **Mirar:** sin revisión completa
   **Estado:** resuelto
 
 ### mejora
@@ -380,57 +449,4 @@ Ninguno.
 
 ## Sin resolver
 
-- **V1-R-06** · `docs/specs/hito-2.md` § Marcianos
-  **Clase:** refuerza
-  **Bloqueante:** B1
-  **Qué pasa:** (B1) Falta la tabla de estados del escudo y las vidas. No se resuelve qué ocurre si en el mismo paso muere el último enemigo y la nave pierde la última vida, o si un enemigo alcanza `y = 216` y recibe un disparo. Según el orden elegido cambian el fin, la puntuación y la aparición de otra oleada.
-  **Cambio:** En docs/specs/hito-2.md, «Marcianos», añadiría el orden de cada paso de 1/120 s: (1) se mueven la nave, la formación y los disparos; (2) el disparo propio contra los enemigos (el enemigo muere y suma sus puntos); (3) los disparos enemigos contra la nave, uno a uno; (4) fin, sin vidas o con un enemigo vivo cuyo borde de abajo llega a y = 216; (5) si no ha habido fin y no quedan enemigos, oleada nueva. Añadiría también la tabla de la nave, con los estados Vulnerable (escudo de 2 a 5 / escudo 1 con más de una vida / escudo 1 en la última vida), Invulnerable y Terminada, y los eventos «Impacto de un disparo enemigo», «Vence el segundo sin daño», «Un enemigo vivo llega a y = 216» y «Muere el último enemigo». Vulnerable con escudo de 2 a 5: el impacto quita un segmento y sigue. Con escudo 1 y más vidas: pierde una vida, el escudo vuelve a 5 y pasa a Invulnerable. En la última vida: fin y pasa a Terminada. Invulnerable: el disparo desaparece sin quitar nada; al vencer el segundo, vuelve a Vulnerable; con la última oleada vaciada, oleada nueva y sigue Invulnerable. En cualquier estado, el enemigo que llega a y = 216 da fin y pasa a Terminada. Terminada: nada, y sigue Terminada. Ninguna celda queda vacía. Así, si en el mismo paso muere el último enemigo y se pierde la última vida, cuentan los puntos, hay fin y no sale otra oleada; y un enemigo que recibe un disparo al llegar a y = 216 muere y no da fin. En T-13, el séptimo criterio diría «(test parametrizado por fila de la tabla de la nave y por el orden del paso)».
-  **Apoyo:** Regla 4 (tabla de estados para lo que tiene dos estados o más; no cuenta en el tope de mejoras). El orden sale del texto actual: «Fin: … un enemigo vivo» y «Oleadas: al morir el último enemigo».
-  **Depende de:** V1-R-05
-  **Decidido por:** sin-decidir
-  **Estado:** abierto
-- **V1-R-19** · `docs/specs/hito-2.tareas.yaml` § T-03
-  **Clase:** no-converge
-  **Bloqueante:** B1
-  **Qué pasa:** (B1) T-03 debe añadir ejemplos al fichero que crea T-01, pero declara `depende_de: []`. Puede empezar antes de que exista el fichero. T-04, que solo depende de T-03, también exige comprobar los dos ejemplos de T-01.
-  **Cambio:** Simplificación: la dependencia sigue a quien crea el fichero. En docs/specs/hito-2.tareas.yaml, T-03, `depende_de: []` pasa a `depende_de: [T-01]`. Así T-03 añade sus casos al fichero de `contrato/` que ya existe, y T-04, que depende de T-03, tiene los dos ejemplos de T-01 que su criterio pide pasar. No se toca nada más: las tareas críticas siguen igual (solo T-04) y el orden coincide con el de «Objetivo» (base → back y récords).
-  **Apoyo:** docs/specs/hito-2.md «Back», viñeta T-03 («lo crea T-01 con los dos casos de lectura del menú»); decisión de Pedro «Ajustes al contrato» (un solo fichero de `contrato/`); regla 2, B1.
-  **Depende de:** V1-R-08
-  **Decidido por:** sin-decidir
-  **Estado:** abierto
-- **V1-R-25** · `docs/specs/hito-2.tareas.yaml` § T-03
-  **Clase:** no-converge
-  **Bloqueante:** B1
-  **Qué pasa:** (B1) La tarea no tiene dependencias, pero debe ampliar el fichero de ejemplos que crea T-01. «Back» de `docs/specs/hito-2.md` exige que ambas tareas escriban en el mismo fichero. El orden de ejecución permitido deja que T-03 empiece sin ese fichero y que ambas ramas lo creen por separado.
-  **Cambio:** En docs/specs/hito-2.tareas.yaml, en T-03, cambiaría `depende_de: []` por `depende_de: [T-02]`. Así todas las tareas quedan en una sola cadena, en el orden de «Objetivo» de hito-2.md y de «Contenido» de docs/hitos.md (primero la base, luego el back), y T-03 ya encuentra el fichero de `contrato/` que crea T-01. Simplifica en vez de parchear: ninguna rama en paralelo crea el mismo fichero.
-  **Apoyo:** hito-2.md, «Back»: T-03 amplía el fichero de `contrato/` que crea T-01. Orden de construcción de «Objetivo» de hito-2.md y de «Contenido» de docs/hitos.md. Regla 2, B1.
-  **Depende de:** V1-R-08, V1-R-24
-  **Decidido por:** sin-decidir
-  **Estado:** abierto
-- **V1-R-27** · `docs/specs/hito-2.md` § Estados de la partida
-  **Clase:** refuerza
-  **Bloqueante:** no
-  **Qué pasa:** Falta la entrada inicial al abrir directamente una ruta de juego con una ventana ya pequeña. La tabla define encoger como cruzar el umbral y solo contempla retirar el aviso cuando ya había algo debajo. Una partida podría empezar a correr oculta hasta el primer cambio de tamaño.
-  **Cambio:** En docs/specs/hito-2.md, «Estados de la partida», tras la frase que define «encoger» y «agrandar», añadiría: "Si la partida empieza con la ventana ya por debajo de 640 × 540 (al abrir o recargar su ruta), empieza detenida, con la pausa y, encima, el aviso, igual que si se hubiera encogido jugando; al agrandar queda la pausa hasta pulsar `P`." En docs/specs/hito-2.tareas.yaml, T-02, al final del criterio de perder el foco, antes de "(test `motor`)", añadiría: "; abrir `/juego/NOMBRE` con la ventana por debajo del mínimo deja la partida en la pausa con el aviso encima, sin pasar tiempo al juego, y al agrandar sigue en la pausa". T-02 se queda con 8 criterios.
-  **Apoyo:** Preparación, «Partida y teclas» y «El mueble»: por debajo de 640 × 540 la partida se pausa y sigue en pausa hasta pulsar `P`. «Ventana pequeña» de «Base de la web» de hito-2.md. Regla 4: tabla sin huecos.
-  **Depende de:** V1-R-26
-  **Decidido por:** sin-decidir
-  **Estado:** abierto
-- **V1-R-29** · `docs/specs/hito-2.md` § Marcianos
-  **Clase:** mejora
-  **Bloqueante:** no
-  **Qué pasa:** No se fija hacia qué lado empieza a moverse la formación ni hacia cuál sale la de una nueva oleada. Dos partidas con la misma semilla y las mismas teclas pueden tener trayectorias opuestas desde el primer paso y cumplir todos los criterios de T-13.
-  **Cambio:** En docs/specs/hito-2.md, «Marcianos», al final de «Movimiento», añadiría: "Cada formación, la primera y la de cada oleada, empieza moviéndose hacia la derecha." En docs/specs/hito-2.tareas.yaml, T-13, en el criterio de la formación, añadiría después de "(comprobado en la 1, la 2 y la 13)": ", empieza hacia la derecha".
-  **Apoyo:** Regla 3: cuesta una frase y fija una regla del juego que T-13 tiene que comprobar. «Marcianos» de hito-2.md. Es la mejora 1 de 3 en esta vuelta.
-  **Depende de:** V1-R-05
-  **Decidido por:** sin-decidir
-  **Estado:** abierto
-- **V1-R-35** · `docs/specs/hito-2.tareas.yaml` § T-15
-  **Clase:** no-converge
-  **Bloqueante:** no
-  **Qué pasa:** Se exige la línea de `V` en la ayuda de cada juego y del menú. T-01 solo define `?` sobre un juego para abrir la ayuda de ese juego. No hay una entrada definida para consultar una ayuda propia del menú, y «Récords» es una opción sobre la que no se abre ninguna.
-  **Cambio:** No hay una ayuda aparte del menú: `?` sobre un juego abre la ayuda de ese juego. En docs/specs/hito-2.md, «Sonido», cambiaría "con su línea en la ayuda de cada juego y del menú" por "con su línea en la ayuda de cada juego, la misma tanto si se abre desde el menú como desde la pausa". En docs/specs/hito-2.tareas.yaml, T-15, en el tercer criterio, cambiaría "en la ayuda de cada juego y del menú" por "en la ayuda de cada juego del catálogo, abierta desde el menú y desde la pausa".
-  **Apoyo:** «Base de la web» de hito-2.md («Menú»: `?` sobre un juego abre su ayuda) y «Flujo de la web y teclas» (C8: `?` abre la ayuda del juego señalado). Ninguna sección habla de otra ayuda del menú. Se simplifica el texto en vez de crear una pantalla nueva.
-  **Depende de:** V1-R-14, V1-R-23
-  **Decidido por:** sin-decidir
-  **Estado:** abierto
+Ninguno.
