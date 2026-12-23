@@ -1,0 +1,142 @@
+tarea: T-03
+decisiones:
+  - id: T-03-D1
+    decision: "El back va en el paquete src/recreativa/servidor/ (respuestas.py, origen.py, aplicacion.py y arranque.py), que no importa nada de la terminal. La orden es una línea nueva de [project.scripts]: recreativa-web = \"recreativa.servidor.arranque:main\"; nada más cambia en pyproject.toml."
+    motivo: "diseno.md («Web y back: dónde está cada cosa») pide un paquete propio dentro de src/recreativa/ que no toque la terminal, y el criterio pide uv run recreativa-web. Separar las comprobaciones (función pura comprobar) de la aplicación y del arranque deja probar cada una sola."
+    alternativas:
+      - "Un solo módulo servidor.py."
+      - "Un paquete recreativa_web aparte, fuera de src/recreativa/."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es la estructura que describe diseno.md; T-04 añade el almacén al mismo paquete."
+
+  - id: T-03-D2
+    decision: "Sin RECREATIVA_WEB, la carpeta es web/dist/client del repositorio, calculada desde el fichero del paquete (no desde la carpeta actual); una RECREATIVA_WEB relativa lo es a la carpeta desde la que se arranca, y una vacía no arranca (mensaje y 1)."
+    motivo: "uv run recreativa-web se puede lanzar desde cualquier subcarpeta del repo y tiene que encontrar la web construida igual. Una variable vacía no es una carpeta: servir la carpeta actual podría exponer ficheros que no son de la web."
+    alternativas:
+      - "Relativa a la carpeta actual también sin la variable."
+      - "Variable vacía como si no estuviera."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "La spec no dice desde dónde se calcula; la opción elegida es la más estricta y no cambia la orden de Pedro."
+
+  - id: T-03-D3
+    decision: "RECREATIVA_PUERTO tiene que ser un entero de 1 a 65535 en cifras ASCII (como mucho 5); otro valor, también vacío, no arranca: sale con 1 y un mensaje en español que dice qué vale y qué tiene que valer."
+    motivo: "La spec fija la variable pero no qué pasa con un valor malo; arrancar en otro puerto sin avisar confundiría (Pedro abriría http://localhost:8765 y no habría nada)."
+    alternativas:
+      - "Usar 8765 si el valor no vale, con un aviso."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es el mismo trato que la spec da a la web sin construir y al puerto ocupado: no arrancar y decirlo."
+
+  - id: T-03-D4
+    decision: "La orden abre ella misma el socket en 127.0.0.1:PUERTO (SO_REUSEADDR, como uvicorn; bind y listen en el mismo try) y se lo pasa a uvicorn.Server(...).run(sockets=[...]), con host y port en Config, proxy_headers=False, server_header=False y ws=\"none\". Si el puerto está ocupado (EADDRINUSE) o no se puede abrir, mensaje en español y 1; si uvicorn no llega a arrancar, 1."
+    motivo: "Con el socket propio el mensaje del puerto ocupado es el nuestro (uvicorn da el suyo en inglés y sale con 1 desde dentro) y no hay carrera entre comprobar y escuchar. proxy_headers=False: ninguna cabecera X-Forwarded-* cambia el cliente; sin la cabecera Server, el servidor dice menos de sí."
+    alternativas:
+      - "uvicorn.run(app, host, port) y capturar su salida."
+      - "Probar a conectar al puerto antes de arrancar (con carrera)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Cumple el criterio (127.0.0.1, puerto ocupado con mensaje y 1) con la API documentada de uvicorn; no cambia la orden."
+
+  - id: T-03-D5
+    decision: "Las comprobaciones de «Quién puede llamar» son un middleware ASGI que va antes del enrutado y cubre toda petición HTTP (también los ficheros de la web), en el orden del contrato. Host y Origin se comparan por igualdad exacta (sin mayúsculas ni [::1]; Origin null no vale) y una cabecera comprobada que llega repetida se rechaza (Host, Origin o Sec-Fetch-Site, 403; Content-Type de un POST, 415). El paso 5 (Content-Type) va antes de las rutas: un POST local con text/plain a / da 415, no 405."
+    motivo: "El contrato dice que se comprueba en ese orden en todas las rutas y que responde el primer fallo. Con una cabecera repetida no hay una sola respuesta correcta: elegir una deja a un cliente colar la otra. TrustedHostMiddleware de Starlette no da el cuerpo JSON del contrato."
+    alternativas:
+      - "TrustedHostMiddleware y comprobaciones en cada ruta."
+      - "Mirar solo la primera cabecera repetida."
+      - "Host sin distinguir mayúsculas."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es la lectura más estricta del contrato y no rechaza nada que mande un navegador a su propio origen (el navegador manda el Host y el Origin en minúsculas y una sola vez)."
+
+  - id: T-03-D6
+    decision: "Content-Type de un POST: el tipo, sin distinguir mayúsculas, es application/json, sin parámetros o con solo charset=utf-8 (valor sin distinguir mayúsculas, con espacios alrededor de ; y =). Otro charset, otro parámetro, un ; suelto o el valor entre comillas dan 415."
+    motivo: "El contrato admite application/json y su variante con ; charset=utf-8. Los tipos de medio no distinguen mayúsculas (RFC 9110); lo demás se rechaza porque no lo manda el front."
+    alternativas:
+      - "Solo las dos cadenas exactas del contrato."
+      - "Cualquier tipo que empiece por application/json."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Cualquier variante de application/json necesita la consulta previa de CORS desde otra web, que el servidor no contesta: no abre nada."
+
+  - id: T-03-D7
+    decision: "HEAD fuera de /api da 405 metodo-no-permitido, como cualquier método que no sea GET; en /api, 404 no-existe."
+    motivo: "El contrato da el fichero o el index.html a un GET y 405 a «otro método fuera de /api/». Starlette respondería HEAD en toda ruta GET; aquí se sigue la letra."
+    alternativas:
+      - "HEAD como GET sin cuerpo."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Lectura literal del contrato; el navegador no usa HEAD para cargar la web."
+
+  - id: T-03-D8
+    decision: "Toda respuesta de /api (/api y lo que va bajo /api/) lleva Cache-Control: no-store, que pone el middleware y sustituye al que traiga la ruta; además, todo error JSON del servidor (403, 415, 404, 405) lo lleva, esté o no bajo /api."
+    motivo: "El contrato pide no-store en toda respuesta de /api/…; ponerlo en el middleware lo da también a las rutas de T-04 sin que tengan que acordarse. En los errores fuera de /api no estorba."
+    alternativas:
+      - "Que cada ruta lo ponga."
+      - "Respetar el Cache-Control que traiga la ruta."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Cumple el contrato y nunca da menos de lo que pide."
+
+  - id: T-03-D9
+    decision: "Un GET fuera de /api resuelve la ruta dentro de la carpeta de la web (Path.resolve, que sigue .. y enlaces simbólicos) y solo sirve un fichero normal que quede dentro; si sale de la carpeta, es una carpeta, no existe o no se puede resolver (byte nulo, nombre demasiado largo), da el index.html con 200."
+    motivo: "uvicorn no normaliza la ruta (GET /../../etc/hostname llega tal cual) y diseno.md § Riesgos teme que otra web lea los ficheros. Un enlace que apunta fuera tampoco se sigue, como StaticFiles por defecto."
+    alternativas:
+      - "StaticFiles de Starlette con html=True y un 404 que devuelva el índice."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es lo que pide el contrato (fichero si existe, si no el índice) con la comprobación más estricta; no cambia nada que sirva el build de Vite."
+
+  - id: T-03-D10
+    decision: "Si el index.html desaparece con el servidor en marcha (se está reconstruyendo la web), un GET que lo necesita da 503 en texto: «La web no está construida: ejecuta npm run build y recarga.»"
+    motivo: "Sin esto, FileResponse daría un 500 con un error en inglés. La comprobación del arranque ya exige el index.html; esto cubre solo el rato de npm run build."
+    alternativas:
+      - "Dejar el 500 de Starlette."
+      - "404 en JSON."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "El contrato no habla de este caso y no es de la API; el texto sigue el del arranque."
+
+  - id: T-03-D11
+    decision: "Los 18 casos nuevos de contrato/records.json son solo de respuestas JSON (cabeceras rechazadas y admitidas, la consulta previa de CORS, los 404 de /api y el 405 fuera de /api), todos con condiciones sin-base. Los admitidos piden /api/otra, cuyo 404 no-existe dice que pasaron las comprobaciones. El index.html y los ficheros de la web no son casos del contrato: los prueba test_servidor.py. test_contrato.py manda las cabeceras exactas de cada caso con un scope ASGI propio (TestClient vuelve a poner Host) y salta por nombre los dos casos de récords de T-01 (DE_T04), que T-04 vacía."
+    motivo: "El README del contrato dice que el cuerpo es el JSON entero de la respuesta y los dobles del front responden a /api/** con estos casos; el HTML depende de lo construido. Un admitido contra /api/records daría la respuesta de T-04, que aún no existe."
+    alternativas:
+      - "Casos del index.html con el cuerpo como texto."
+      - "Admitidos contra /api/records, saltados hasta T-04."
+      - "Saltar todos los casos de /api/records por su ruta."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "El criterio pide un caso por cada respuesta de cabeceras y rutas; las del HTML se pueden añadir después sin cambiar el contrato. Señalado en el PR para que Pedro lo mire."
+
+  - id: T-03-D12
+    decision: "Los tres comodines (/api, /api/{resto:path} y /{ruta:path}) son endpoints ASGI (clases con __call__), que admiten cualquier método. Las rutas de récords de T-04 van delante del comodín de /api y también admiten cualquier método, dando ellas su 405 metodo-no-permitido."
+    motivo: "Una función en Route solo admite GET y HEAD: PROPFIND /api/x daría el 405 en texto de Starlette. El enrutado de Starlette prefiere una coincidencia completa posterior (el comodín, 404) a una parcial anterior (método no admitido, 405)."
+    alternativas:
+      - "Una lista de métodos en cada ruta."
+      - "Un manejador de excepciones para el 405 de Starlette."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es cómo cumplir el contrato con Starlette; queda escrito en aplicacion.py y en el anexo para T-04."
+
+  - id: T-03-D13
+    decision: "Con el servidor real, una petición HTTP/1.1 sin Host o con dos Host la rechaza h11 (el protocolo de uvicorn sin extras) con 400 antes de llegar a la aplicación; la aplicación da el 403 del contrato a todo lo demás (HTTP/1.0 sin Host, Host ajeno). Los tests del 403 sin Host o repetido van a nivel ASGI, y un test del servidor real comprueba el 400 de h11 y que no sirve la web."
+    motivo: "HTTP/1.1 exige un solo Host y h11 lo hace cumplir; cambiarlo pediría otro protocolo o una dependencia nueva (httptools), fuera de los ADR."
+    alternativas:
+      - "Instalar httptools (uvicorn[standard])."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "La petición se rechaza igual y nunca llega a servir nada; solo cambia el código en un caso que un navegador no produce."
