@@ -2,8 +2,8 @@
   "version": 1,
   "hito": 2,
   "validacion": 1,
-  "estado": "vuelta-2",
-  "paso": "aplicar",
+  "estado": "final",
+  "paso": "revisar",
   "vueltas": [
     {
       "estado": "vuelta-1",
@@ -275,11 +275,16 @@
       ],
       "cuentan": 0,
       "evento": "revisión sin bloqueantes que cuenten",
-      "aplicar": [
-        "V1-R-20",
-        "V1-R-21",
-        "V1-R-22"
-      ],
+      "aplicar": [],
+      "paro": false
+    },
+    {
+      "estado": "final",
+      "inicio": null,
+      "revision": null,
+      "cuentan": null,
+      "evento": null,
+      "aplicar": [],
       "paro": false
     }
   ]

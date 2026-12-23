@@ -44,7 +44,7 @@ tareas:
       - "El motor pasa al juego que lo pide las flechas mantenidas; detener las vacía; en un juego que ignora la autorrepetición, un `keydown` con `repeat` no llega (test `motor`)."
       - "Durante la partida, los `keydown` de las flechas, `Espacio` y `Tab` llegan con `defaultPrevented` (test `motor`)."
       - "Detenida, el lienzo no dibuja nada del juego (el contexto falso no recibe ninguna orden de su escena); `S` tras `R` empieza otra partida con la semilla siguiente y `S` tras `Esc` lleva al menú (test `motor`)."
-      - "Un test `capas` comprueba que ningún fichero de la carpeta de las reglas de los juegos importa React, React Router ni API del navegador; recorre la carpeta entera, así que cubre también los juegos que se añadan después (test `capas`)."
+      - "Un test `capas` comprueba que ningún fichero de la carpeta de las reglas de los juegos importa React, React Router ni API del navegador, ni usa sus objetos globales (`window`, `document`, `navigator`, `localStorage`, `requestAnimationFrame` y Web Audio); recorre la carpeta entera, así que cubre también los juegos que se añadan después (test `capas`)."
 
   - id: T-03
     titulo: "Back: servidor de la web y comprobación de origen"
@@ -111,7 +111,7 @@ tareas:
       - "hito-2.md#fin-de-partida-y-récords"
       - "../diseno.md#contrato-de-la-api"
     criterios_aceptacion:
-      - "La página «Récords» recorre su tabla de estados (Cargando, Con datos, Vacía y Con error, con «Reintentar»), con respuestas sacadas de `contrato/` y un fallo de red (test `records` parametrizado)."
+      - "La página «Récords» recorre su tabla de estados (Cargando, Con datos y Con error, con «Reintentar»), con respuestas sacadas de `contrato/` y un fallo de red (test `records` parametrizado)."
       - "«Récords» enseña un juego por página en el orden del catálogo, con puesto, marca con su formato y fecha `DD/MM/AAAA`, o «Sin marcas»; `←` y `→` se paran en los extremos y `Esc` vuelve al menú (test `records`)."
 
   - id: T-07
@@ -124,6 +124,7 @@ tareas:
       - "hito-2.md#víbora"
       - "hito-2.md#estados-de-la-partida"
       - "hito-1.md#decisiones-de-pedro"
+      - "../diseno.md#contrato-de-la-api"
     criterios_aceptacion:
       - "Cada criterio de reglas de T-05 de `hito-1.tareas.yaml` (tablero, salida, avance cada 0,125 s, comida con la semilla, comer, choques, flechas pendientes, tablero lleno y nada tras terminar) tiene su test en Vitest y pasa (tests `vibora`)."
       - "El catálogo de la web incluye `serpiente`, «Víbora», mayor es mejor, sin teclas propias y sin botones del mueble, después de los juegos que ya había (test que sale del catálogo)."

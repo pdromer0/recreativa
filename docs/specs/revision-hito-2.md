@@ -9,7 +9,7 @@
 - **Pasadas:** 0
 - **Hallazgos:** 23 (detalle 1, refuerza 4, contradiccion-interna 3, mejora 5, contradice-pedro 3, alcance-coste-autonomia 2, opciones 1, no-converge 4)
 - **Hallazgos que le llegaron a Pedro:** 7
-- **Revocado por Pedro:** 0 de 11 (0 %)
+- **Revocado por Pedro:** 0 de 14 (0 %)
 - **Preguntas que escaló la CLI:** 1 (0 con la propuesta del solucionador)
 
 ## De Pedro
@@ -260,33 +260,43 @@
   **Revisión completa:** no
   **Mirar:** sin revisión completa
   **Estado:** resuelto
+- **V1-R-22** · `docs/specs/hito-2.tareas.yaml` § T-07
+  **Clase:** mejora
+  **Bloqueante:** no
+  **Qué pasa:** El nuevo criterio exige añadir un ejemplo de respuesta de la API con diez marcas, pero la tarea no cita el contrato que establece el formato y las condiciones de partida de esos ejemplos.
+  **Cambio:** Añadido "../diseno.md#contrato-de-la-api" a `especificacion` de T-07 en docs/specs/hito-2.tareas.yaml. Es la misma ancla que ya usan T-01, T-03, T-05, T-06 y T-16, así que la tarea que añade el caso de 10 marcas de `serpiente` a `contrato/` tiene el formato y las condiciones de partida de los ejemplos. Es la mejora 1 de 5 de esta vuelta.
+  **Apoyo:** Regla 3 (cuesta una línea y evita un ejemplo de contrato mal formado); el último criterio de T-07 pide añadir ese caso a `contrato/`.
+  **Depende de:** ninguno
+  **Decidido por:** solucionador
+  **Revisión completa:** no
+  **Mirar:** sin revisión completa
+  **Estado:** resuelto
 
-## Sin resolver
+### no-converge
 
 - **V1-R-20** · `docs/specs/hito-2.md` § Fin de partida y récords
   **Clase:** no-converge
   **Bloqueante:** no
   **Qué pasa:** Con el catálogo vacío se exige «Sin marcas», pero la celda Cargando × Llegan tablas con alguna marca manda enseñar un juego inexistente. La API puede devolver marcas de cualquiera de sus cuatro juegos aunque el catálogo esté vacío. La celda Vacía × `←` o `→` también manda cambiar de juego.
-  **Cambio:** Simplificación: se juntan Vacía y Con datos, que se ven igual (cada juego con sus marcas o «Sin marcas»). En docs/specs/hito-2.md, «Fin de partida y récords», la tabla de «Récords» se queda con tres estados (Cargando, Con datos, Con error) y una sola columna «Llegan las tablas». La celda Cargando × Llegan las tablas dice "Enseña el primer juego del catálogo con sus marcas, o «Sin marcas»; con el catálogo vacío, solo «Sin marcas»; pasa a Con datos". La celda Con datos × `←` o `→` dice "Pasa al juego anterior o siguiente del catálogo; en los extremos, o con el catálogo vacío, nada; sigue en Con datos". El resto de celdas se mantiene, sin ninguna vacía. A la frase del catálogo vacío se añade "`←` y `→` no hacen nada, y las marcas de juegos que no están en el catálogo no se enseñan". En docs/specs/hito-2.tareas.yaml, el primer criterio de T-06 pasa a decir "(Cargando, Con datos y Con error, con «Reintentar»)".
-  **Apoyo:** docs/specs/hito-2.md «Fin de partida y récords» («solo los del catálogo»; «Con el catálogo vacío … enseña «Sin marcas»»); regla 4 (tabla de estados sin celdas vacías). Lo que ve el usuario no cambia y no hay ninguna decisión de Pedro sobre esta página.
+  **Cambio:** Simplificada la tabla de «Récords» en docs/specs/hito-2.md, «Fin de partida y récords»: se juntan Vacía y Con datos, que se ven igual, y la tabla se queda con tres estados (Cargando, Con datos, Con error) y una sola columna «Llegan las tablas». La celda Cargando × Llegan las tablas dice "Enseña el primer juego del catálogo con sus marcas, o «Sin marcas»; con el catálogo vacío, solo «Sin marcas»; pasa a Con datos". La celda Con datos × `←` o `→` dice "Pasa al juego anterior o siguiente del catálogo; en los extremos, o con el catálogo vacío, nada; sigue en Con datos". Las demás celdas siguen como estaban y ninguna queda vacía. A la frase del catálogo vacío se ha añadido "`←` y `→` no hacen nada, y las marcas de juegos que no están en el catálogo no se enseñan". En docs/specs/hito-2.tareas.yaml, el primer criterio de T-06 dice ahora "(Cargando, Con datos y Con error, con «Reintentar»)". Ningún otro documento de la especificación nombraba el estado Vacía.
+  **Apoyo:** Regla 4 (tabla de estados sin celdas vacías); «Página «Récords»» de hito-2.md («solo los del catálogo»); decisión de Pedro «El menú solo enseña juegos hechos» (hito-2.md): la simplificación la refuerza y no cambia lo que ve el usuario.
   **Depende de:** ninguno
-  **Decidido por:** sin-decidir
-  **Estado:** abierto
+  **Decidido por:** solucionador
+  **Revisión completa:** no
+  **Mirar:** sin revisión completa
+  **Estado:** resuelto
 - **V1-R-21** · `docs/specs/hito-2.tareas.yaml` § T-02
   **Clase:** no-converge
   **Bloqueante:** no
   **Qué pasa:** El nuevo criterio de `capas` solo comprueba importaciones. Las reglas podrían usar directamente `window` o `document` y pasar la comprobación pese a depender del navegador.
-  **Cambio:** Simplificación: el criterio dice la invariante entera y no solo las importaciones. En docs/specs/hito-2.tareas.yaml, el criterio `capas` de T-02 pasa a decir "Un test `capas` comprueba que ningún fichero de la carpeta de las reglas de los juegos importa React, React Router ni API del navegador, ni usa sus objetos globales (`window`, `document`, `navigator`, `localStorage`, `requestAnimationFrame` y Web Audio); recorre la carpeta entera, así que cubre también los juegos que se añadan después (test `capas`)". En docs/specs/hito-2.md, «Pruebas», la viñeta «Capas» pasa a decir "no importan React, React Router ni nada del navegador, ni usan sus objetos globales". T-02 sigue con 8 criterios.
-  **Apoyo:** «Web · Reglas de los juegos» de docs/diseno.md, vía docs/specs/cambios-hito-2.md («sin React ni API del navegador»); regla 1 (el qué: cómo comprobarlo lo decide la tarea).
+  **Cambio:** El criterio `capas` de T-02 en docs/specs/hito-2.tareas.yaml dice ahora "Un test `capas` comprueba que ningún fichero de la carpeta de las reglas de los juegos importa React, React Router ni API del navegador, ni usa sus objetos globales (`window`, `document`, `navigator`, `localStorage`, `requestAnimationFrame` y Web Audio); recorre la carpeta entera, así que cubre también los juegos que se añadan después (test `capas`)". En docs/specs/hito-2.md, «Pruebas», la viñeta «Capas» dice "no importan React, React Router ni nada del navegador, ni usan sus objetos globales". T-02 sigue con 8 criterios.
+  **Apoyo:** «Pruebas», viñeta «Capas», de hito-2.md (las reglas no dependen del navegador); regla 1: el criterio dice la invariante entera. No cambia ni el alcance ni ninguna decisión de Pedro.
   **Depende de:** ninguno
-  **Decidido por:** sin-decidir
-  **Estado:** abierto
-- **V1-R-22** · `docs/specs/hito-2.tareas.yaml` § T-07
-  **Clase:** mejora
-  **Bloqueante:** no
-  **Qué pasa:** El nuevo criterio exige añadir un ejemplo de respuesta de la API con diez marcas, pero la tarea no cita el contrato que establece el formato y las condiciones de partida de esos ejemplos.
-  **Cambio:** En docs/specs/hito-2.tareas.yaml, T-07, `especificacion`, se añade "../diseno.md#contrato-de-la-api" (ancla que ya usan T-01, T-03, T-05, T-06 y T-16), para que la tarea que añade el caso de 10 marcas de `serpiente` tenga el formato y las condiciones de partida de los ejemplos. Es la mejora 1 de 5 de esta vuelta.
-  **Apoyo:** Regla 3: cuesta una línea y evita un caso de `contrato/` mal formado, que `test_contrato.py` rechazaría. Lo pide docs/specs/hito-2.md «Back», viñeta «Casos nuevos del contrato» (T-07 lo añade «sin cambiar el contrato, con sus condiciones de partida»).
-  **Depende de:** ninguno
-  **Decidido por:** sin-decidir
-  **Estado:** abierto
+  **Decidido por:** solucionador
+  **Revisión completa:** no
+  **Mirar:** sin revisión completa
+  **Estado:** resuelto
+
+## Sin resolver
+
+Ninguno.

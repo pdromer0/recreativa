@@ -218,14 +218,14 @@ de 1 o más, o en Sin puesto si no la hay. Las demás teclas no hacen nada en ni
   primero: su nombre y sus marcas (puesto, marca con su formato y fecha `DD/MM/AAAA`), o «Sin
   marcas». `←` y `→` pasan al anterior y al siguiente y se paran en los extremos; `Esc` vuelve al menú.
   Las 10 marcas caben en la pantalla del mueble con el mínimo de ventana. Con el catálogo vacío
-  (solo antes de T-07) no hay ninguna página de juego: enseña «Sin marcas» y `Esc` vuelve al menú.
+  (solo antes de T-07) no hay ninguna página de juego: enseña «Sin marcas» y `Esc` vuelve al menú;
+  `←` y `→` no hacen nada, y las marcas de juegos que no están en el catálogo no se enseñan.
 
-| Estado | Se abre la página | Llegan tablas con alguna marca | Llegan tablas sin ninguna marca | Falla la carga (red, 5 s o error) | `Enter` en «Reintentar» | `←` o `→` | `Esc` |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Cargando | Se ignora; sigue en Cargando | Enseña el juego de la página; pasa a Con datos | Enseña «Sin marcas» en cada juego; pasa a Vacía | Enseña «No se pueden cargar los récords» y «Reintentar»; pasa a Con error | No hay botón; sigue en Cargando | Se ignora; sigue en Cargando | Menú |
-| Con datos | Pide los datos; pasa a Cargando | Se ignora; sigue en Con datos | Se ignora; sigue en Con datos | Se ignora; sigue en Con datos | No hay botón; sigue en Con datos | Cambia de juego; sigue en Con datos | Menú |
-| Vacía | Pide los datos; pasa a Cargando | Se ignora; sigue en Vacía | Se ignora; sigue en Vacía | Se ignora; sigue en Vacía | No hay botón; sigue en Vacía | Cambia de juego; sigue en Vacía | Menú |
-| Con error | Pide los datos; pasa a Cargando | Se ignora; sigue en Con error | Se ignora; sigue en Con error | Se ignora; sigue en Con error | Pide los datos; pasa a Cargando | Se ignora; sigue en Con error | Menú |
+| Estado | Se abre la página | Llegan las tablas | Falla la carga (red, 5 s o error) | `Enter` en «Reintentar» | `←` o `→` | `Esc` |
+| --- | --- | --- | --- | --- | --- | --- |
+| Cargando | Se ignora; sigue en Cargando | Enseña el primer juego del catálogo con sus marcas, o «Sin marcas»; con el catálogo vacío, solo «Sin marcas»; pasa a Con datos | Enseña «No se pueden cargar los récords» y «Reintentar»; pasa a Con error | No hay botón; sigue en Cargando | Se ignora; sigue en Cargando | Menú |
+| Con datos | Pide los datos; pasa a Cargando | Se ignora; sigue en Con datos | Se ignora; sigue en Con datos | No hay botón; sigue en Con datos | Pasa al juego anterior o siguiente del catálogo; en los extremos, o con el catálogo vacío, nada; sigue en Con datos | Menú |
+| Con error | Pide los datos; pasa a Cargando | Se ignora; sigue en Con error | Se ignora; sigue en Con error | Pide los datos; pasa a Cargando | Se ignora; sigue en Con error | Menú |
 
 - **Cliente de la API:** las peticiones y respuestas son las del contrato; sus tests usan solo los
   ejemplos de `contrato/`.
@@ -388,7 +388,7 @@ T-16, al final: lo que comprueba el hito de punta a punta.
   pieza llevan su nombre en el fichero, para filtrarlos: `vibora`, `desminado`, `derrumbe`,
   `marcianos`, `motor`, `mueble`, `menu`, `fin`, `records`, `cliente`, `sonido`, `capas`.
 - **Capas:** un test comprueba que las reglas de los juegos no importan React, React Router ni nada
-  del navegador.
+  del navegador, ni usan sus objetos globales.
 - **Navegador:** Playwright en `web/e2e/`, con la API respondida desde `contrato/`; cada fichero, con
   el nombre de lo que prueba (`mueble`, `partida`, `desminado`, `recorrido`).
 - **Back:** pytest en `tests/servidor/`, con `TestClient` y `base_url` local; `RECREATIVA_BD` y
