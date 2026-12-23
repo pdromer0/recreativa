@@ -24,8 +24,9 @@ resumen_previo = "Python 3.14 + uv + Textual (>=8.2.8,<9) en la terminal; reglas
 motivo = "Hito 2 web: se añade la plantilla typescript-node a base y python-uv; front React 19 con React Router 8 en modo SPA y back de récords en Python con SQLite, cuyo framework se compara"
 
 [fase.5]
-estado = "cerrada"
-resumen = "Dos capas: reglas puras (interfaz Juego con semilla, acciones lógicas, avanzar(segundos), tablero neutro; tabla top 10) y pantalla Textual (menú, récords, juego, superpuestas pausa/confirmar S-N/ayuda/fin R-Esc) con temporizador pausado y tablero tapado bajo cualquier superpuesta; teclas comunes y propias fijadas, teclas por defecto de Textual desactivadas; récords JSON versión 1 en XDG (RECREATIVA_RECORDS), una sola ventana: se lee solo al arrancar y cada guardado escribe toda la memoria de forma atómica, sin releer (gana el último que guarda, limitación conocida); dañado apartado con -2, -3…; ilegible o no apartable: la sesión no escribe y lo avisa; resumen de la API de Textual; 8 riesgos"
+estado = "pendiente"
+resumen_previo = "Dos capas: reglas puras (interfaz Juego con semilla, acciones lógicas, avanzar(segundos), tablero neutro; tabla top 10) y pantalla Textual (menú, récords, juego, superpuestas pausa/confirmar S-N/ayuda/fin R-Esc) con temporizador pausado y tablero tapado bajo cualquier superpuesta; teclas comunes y propias fijadas, teclas por defecto de Textual desactivadas; récords JSON versión 1 en XDG (RECREATIVA_RECORDS), una sola ventana: se lee solo al arrancar y cada guardado escribe toda la memoria de forma atómica, sin releer (gana el último que guarda, limitación conocida); dañado apartado con -2, -3…; ilegible o no apartable: la sesión no escribe y lo avisa; resumen de la API de Textual; 8 riesgos"
+motivo = "Hito 2 web: arquitectura front y back en un mismo puerto, contrato de la API de récords, datos en SQLite y aspecto del mueble de recreativa"
 
 [fase.6]
 estado = "cerrada"
@@ -39,7 +40,7 @@ motivo = "especificar el hito 2"
 [fase.8]
 estado = "a_revisar"
 resumen = "Hito 1 «Tres clásicos con récords»: 8 tareas (T-01 y T-04 delicadas, T-02 crítica); la pantalla de juego es una tabla de estados (en marcha, detenida, terminada) con poner al día y fin como pasos, que T-04 recorre con un test parametrizado (temporizador pausado en los tests de teclas); si poner al día termina el juego, manda el fin; con «Agranda la terminal» no responde ninguna tecla; decisiones hasta V2 R-35 anotadas; informe sin abiertos"
-por = [2, 3, 4, 7]
+por = [2, 3, 4, 5, 7]
 
 [hito.1]
 aprobado = "2026-12-18"
