@@ -43,6 +43,11 @@ export interface JuegoDelCatalogo {
    * píxeles de 320 × 240), o `null` si cae fuera del tablero.
    */
   readonly casillaEn?: (x: number, y: number) => Casilla | null;
+  /**
+   * Solo Desminado: la ventana de fin va al lado del tablero, sin taparlo, para que se vean las
+   * minas. Sin ello, va en el centro.
+   */
+  readonly finAlLado?: boolean;
 }
 
 /**

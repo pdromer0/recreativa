@@ -471,7 +471,20 @@ const FILAS: readonly Fila[] = [
   ],
 
   ["terminada", ["Esc"], { lleva: "", comprobar: () => expect(ruta()).toBe("/") }],
-  ["terminada", ["R"], "nada"],
+  // Con la ventana de fin (T-05), `R` empieza otra partida: la semilla siguiente y el juego nuevo
+  // en marcha, sin tiempo recibido todavía.
+  [
+    "terminada",
+    ["R"],
+    {
+      lleva: "en-marcha",
+      comprobar: () => {
+        expect(JUEGOS_CREADOS).toHaveLength(2);
+        expect(juego().semilla).toBe(SEMILLA + 1);
+        expect(ruta()).toBe("/juego/prueba-dos");
+      },
+    },
+  ],
   [
     "terminada",
     [
@@ -629,7 +642,8 @@ describe("fin al poner al día", () => {
       expect(juego().terminado).toBe(true);
       expect(juego().acciones).toEqual([]);
       expect(juego().apuntadas).toEqual([]);
-      expect(screen.queryByRole("dialog")).toBeNull();
+      // Lo único encima es la ventana de fin (T-05): ni pausa, ni ayuda ni confirmación.
+      expect(screen.getByRole("dialog").getAttribute("aria-label")).toBe("Fin de la partida");
       expect(ruta()).toBe("/juego/prueba-dos");
       expect(JUEGOS_CREADOS).toHaveLength(1);
     },
@@ -642,7 +656,7 @@ describe("fin al poner al día", () => {
     ventana(PEQUENA);
     expect(estado()).toBe("terminada:pequena");
     expect(screen.getByRole("alert").textContent).toBe("Agranda la ventana");
-    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByRole("dialog").getAttribute("aria-label")).toBe("Fin de la partida");
   });
 
   test("una acción que termina el juego lleva a terminada; el juego no recibe nada más", () => {
