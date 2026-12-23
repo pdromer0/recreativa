@@ -250,6 +250,14 @@ describe("los estados en la página", () => {
     expect(api.peticiones()).toBe(2);
   });
 
+  test("dos Enter seguidos reintentan una sola vez: el segundo ya es de Cargando", async () => {
+    const usuario = userEvent.setup();
+    const { api } = await llevarA("con-error");
+    await usuario.keyboard("{Enter}{Enter}");
+    expect(estado()).toBe("cargando");
+    expect(api.peticiones()).toBe(2);
+  });
+
   test("tras otro fallo, Con error vuelve a ofrecer «Reintentar»", async () => {
     const usuario = userEvent.setup();
     const { api } = await llevarA("con-error");
