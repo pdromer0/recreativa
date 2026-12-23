@@ -1,6 +1,6 @@
 # Lo escribe «menairos spec»: no se edita a mano.
 version = 1
-fase_actual = 7
+fase_actual = 2
 hito_actual = 2
 diff_desde = 2
 
@@ -9,8 +9,9 @@ estado = "cerrada"
 resumen = "Plataforma local y sin conexión de juegos clásicos propios (serpiente, buscaminas, bloques que caen; marcianos después) con menú, récords comunes y controles coherentes; uso personal en ratos cortos y piloto de Menairos en modo automático"
 
 [fase.2]
-estado = "cerrada"
-resumen = "Un único jugador anónimo; CU-01 a CU-09 (menú, teclas, jugar, pausa con tablero tapado, reiniciar, salir al menú, fin de partida con puesto, récords, salir); top 10 con fecha por juego, empate a favor de la más antigua, partidas abandonadas no cuentan, buscaminas puntúa tiempo solo si gana, configuración fija"
+estado = "pendiente"
+resumen_previo = "Un único jugador anónimo; CU-01 a CU-09 (menú, teclas, jugar, pausa con tablero tapado, reiniciar, salir al menú, fin de partida con puesto, récords, salir); top 10 con fecha por juego, empate a favor de la más antigua, partidas abandonadas no cuentan, buscaminas puntúa tiempo solo si gana, configuración fija"
+motivo = "Hito 2 web: el jugador abre una dirección local, el menú web no tiene «Salir» (se cierra la pestaña), Desminado admite ratón y el sonido se silencia con V"
 
 [fase.3]
 estado = "cerrada"
@@ -36,7 +37,7 @@ motivo = "especificar el hito 2"
 [fase.8]
 estado = "a_revisar"
 resumen = "Hito 1 «Tres clásicos con récords»: 8 tareas (T-01 y T-04 delicadas, T-02 crítica); la pantalla de juego es una tabla de estados (en marcha, detenida, terminada) con poner al día y fin como pasos, que T-04 recorre con un test parametrizado (temporizador pausado en los tests de teclas); si poner al día termina el juego, manda el fin; con «Agranda la terminal» no responde ninguna tecla; decisiones hasta V2 R-35 anotadas; informe sin abiertos"
-por = [7]
+por = [2, 7]
 
 [hito.1]
 aprobado = "2026-12-18"
