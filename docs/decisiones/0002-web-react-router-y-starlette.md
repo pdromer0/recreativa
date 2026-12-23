@@ -32,7 +32,7 @@ el **2026-12-23**.
 
 - **Plantillas de stack:** `base`, `python-uv` y `typescript-node`.
 - **Front:** React 19.3.1 con React Router 8.5.4 en modo SPA (`ssr: false`): la construcción deja una
-  web estática en `build/client`, sin servidor de Node. La fuente pixel, Press Start 2P
+  web estática en `web/dist/client`, sin servidor de Node. La fuente pixel, Press Start 2P
   (`@fontsource/press-start-2p` 5.3.1, licencia OFL-1.1), va como dependencia de npm para que funcione
   sin red.
 - **Back:** Starlette 1.10.0 servido con uvicorn 0.57.0: la API de récords y los ficheros de la web en

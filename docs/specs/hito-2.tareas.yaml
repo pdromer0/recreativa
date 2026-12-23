@@ -283,7 +283,7 @@ tareas:
       - "La ventana de fin toca «nuevo récord» al pasar a Con puesto y «fin de partida» al abrirse (test `sonido`)."
       - "`V` entra en las teclas comunes, con la línea «V: quitar o devolver el sonido» en la ayuda de cada juego del catálogo, abierta desde el menú y desde la pausa; quita y devuelve el sonido en el menú, en la partida y en «Récords»; se ve si está quitado y se recuerda al volver a abrir la web; con el aviso de ventana pequeña, `V` no responde (test `sonido` parametrizado por fila de la tabla de sonido)."
       - "Antes de la primera tecla o clic sin el aviso de ventana pequeña no se toca nada ni hay errores en la consola; con ella, el sonido arranca, como dice la tabla de hito-2.md#sonido (test `sonido` y test de navegador)."
-      - "No hay ficheros de audio en `web/` ni en `build/client` (test)."
+      - "No hay ficheros de audio en `web/` ni en `web/dist/client` (test)."
       - "Pedro escucha cada efecto en su navegador y le suenan bien; si pide cambios, van en el PR de T-15 antes de fusionarlo."
 
   - id: T-16

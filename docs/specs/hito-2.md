@@ -182,7 +182,7 @@ El servidor y la API de «Back · Servidor y almacén de récords», «Contrato 
 `../diseno.md`.
 
 - **T-03, servidor (crítica):** la orden `uv run recreativa-web` (puerto 8765 o `RECREATIVA_PUERTO`), solo en
-  `127.0.0.1`; los ficheros de `build/client` y el `index.html` para las rutas de la web; los 404 de
+  `127.0.0.1`; los ficheros de `web/dist/client` y el `index.html` para las rutas de la web; los 404 de
   `/api/`; las comprobaciones de `Host`, `Origin`, `Sec-Fetch-Site` y `Content-Type`; sin la web
   construida o con el puerto ocupado, no arranca y lo dice en español. La carpeta de la web
   construida se puede cambiar con `RECREATIVA_WEB` (los tests usan una de prueba con un
@@ -483,6 +483,11 @@ Respuestas de Pedro al especificar el hito (2026-12-23). Las de las fases 2 a 6 
     ventana pequeña.
   - **V1-R-38:** T-01 no se parte; pasa a `complejidad: delicada`.
   - **T-03** se queda con `depende_de: [T-02]`, como salió de V1-R-19 y V1-R-25.
+- **Preparación del entorno (2026-12-23) · Carpeta de la web construida:** es `web/dist/client`, no
+  `build/client`. Es una corrección de Pedro al preparar el entorno (PR del hito 0), con
+  `web/react-router.config.ts` (`appDirectory: "src"`, `buildDirectory: "dist"`) y `root: "web"` en
+  `vite.config.ts`. En `cambios-hito-2.md` y en `../.menairos/estado-spec.toml` se lee todavía
+  `build/client`: manda `web/dist/client`.
 
 ### V1-R-05, respuesta de Pedro
 

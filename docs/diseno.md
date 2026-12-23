@@ -21,7 +21,7 @@ recreativa tiene dos programas en el mismo repositorio, que no comparten datos:
  │   Juego = mueble + pantalla (lienzo 320×240)       │  HTTP  │ /api/records ─► almacén ─────┼─► records.sqlite3
  │           + superpuestas                           │ ─────► │                              │   (fuera del repo)
  │ motor de partida: estados, bucle, teclas, foco     │ ◄───── │ /… ─► web construida         │
- │ reglas puras de los cuatro juegos                  │        │   (build/client)             │
+ │ reglas puras de los cuatro juegos                  │        │   (web/dist/client)          │
  │ dibujo · sonido (Web Audio) · cliente de la API    │        └──────────────────────────────┘
  └────────────────────────────────────────────────────┘
 ```
@@ -38,7 +38,7 @@ recreativa tiene dos programas en el mismo repositorio, que no comparten datos:
 - **Back:** solo guarda récords. Sabe qué juegos hay y en qué sentido se compara su marca, pero nada
   de sus reglas.
 - **Una orden arranca todo:** `uv run recreativa-web` arranca el servidor en `http://localhost:8765`
-  (otro puerto con `RECREATIVA_PUERTO`) y sirve lo que deja `npm run build` en `build/client`. Sin la
+  (otro puerto con `RECREATIVA_PUERTO`) y sirve lo que deja `npm run build` en `web/dist/client`. Sin la
   web construida, no arranca y dice cómo construirla. Con el puerto ocupado, no arranca y lo dice.
 
 ### Flujo de la web y teclas
@@ -81,8 +81,9 @@ versiones de «Stack»; los enlaces son la fuente.
 
 **React Router 8.5.4 en modo SPA** — <https://reactrouter.com/how-to/spa>
 
-- `ssr: false` en `react-router.config.ts` (tipo `Config` de `@react-router/dev/config`) quita el
-  servidor. `react-router build` deja la web en `build/client`, con un `index.html` que vale para
+- `ssr: false` en `web/react-router.config.ts` (tipo `Config` de `@react-router/dev/config`) quita el
+  servidor. `npm run build` (`vite build`, con el plugin de React Router) deja la web en
+  `web/dist/client`, con un `index.html` que vale para
   cualquier ruta: el servidor lo devuelve para toda ruta que no sea un fichero ni `/api/…`.
 - La ruta raíz se pinta **al construir**, en Node: nada de `window`, `document`, `localStorage` ni Web
   Audio durante el primer render; van en efectos (`useEffect`) o en manejadores de eventos. La ruta
@@ -423,7 +424,7 @@ juego compartidos por el front, el back y la base de datos son `serpiente` (Víb
 ### Back · Servidor y almacén de récords
 
 - **Servidor:** Starlette con uvicorn, solo en `127.0.0.1`. Sirve la API («Contrato de la API») y los
-  ficheros de `build/client`, y para cualquier otra ruta que no sea `/api/…`, el `index.html`.
+  ficheros de `web/dist/client`, y para cualquier otra ruta que no sea `/api/…`, el `index.html`.
   Arranca con `uv run recreativa-web`.
 - **Almacén:** la base de datos SQLite de «Datos»: comprobarla al arrancar (apartarla si está
   dañada), dar las tablas y guardar una marca. Las reglas de la tabla (10 mejores, empates por orden
@@ -496,7 +497,7 @@ orden y el primer fallo responde:
 - Otro método en `/api/records` o en `/api/records/{juego}`: `405 {"error": "metodo-no-permitido"}`.
 - Cualquier otra ruta bajo `/api/` (también `/api` y `/api/records/x/y`), con cualquier método:
   `404 {"error": "no-existe"}`, en JSON; nunca la página de la web.
-- Fuera de `/api/`, un `GET` da el fichero de `build/client` si existe; si no, el `index.html` de la
+- Fuera de `/api/`, un `GET` da el fichero de `web/dist/client` si existe; si no, el `index.html` de la
   web con `200`, para que abrir o recargar directamente `/juego/serpiente`, `/records` o cualquier
   otra ruta de la web funcione (la web decide qué enseña; una ruta que no conoce lleva al menú). Otro
   método fuera de `/api/`: `405 {"error": "metodo-no-permitido"}`.
@@ -536,6 +537,9 @@ Lo que ve el usuario en todas las páginas. El de cada juego (paletas, sprites y
 - **Fondos:** una imagen de Pedro por juego, sin nada del juego encima: Víbora
   `vibora-bosque.png`, Derrumbe `derrumbe-hielo.png`, Marcianos `marcianos-planeta-rojo.png` y
   Desminado `desminado-jardin.png`. El menú y «Récords», sobre negro.
+- **Dónde están las imágenes:** las de la web, en `web/public/imagenes/` (`mueble.png` y los cuatro
+  fondos), que la web construida sirve en `/imagenes/NOMBRE.png`; las de inspiración, en
+  `docs/diseno/referencias/`, que no se usan en la web.
 - **Efecto CRT:** líneas de barrido finas y un leve oscurecimiento en las esquinas, encima de todo lo
   de la pantalla. Con `prefers-reduced-motion`, sin parpadeo.
 - **Tipografía:** Press Start 2P en la marquesina, los menús y los marcadores. Puntuaciones de 6
