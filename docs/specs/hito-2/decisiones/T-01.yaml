@@ -35,15 +35,17 @@ decisiones:
     por_que_no_escalo: "La spec solo pide que Tab y Mayús+Tab recorran las mismas opciones con el foco visible; es la opción con menos comportamiento propio."
 
   - id: T-01-D4
-    decision: "Con la ventana pequeña, un oyente de keydown en la captura de window corta la propagación y el efecto por defecto de toda tecla que no sea un atajo del navegador (Ctrl, Alt, Meta o F1–F12); mira el tamaño de la ventana al pulsar. Encoger suelta el joystick."
-    motivo: "«Ninguna tecla hace nada» en cualquier página: así no llega al menú, al joystick ni a la página de juego de T-02, y Tab, Enter o Espacio no mueven el foco ni pulsan un botón. Los atajos del navegador (recargar, cerrar) siguen."
+    decision: "Con la ventana pequeña, un oyente de keydown en la captura de window corta la propagación de toda tecla, también con Ctrl, Alt o Meta y F1–F12, y además su efecto por defecto salvo en esos atajos del navegador; mira el tamaño de la ventana al pulsar. Encoger suelta el joystick."
+    motivo: "«Ninguna tecla hace nada» en cualquier página: ninguna llega al menú, al joystick, a «Récords» ni a la página de juego de T-02, y Tab, Enter o Espacio no mueven el foco ni pulsan un botón. La revisión del PR (ronda 1) vio que la primera versión dejaba llegar a la página las teclas con modificador (Ctrl+← inclinaba el joystick y Ctrl+Esc salía de «Récords»). Los atajos del propio navegador (recargar, cerrar la pestaña) siguen, porque no son de la página."
     alternativas:
       - "Que cada página mire si la ventana es pequeña."
       - "Marcar la página como inert bajo el aviso."
+      - "Quitar también el efecto de los atajos del navegador (la ventana pequeña no dejaría recargar ni cerrar con el teclado)."
+      - "Dejar pasar a la página las teclas con modificador (la primera versión)."
     impacto: bajo
     reversibilidad: reversible
     decidido_por: agente
-    por_que_no_escalo: "Cumple la spec al pie de la letra y es un solo sitio que T-02 hereda; dejar pasar los atajos del navegador no contradice nada."
+    por_que_no_escalo: "Ninguna tecla llega a la página, que es lo que pide la spec; lo único que se deja es lo que hace el navegador fuera de la web, que la spec no regula. Es un solo sitio que T-02 hereda."
 
   - id: T-01-D5
     decision: "El estado del aviso del arranque vive en un almacén que crea la raíz, no en el menú; antes de abrir el menú por primera vez está en Sin aviso, así que esa apertura pide los datos."
@@ -76,16 +78,6 @@ decisiones:
     reversibilidad: reversible
     decidido_por: agente
     por_que_no_escalo: "Un tiempo agotado es «falla la petición» de la tabla, y 5 s es el valor que la spec ya usa para las demás peticiones de la web."
-
-  - id: T-01-D14
-    decision: "El menú no atiende las teclas con Ctrl, Alt o Meta, no elige con un Enter de autorrepetición y un clic en una opción no elige con la ayuda o el aviso de ventana pequeña encima."
-    motivo: "Revisión propia: con Ctrl+↓ o Alt+Enter el menú hacía su acción y se quedaba el atajo del navegador; una repetición de Enter no debe elegir otra vez; y algunos navegadores pulsan el botón con foco al soltar Espacio aunque el keydown se haya cancelado."
-    alternativas:
-      - "Atender también las teclas con modificador."
-    impacto: bajo
-    reversibilidad: reversible
-    decidido_por: agente
-    por_que_no_escalo: "Solo quita efectos que la spec no pide; Ctrl+Enter sobre un botón sigue pulsándolo, que es lo que hace el navegador."
 
   - id: T-01-D8
     decision: "Los botones del mueble se encienden desde la página por useMueble().ponerBotones; en T-01 no los enciende nadie. useMueble().lienzo da el lienzo a la página de juego."
@@ -139,11 +131,22 @@ decisiones:
     por_que_no_escalo: "Es lo mínimo para que las rutas de la spec existan; las tareas siguientes sustituyen las páginas."
 
   - id: T-01-D13
-    decision: "Los tests de navegador de T-01 son dos flujos en web/e2e/mueble.spec.ts (medidas, lienzo y ventana pequeña; teclado, foco, contrastes, joystick y CRT); lo demás se prueba en Vitest. El menú de la web construida solo tiene «Récords», así que Tab entre varias opciones se prueba con el catálogo de prueba en el test menu."
-    motivo: "AGENTS.md pide como mucho cinco flujos de navegador y ya hay tres de humo; la web construida no lleva juegos de prueba."
+    decision: "Los tests de navegador de T-01 son dos flujos en web/e2e/mueble.spec.ts (medidas, lienzo y ventana pequeña; teclado, foco, contrastes, joystick y CRT); lo demás se prueba en Vitest. En el navegador, Tab y Mayús+Tab se pulsan de verdad sobre las opciones de la web construida: el recorrido empieza sin foco (clic en la marquesina), Tab llega a cada opción y sale tras la última, y Mayús+Tab vuelve de la última a la primera, mirando en cada una el recuadro del foco. Con el catálogo real de hoy es solo «Récords»; el recorrido entre varias opciones y que la señal siga al foco se prueban además con el catálogo de prueba en el test menu, y el de navegador crece solo al crecer el catálogo."
+    motivo: "AGENTS.md pide como mucho cinco flujos de navegador y ya hay tres de humo; la web construida no lleva juegos de prueba. La revisión del PR (ronda 1) vio que la primera versión no pulsaba Tab en el navegador con una sola opción; ahora el criterio 4 se cumple en el test de navegador que pide."
     alternativas:
       - "Un test de navegador por criterio."
+      - "Meter un catálogo de prueba en la web construida para el test de navegador (la spec lo prohíbe)."
     impacto: bajo
     reversibilidad: reversible
     decidido_por: agente
-    por_que_no_escalo: "Sigue AGENTS.md y la spec («Los juegos y catálogos de prueba solo existen en los tests»)."
+    por_que_no_escalo: "El test de navegador `mueble` recorre con Tab y Mayús+Tab las opciones que hay y lee su estilo calculado, como pide el criterio; sigue AGENTS.md y la spec («Los juegos y catálogos de prueba solo existen en los tests»)."
+
+  - id: T-01-D14
+    decision: "El menú no atiende las teclas con Ctrl, Alt o Meta, no elige con un Enter de autorrepetición y un clic en una opción no elige con la ayuda o el aviso de ventana pequeña encima."
+    motivo: "Revisión propia: con Ctrl+↓ o Alt+Enter el menú hacía su acción y se quedaba el atajo del navegador; una repetición de Enter no debe elegir otra vez; y algunos navegadores pulsan el botón con foco al soltar Espacio aunque el keydown se haya cancelado."
+    alternativas:
+      - "Atender también las teclas con modificador."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Solo quita efectos que la spec no pide; Ctrl+Enter sobre un botón sigue pulsándolo, que es lo que hace el navegador."
