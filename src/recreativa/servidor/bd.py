@@ -407,7 +407,9 @@ class Almacen:
         fecha = self._reloj().date().isoformat()
         try:
             orden, tabla = self._escribir(juego, marca, fecha)
-        except (sqlite3.Error, OSError) as error:
+        except (sqlite3.Error, OSError, UnicodeDecodeError) as error:
+            # `UnicodeDecodeError`: el esquema se ha roto con el servidor en marcha y el
+            # mensaje de error de SQLite lleva bytes que no son UTF-8.
             raise NoGuardado(NO_GUARDADA) from error
         self._hay_base = True
         self._tablas[juego] = tabla
