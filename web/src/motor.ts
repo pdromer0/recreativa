@@ -55,7 +55,13 @@ export type EstadoPartida =
 
 /** Una tecla de la partida, ya sin las que no usa. */
 type Tecla =
-  | { readonly tipo: "juego"; readonly accion: Accion; readonly flecha: Direccion | null }
+  | {
+      readonly tipo: "juego";
+      readonly accion: Accion;
+      readonly flecha: Direccion | null;
+      /** Si su autorrepetición llega como pulsación (la de una tecla propia puede pedir que no). */
+      readonly repite: boolean;
+    }
   | { readonly tipo: "pausa" | "ayuda" | "reiniciar" | "salir" | "si" | "no" };
 
 const EN_MARCHA: EstadoPartida = { tipo: "en-marcha" };
@@ -218,10 +224,10 @@ export function crearMotor(opciones: OpcionesMotor): Motor {
     const propia = entrada.teclas.find((otra) => mismaTecla(otra.tecla, clave));
     const flecha = esFlecha(clave) ? DIRECCION[clave] : null;
     if (propia) {
-      return { tipo: "juego", accion: propia.accion, flecha };
+      return { tipo: "juego", accion: propia.accion, flecha, repite: propia.repite !== false };
     }
     if (flecha) {
-      return { tipo: "juego", accion: flecha, flecha };
+      return { tipo: "juego", accion: flecha, flecha, repite: true };
     }
     const comunes = [
       ["p", "pausa"],
@@ -343,9 +349,10 @@ export function crearMotor(opciones: OpcionesMotor): Motor {
       if (!tecla) {
         return;
       }
-      // La autorrepetición llega como pulsación a las teclas del juego, salvo en el que la ignora;
-      // en las de la partida (P, ?, R, Esc, S y N) no cuenta.
-      if (repeticion && (tecla.tipo !== "juego" || entrada.ignoraRepeticion)) {
+      // La autorrepetición llega como pulsación a las teclas del juego, salvo en el que la ignora y
+      // en las teclas propias que piden no repetirse (la que alterna, como `M` en Desminado); en las
+      // de la partida (P, ?, R, Esc, S y N) no cuenta.
+      if (repeticion && (tecla.tipo !== "juego" || entrada.ignoraRepeticion || !tecla.repite)) {
         return;
       }
       let cambia = false;

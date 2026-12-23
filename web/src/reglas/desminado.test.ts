@@ -242,8 +242,12 @@ describe("desminado: las minas del primer descubrimiento", () => {
     expect(() => new Desminado(SEMILLA, [...minas.slice(1), minas[1] as Casilla])).toThrow(
       RangeError,
     );
+    // Una casilla fuera del tablero se nombra en el error, y una repetida dice cuántas distintas hay.
     expect(() => new Desminado(SEMILLA, [...minas.slice(1), { fila: 16, columna: 0 }])).toThrow(
-      RangeError,
+      new RangeError("la mina (16, 0) no está en el tablero"),
+    );
+    expect(() => new Desminado(SEMILLA, [...minas.slice(1), minas[1] as Casilla])).toThrow(
+      new RangeError("hacen falta 40 minas distintas, y hay 39"),
     );
   });
 });

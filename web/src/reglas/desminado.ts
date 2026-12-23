@@ -128,9 +128,14 @@ export class Desminado implements Juego {
   constructor(semilla: number, minasDadas?: readonly Casilla[]) {
     this.azar = crearAzar(semilla);
     if (minasDadas) {
-      const dadas = new Set(minasDadas.filter(dentro).map(indice));
-      if (minasDadas.length !== MINAS || dadas.size !== MINAS) {
-        throw new RangeError(`hacen falta ${MINAS} minas distintas dentro del tablero`);
+      for (const mina of minasDadas) {
+        if (!dentro(mina)) {
+          throw new RangeError(`la mina (${mina.fila}, ${mina.columna}) no está en el tablero`);
+        }
+      }
+      const dadas = new Set(minasDadas.map(indice));
+      if (dadas.size !== MINAS || minasDadas.length !== MINAS) {
+        throw new RangeError(`hacen falta ${MINAS} minas distintas, y hay ${dadas.size}`);
       }
       this.fijarMinas(dadas);
     }

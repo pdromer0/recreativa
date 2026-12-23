@@ -145,6 +145,8 @@ describe("desminado: el catálogo", () => {
       ],
     );
     expect(entrada?.botones).toEqual({ rojo: "descubrir", amarillo: "marcar" });
+    // La bandera alterna: su autorrepetición no llega. Espacio, que no alterna, no lo pide.
+    expect(entrada?.teclas.map((tecla) => tecla.repite)).toEqual([undefined, false]);
   });
 
   test("la ayuda dice también el clic izquierdo y el derecho, junto a sus teclas", () => {
