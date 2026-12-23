@@ -7,9 +7,10 @@
 - **Tiempo de Pedro:** 19 min (medido: cota superior)
 - **Vueltas:** 0
 - **Pasadas:** 0
-- **Hallazgos:** 18 (detalle 1, refuerza 4, contradiccion-interna 3, mejora 4, contradice-pedro 3, alcance-coste-autonomia 2, opciones 1)
-- **Hallazgos que le llegaron a Pedro:** 6
+- **Hallazgos:** 23 (detalle 1, refuerza 4, contradiccion-interna 3, mejora 5, contradice-pedro 3, alcance-coste-autonomia 2, opciones 1, no-converge 4)
+- **Hallazgos que le llegaron a Pedro:** 7
 - **Revocado por Pedro:** 0 de 11 (0 %)
+- **Preguntas que escaló la CLI:** 1 (0 con la propuesta del solucionador)
 
 ## De Pedro
 
@@ -99,6 +100,28 @@
   - **b)** Fondo en todo el hueco; se ajustan «Mueble» y «Disposición» de hito-2.md **Consecuencia:** Sin bandas, con la imagen recortada o estirada a 1,43:1.
   **Recomendación:** a), por lo mismo que en V1-R-15.
   **Apoyo:** La preparación («3. El mueble») dice las dos cosas; hito-2.md («Base de la web», «Juegos · Disposición») se queda con las bandas, y C18 («Aspecto») con las dos.
+  **Depende de:** ninguno
+  **Decidido por:** sin-decidir
+  **Estado:** de-pedro
+- **V1-R-19** · `docs/specs/hito-2.tareas.yaml` § T-03
+  **Clase:** no-converge
+  **Bloqueante:** B1
+  **Qué pasa:** (B1) T-03 debe añadir ejemplos al fichero que crea T-01, pero declara `depende_de: []`. Puede empezar antes de que exista el fichero. T-04, que solo depende de T-03, también exige comprobar los dos ejemplos de T-01.
+  **Cambio:** Simplificación: la dependencia sigue a quien crea el fichero. En docs/specs/hito-2.tareas.yaml, T-03, `depende_de: []` pasa a `depende_de: [T-01]`. Así T-03 añade sus casos al fichero de `contrato/` que ya existe, y T-04, que depende de T-03, tiene los dos ejemplos de T-01 que su criterio pide pasar. No se toca nada más: las tareas críticas siguen igual (solo T-04) y el orden coincide con el de «Objetivo» (base → back y récords).
+  **Apoyo:** docs/specs/hito-2.md «Back», viñeta T-03 («lo crea T-01 con los dos casos de lectura del menú»); decisión de Pedro «Ajustes al contrato» (un solo fichero de `contrato/`); regla 2, B1.
+  **Depende de:** V1-R-08
+  **Decidido por:** sin-decidir
+  **Estado:** aparcado
+- **V1-R-23** · `docs/specs/hito-2.tareas.yaml` § T-15
+  **Clase:** no-converge
+  **Bloqueante:** no
+  **Qué pasa:** El criterio exige arrancar el sonido con la primera tecla o clic. En la nueva tabla de «Sonido», las dos filas sin arrancar mantienen ese estado si el primer gesto ocurre con el aviso de ventana pequeña. Los dos requisitos dan resultados distintos para ese gesto. Contexto: La CLI te lo pasa: el revisor lo planteó como pregunta para Pedro.
+  **Cambio:** ¿Vale lo que propone el solucionador (la opción a)?
+  **Opciones:**
+  - **a)** Simplificación: manda la tabla de «Sonido» y el criterio la cita en vez de repetirla. En docs/specs/hito-2.tareas.yaml, el cuarto criterio de T-15 pasa a decir "Antes de la primera tecla o clic sin el aviso de ventana pequeña no se toca nada ni hay errores en la consola; con ella, el sonido arranca, como dice la tabla de hito-2.md#sonido (test `sonido` y test de navegador)". En docs/specs/hito-2.md, «Sonido», la viñeta «Antes de un gesto» pasa a decir "hasta la primera tecla o clic sin el aviso de ventana pequeña, no suena nada y no hay ningún error en la consola (con el aviso no responde ninguna tecla, así que ese gesto no cuenta)". **Consecuencia:** Se escribe en la pasada, como propone el solucionador.
+  - **b)** Dejar los documentos como están **Consecuencia:** No cambia nada: lo que señala el hallazgo sigue como está.
+  **Recomendación:** a), es lo que propone el solucionador: docs/specs/hito-2.md «Base de la web», viñeta «Ventana pequeña» («no responde ninguna tecla»), y la tabla de «Sonido». Decisión de Pedro V2 R-33 de docs/specs/hito-1.md («Con «Agranda la terminal» no responde ninguna tecla»). No cambia lo que oye el usuario: con el aviso no hay ningún suceso sonoro.
+  **Apoyo:** docs/specs/hito-2.md «Base de la web», viñeta «Ventana pequeña» («no responde ninguna tecla»), y la tabla de «Sonido». Decisión de Pedro V2 R-33 de docs/specs/hito-1.md («Con «Agranda la terminal» no responde ninguna tecla»). No cambia lo que oye el usuario: con el aviso no hay ningún suceso sonoro.
   **Depende de:** ninguno
   **Decidido por:** sin-decidir
   **Estado:** de-pedro
@@ -240,4 +263,30 @@
 
 ## Sin resolver
 
-Ninguno.
+- **V1-R-20** · `docs/specs/hito-2.md` § Fin de partida y récords
+  **Clase:** no-converge
+  **Bloqueante:** no
+  **Qué pasa:** Con el catálogo vacío se exige «Sin marcas», pero la celda Cargando × Llegan tablas con alguna marca manda enseñar un juego inexistente. La API puede devolver marcas de cualquiera de sus cuatro juegos aunque el catálogo esté vacío. La celda Vacía × `←` o `→` también manda cambiar de juego.
+  **Cambio:** Simplificación: se juntan Vacía y Con datos, que se ven igual (cada juego con sus marcas o «Sin marcas»). En docs/specs/hito-2.md, «Fin de partida y récords», la tabla de «Récords» se queda con tres estados (Cargando, Con datos, Con error) y una sola columna «Llegan las tablas». La celda Cargando × Llegan las tablas dice "Enseña el primer juego del catálogo con sus marcas, o «Sin marcas»; con el catálogo vacío, solo «Sin marcas»; pasa a Con datos". La celda Con datos × `←` o `→` dice "Pasa al juego anterior o siguiente del catálogo; en los extremos, o con el catálogo vacío, nada; sigue en Con datos". El resto de celdas se mantiene, sin ninguna vacía. A la frase del catálogo vacío se añade "`←` y `→` no hacen nada, y las marcas de juegos que no están en el catálogo no se enseñan". En docs/specs/hito-2.tareas.yaml, el primer criterio de T-06 pasa a decir "(Cargando, Con datos y Con error, con «Reintentar»)".
+  **Apoyo:** docs/specs/hito-2.md «Fin de partida y récords» («solo los del catálogo»; «Con el catálogo vacío … enseña «Sin marcas»»); regla 4 (tabla de estados sin celdas vacías). Lo que ve el usuario no cambia y no hay ninguna decisión de Pedro sobre esta página.
+  **Depende de:** ninguno
+  **Decidido por:** sin-decidir
+  **Estado:** abierto
+- **V1-R-21** · `docs/specs/hito-2.tareas.yaml` § T-02
+  **Clase:** no-converge
+  **Bloqueante:** no
+  **Qué pasa:** El nuevo criterio de `capas` solo comprueba importaciones. Las reglas podrían usar directamente `window` o `document` y pasar la comprobación pese a depender del navegador.
+  **Cambio:** Simplificación: el criterio dice la invariante entera y no solo las importaciones. En docs/specs/hito-2.tareas.yaml, el criterio `capas` de T-02 pasa a decir "Un test `capas` comprueba que ningún fichero de la carpeta de las reglas de los juegos importa React, React Router ni API del navegador, ni usa sus objetos globales (`window`, `document`, `navigator`, `localStorage`, `requestAnimationFrame` y Web Audio); recorre la carpeta entera, así que cubre también los juegos que se añadan después (test `capas`)". En docs/specs/hito-2.md, «Pruebas», la viñeta «Capas» pasa a decir "no importan React, React Router ni nada del navegador, ni usan sus objetos globales". T-02 sigue con 8 criterios.
+  **Apoyo:** «Web · Reglas de los juegos» de docs/diseno.md, vía docs/specs/cambios-hito-2.md («sin React ni API del navegador»); regla 1 (el qué: cómo comprobarlo lo decide la tarea).
+  **Depende de:** ninguno
+  **Decidido por:** sin-decidir
+  **Estado:** abierto
+- **V1-R-22** · `docs/specs/hito-2.tareas.yaml` § T-07
+  **Clase:** mejora
+  **Bloqueante:** no
+  **Qué pasa:** El nuevo criterio exige añadir un ejemplo de respuesta de la API con diez marcas, pero la tarea no cita el contrato que establece el formato y las condiciones de partida de esos ejemplos.
+  **Cambio:** En docs/specs/hito-2.tareas.yaml, T-07, `especificacion`, se añade "../diseno.md#contrato-de-la-api" (ancla que ya usan T-01, T-03, T-05, T-06 y T-16), para que la tarea que añade el caso de 10 marcas de `serpiente` tenga el formato y las condiciones de partida de los ejemplos. Es la mejora 1 de 5 de esta vuelta.
+  **Apoyo:** Regla 3: cuesta una línea y evita un caso de `contrato/` mal formado, que `test_contrato.py` rechazaría. Lo pide docs/specs/hito-2.md «Back», viñeta «Casos nuevos del contrato» (T-07 lo añade «sin cambiar el contrato, con sus condiciones de partida»).
+  **Depende de:** ninguno
+  **Decidido por:** sin-decidir
+  **Estado:** abierto
