@@ -1,14 +1,15 @@
 # Revisión del hito 2 — Web y Marcianos
 
-> **Formato:** 2. **Validaciones:** 1. **En curso:** sí. **Actualizado:** 2026-12-23.
+> **Formato:** 2. **Validaciones:** 1. **En curso:** no. **Actualizado:** 2026-12-23.
 
 ## Resumen
 
 - V1: vuelta 1, vuelta 2, vuelta final; sin paradas.
+- V1: pasada tras las respuestas de Pedro.
 - **Tiempo de Pedro:** 23 min (medido: cota superior)
 - **Vueltas:** 3
-- **Pasadas:** 0
-- **Hallazgos:** 35 (detalle 1, refuerza 6, contradiccion-interna 6, jurisprudencia 1, mejora 6, contradice-pedro 6, alcance-coste-autonomia 2, opciones 1, duda 1, no-converge 5)
+- **Pasadas:** 1
+- **Hallazgos:** 39 (ya-cubierto 1, detalle 1, refuerza 6, contradiccion-interna 6, jurisprudencia 2, mejora 8, contradice-pedro 6, alcance-coste-autonomia 2, opciones 1, duda 1, no-converge 5)
 - **Hallazgos que le llegaron a Pedro:** 12
 - **Revocado por Pedro:** 0 de 23 (0 %)
 - **Preguntas que escaló la CLI:** 1 (1 con la propuesta del solucionador)
@@ -449,4 +450,39 @@ Ninguno.
 
 ## Sin resolver
 
-Ninguno.
+- **V1-R-36** · `docs/specs/hito-2.md` § Marcianos
+  **Clase:** mejora
+  **Bloqueante:** no
+  **Qué pasa:** El nuevo orden del paso omite el vencimiento del segundo sin daño, aunque la tabla de la nave lo incluye. Un impacto justo al cumplirse ese segundo puede quitar un segmento o ignorarse según cuándo se procese el vencimiento.
+  **Cambio:** En docs/specs/hito-2.md, «Marcianos», viñeta «Orden de cada paso de 1/120 s», el paso (1) pasaría a decir "(1) se mueven la nave, la formación y los disparos, y corre el segundo sin daño: si se cumple en este paso, la nave vuelve a ser vulnerable antes de los impactos de (3)". Al final de la frase «Así, …» se añadiría "; y un impacto en el paso en que se cumple el segundo sin daño quita un segmento". La tabla «Estados de la nave» no cambia: su columna «Vence el segundo sin daño» ya existe y su cabecera remite a este orden.
+  **Apoyo:** Regla de contenido 3 (cuesta una frase y evita un fallo probable: el test de T-13 «parametrizado por fila de la tabla de la nave y por el orden del paso» no tendría un resultado único). Ninguna decisión de Pedro lo toca, y la diferencia de 1/120 s no se nota al jugar. Es la mejora 1 de 2 de esta vuelta.
+  **Depende de:** ninguno
+  **Decidido por:** sin-decidir
+  **Estado:** sin-resolver
+- **V1-R-37** · `docs/specs/hito-2.md` § Marcianos
+  **Clase:** mejora
+  **Bloqueante:** no
+  **Qué pasa:** El nuevo orden tampoco sitúa el disparo enemigo que toca por intervalo. Si en ese paso muere el último enemigo de una columna, puede disparar antes de morir o quedar excluido de la elección.
+  **Cambio:** En docs/specs/hito-2.md, «Marcianos», viñeta «Orden de cada paso de 1/120 s», entre el paso (4) y el antiguo (5) iría un paso nuevo: "(5) si no ha habido fin y toca un disparo enemigo por intervalo, dispara (si hay menos de 3 en vuelo) el enemigo vivo más bajo de una columna elegida con la semilla entre las que aún tienen alguno; si no queda ninguno, ese disparo no sale". El antiguo (5) pasaría a ser "(6) si no ha habido fin y no quedan enemigos, oleada nueva". A la frase «Así, …» se añadiría "; un enemigo que muere en un paso ya no dispara en él".
+  **Apoyo:** Regla de contenido 3 (una frase que evita resultados distintos según quién implemente, en el test de T-13 «por el orden del paso»). Concuerda con «Disparos enemigos» («entre las que tienen alguno») y con «Fin». Ninguna decisión de Pedro lo toca. Es la mejora 2 de 2 de esta vuelta.
+  **Depende de:** ninguno
+  **Decidido por:** sin-decidir
+  **Estado:** sin-resolver
+- **V1-R-38** · `docs/specs/hito-2.tareas.yaml` § T-01
+  **Clase:** ya-cubierto
+  **Bloqueante:** no
+  **Qué pasa:** (grande) La tarea exige comprobar dos piezas nuevas con estados independientes: el aviso del arranque y lo que hay encima del menú. Cada una tiene su propia tabla en «Base de la web».
+  **Cambio:** No hay nada que escribir en esta vuelta: lo que pide el hallazgo («marcar T-01 como grande») ya lo hace el bucle con «tarea_grande: marcada», y que se parta si vuelve a salir en la vuelta siguiente ya lo dice la regla 5. Al ser la primera vez que sale, no se parte. T-01 tiene 8 criterios, pero tiene dos piezas nuevas con estados (el aviso del arranque y lo que hay encima del menú, cada una con su tabla en «Base de la web»), así que es grande por la regla 5. Si vuelve a salir marcada, se partirá separando el aviso del arranque y sus casos de `contrato/`. T-01 no es crítica, así que partirla no cambiaría cuáles lo son.
+  **Apoyo:** Regla de contenido 5 y la regla del bucle para «tarea_grande: marcada» (la primera vez no se parte y `resuelto` no vale); docs/specs/hito-2.tareas.yaml, T-01.
+  **Depende de:** ninguno
+  **Decidido por:** sin-decidir
+  **Estado:** sin-resolver
+- **V1-R-39** · `docs/specs/cambios-hito-2.md` § C20 · Modificado
+  **Clase:** jurisprudencia
+  **Bloqueante:** no
+  **Qué pasa:** La mitigación del riesgo de sonido sigue diciendo que arranca con la primera tecla o clic. La nueva regla de «Sonido» y el criterio de T-15 excluyen los gestos con el aviso de ventana pequeña.
+  **Cambio:** En docs/specs/cambios-hito-2.md, C20, bloque «Después», fila «El sonido no suena o da error», columna «Qué se hace»: "El sonido arranca con la primera tecla o clic; antes no suena y no da error." pasaría a "El sonido arranca con la primera tecla o clic sin el aviso de ventana pequeña; antes no suena y no da error.". Por coherencia, en C8, bloque «Después», «Flujo de la web y teclas», "**Sonido:** suena desde la primera tecla o clic (antes, el navegador no deja)." pasaría a "**Sonido:** suena desde la primera tecla o clic sin el aviso de ventana pequeña (antes, el navegador no deja).". Los bloques «Antes» no se tocan.
+  **Apoyo:** Decisión de Pedro V1-R-23 (docs/specs/hito-2.md, Decisiones de Pedro): el sonido empieza con la primera tecla o clic sin el aviso de ventana pequeña. Ya está escrita en «Sonido» de hito-2.md y en el cuarto criterio de T-15, y aquí solo se aplica al diff de diseno.md.
+  **Depende de:** ninguno
+  **Decidido por:** sin-decidir
+  **Estado:** sin-resolver
