@@ -12,6 +12,12 @@
       "bloque": "tecnico-b",
       "presentado": "2026-12-23T11:56:48Z",
       "respondido": "2026-12-23T12:09:38Z"
+    },
+    {
+      "origen": "validar-spec",
+      "bloque": "informe-V1",
+      "presentado": "2026-12-23T12:55:01Z",
+      "respondido": null
     }
   ],
   "revocados": [],

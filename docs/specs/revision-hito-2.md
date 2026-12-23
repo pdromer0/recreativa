@@ -1,15 +1,16 @@
 # Revisión del hito 2 — Web y Marcianos
 
-> **Formato:** 2. **Validaciones:** 1. **En curso:** sí. **Actualizado:** 2026-12-23.
+> **Formato:** 2. **Validaciones:** 1. **En curso:** no. **Actualizado:** 2026-12-23.
 
 ## Resumen
 
-- **Tiempo de Pedro:** 19 min (medido: cota superior)
-- **Vueltas:** 0
+- V1: vuelta 1, vuelta 2, vuelta final; sin paradas.
+- **Tiempo de Pedro:** 19 min (medido: cota superior; 1 bloque sin respuesta no suma)
+- **Vueltas:** 3
 - **Pasadas:** 0
-- **Hallazgos:** 35 (detalle 1, refuerza 5, contradiccion-interna 3, mejora 8, contradice-pedro 6, alcance-coste-autonomia 2, opciones 1, duda 1, no-converge 8)
+- **Hallazgos:** 35 (detalle 1, refuerza 6, contradiccion-interna 3, mejora 7, contradice-pedro 6, alcance-coste-autonomia 2, opciones 1, duda 1, no-converge 8)
 - **Hallazgos que le llegaron a Pedro:** 12
-- **Revocado por Pedro:** 0 de 14 (0 %)
+- **Revocado por Pedro:** 0 de 16 (0 %)
 - **Preguntas que escaló la CLI:** 1 (0 con la propuesta del solucionador)
 
 ## De Pedro
@@ -284,6 +285,17 @@
   **Decidido por:** solucionador
   **Revisión completa:** sí
   **Estado:** resuelto
+- **V1-R-30** · `docs/specs/hito-2.tareas.yaml` § T-13
+  **Clase:** refuerza
+  **Bloqueante:** no
+  **Qué pasa:** Ningún criterio comprueba los sucesos de Marcianos. T-15 comprueba el sonido que corresponde a un suceso recibido, pero podría pasar aunque el juego nunca emitiese disparo o explosión. Los otros tres juegos sí comprueban sus sucesos.
+  **Cambio:** En docs/specs/hito-2.tareas.yaml, T-13, al final del criterio del escudo, las vidas, el fin y la oleada, antes de "(test)", añadido: "; disparo, explosión, impacto, vida perdida, oleada nueva y fin dan sus sucesos, uno por cada hecho que los provoca". Los sucesos son los mismos de la lista de docs/specs/hito-2.md, «Marcianos» ("Sucesos: disparo, explosión (enemigo), impacto (nave), vida perdida, oleada nueva y fin."). T-13 sigue teniendo 8 criterios.
+  **Apoyo:** docs/specs/hito-2.md, «Marcianos» (lista de sucesos), y lo que ya piden a sus juegos T-07, T-09 y T-11 en docs/specs/hito-2.tareas.yaml («comer y el fin dan sus sucesos», «descubrir, bandera, mina y ganar dan sus sucesos», «Girar, fijar, línea completa (con su número) y fin dan sus sucesos»); sin ese criterio, el test de sonido de T-15 pasaría aunque Marcianos no emitiese nada.
+  **Depende de:** ninguno
+  **Decidido por:** solucionador
+  **Revisión completa:** no
+  **Mirar:** sin revisión completa
+  **Estado:** resuelto
 
 ### contradiccion-interna
 
@@ -393,24 +405,18 @@
   **Decidido por:** solucionador
   **Revisión completa:** sí
   **Estado:** resuelto
-
-## Sin resolver
-
 - **V1-R-28** · `docs/specs/hito-2.md` § Fin de partida y récords
   **Clase:** no-converge
   **Bloqueante:** no
   **Qué pasa:** La tabla de «Récords» reúne en Con datos las marcas visibles, el juego sin marcas y el catálogo vacío. Falta el estado Vacía y su transición al cambiar de un juego sin marcas a otro con marcas. T-06 tampoco exige comprobar ese cambio.
-  **Cambio:** No añadiría ningún estado. En docs/specs/hito-2.md, tras la tabla de «Récords», añadiría: "En Con datos, qué juego se enseña y si tiene marcas no es otro estado: `←` y `→` solo cambian el juego que se ve, y «Sin marcas» es lo que se ve de un juego sin marcas o con el catálogo vacío." En docs/specs/hito-2.tareas.yaml, T-06, al final del segundo criterio, antes de "(test `records`)", añadiría: "; con un catálogo de prueba, `←` y `→` pasan de un juego con «Sin marcas» a uno con marcas y vuelven, y con el catálogo vacío se ve «Sin marcas» y `←` y `→` no hacen nada".
-  **Apoyo:** La tabla de «Récords» de hito-2.md ya cubre esas transiciones (Con datos con «Sin marcas» y con el catálogo vacío). Regla 1: lo comprobable va en los criterios. Se simplifica en vez de añadir un estado.
+  **Cambio:** Simplifico en vez de añadir un estado Vacía. En docs/specs/hito-2.md, «Fin de partida y récords», tras la tabla de «Récords», añadida la frase: "En Con datos, qué juego se enseña y si tiene marcas no es otro estado: `←` y `→` solo cambian el juego que se ve, y «Sin marcas» es lo que se ve de un juego sin marcas o con el catálogo vacío." En docs/specs/hito-2.tareas.yaml, T-06, segundo criterio, antes de "(test `records`)", añadido: "; con un catálogo de prueba, `←` y `→` pasan de un juego con «Sin marcas» a uno con marcas y vuelven, y con el catálogo vacío se ve «Sin marcas» y `←` y `→` no hacen nada". La tabla no cambia y no tiene celdas vacías; T-06 sigue con 2 criterios.
+  **Apoyo:** Regla 4 (la tabla de «Récords» ya cubre cada estado × evento, y la fila Con datos × `←`/`→` ya dice qué pasa en los extremos y con el catálogo vacío) y la descripción de la «Página «Récords»» en docs/specs/hito-2.md, que ya trata «Sin marcas» como contenido de la página y no como estado. La pieza tuvo hallazgos en la vuelta anterior, así que se simplifica en vez de parchearla.
   **Depende de:** ninguno
-  **Decidido por:** sin-decidir
-  **Estado:** abierto
-- **V1-R-30** · `docs/specs/hito-2.tareas.yaml` § T-13
-  **Clase:** mejora
-  **Bloqueante:** no
-  **Qué pasa:** Ningún criterio comprueba los sucesos de Marcianos. T-15 comprueba el sonido que corresponde a un suceso recibido, pero podría pasar aunque el juego nunca emitiese disparo o explosión. Los otros tres juegos sí comprueban sus sucesos.
-  **Cambio:** En docs/specs/hito-2.tareas.yaml, T-13, al final del criterio del escudo, las vidas, el fin y la oleada, antes de "(test)", añadiría: "; disparo, explosión, impacto, vida perdida, oleada nueva y fin dan sus sucesos, uno por cada hecho que los provoca". T-13 se queda con 8 criterios.
-  **Apoyo:** Regla 3: evita que T-15 pase sin que Marcianos dé nunca sus sucesos. En «Marcianos» de hito-2.md están los sucesos, y «Sonido» los usa. T-07, T-09 y T-11 ya comprueban los suyos. Es la mejora 2 de 3 en esta vuelta.
-  **Depende de:** ninguno
-  **Decidido por:** sin-decidir
-  **Estado:** abierto
+  **Decidido por:** solucionador
+  **Revisión completa:** no
+  **Mirar:** sin revisión completa
+  **Estado:** resuelto
+
+## Sin resolver
+
+Ninguno.

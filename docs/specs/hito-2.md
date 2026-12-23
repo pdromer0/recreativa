@@ -227,6 +227,9 @@ de 1 o más, o en Sin puesto si no la hay. Las demás teclas no hacen nada en ni
 | Con datos | Pide los datos; pasa a Cargando | Se ignora; sigue en Con datos | Se ignora; sigue en Con datos | No hay botón; sigue en Con datos | Pasa al juego anterior o siguiente del catálogo; en los extremos, o con el catálogo vacío, nada; sigue en Con datos | Menú |
 | Con error | Pide los datos; pasa a Cargando | Se ignora; sigue en Con error | Se ignora; sigue en Con error | Pide los datos; pasa a Cargando | Se ignora; sigue en Con error | Menú |
 
+En Con datos, qué juego se enseña y si tiene marcas no es otro estado: `←` y `→` solo cambian el
+juego que se ve, y «Sin marcas» es lo que se ve de un juego sin marcas o con el catálogo vacío.
+
 - **Cliente de la API:** las peticiones y respuestas son las del contrato; sus tests usan solo los
   ejemplos de `contrato/`.
 

@@ -112,7 +112,7 @@ tareas:
       - "../diseno.md#contrato-de-la-api"
     criterios_aceptacion:
       - "La página «Récords» recorre su tabla de estados (Cargando, Con datos y Con error, con «Reintentar»), con respuestas sacadas de `contrato/` y un fallo de red (test `records` parametrizado)."
-      - "«Récords» enseña un juego por página en el orden del catálogo, con puesto, marca con su formato y fecha `DD/MM/AAAA`, o «Sin marcas»; `←` y `→` se paran en los extremos y `Esc` vuelve al menú (test `records`)."
+      - "«Récords» enseña un juego por página en el orden del catálogo, con puesto, marca con su formato y fecha `DD/MM/AAAA`, o «Sin marcas»; `←` y `→` se paran en los extremos y `Esc` vuelve al menú; con un catálogo de prueba, `←` y `→` pasan de un juego con «Sin marcas» a uno con marcas y vuelven, y con el catálogo vacío se ve «Sin marcas» y `←` y `→` no hacen nada (test `records`)."
 
   - id: T-07
     titulo: "Víbora"
@@ -234,7 +234,7 @@ tareas:
       - "La formación va a 16 × 1,1^(n − 1) px/s en la oleada n, con tope de 48 px/s (comprobado en la 1, la 2 y la 13), y a 8 px del borde baja 8 px y cambia de sentido (test)."
       - "La nave va a 96 px/s con una flecha mantenida, no se mueve con las dos y se para a 8 px de cada borde; `Espacio` dispara solo si no hay otro disparo propio, que sube a 192 px/s y al dar a un enemigo lo mata y suma sus puntos (test)."
       - "Como mucho 3 disparos enemigos a la vez, cada max(0,4; 1,0 × 0,9^(n − 1)) s, desde el enemigo vivo más bajo de una columna elegida con la semilla (misma semilla, mismos disparos), a 96 px/s (test)."
-      - "Cada impacto quita un segmento del escudo; a 0 se pierde una vida, el escudo vuelve a 5 y durante 1 s los impactos se ignoran; sin vidas, o con un enemigo vivo a la altura de la nave, termina con `ganada` falso y la marca en puntos (la puntuación no pasa de 999 999); al vaciar la formación llega la oleada siguiente (test)."
+      - "Cada impacto quita un segmento del escudo; a 0 se pierde una vida, el escudo vuelve a 5 y durante 1 s los impactos se ignoran; sin vidas, o con un enemigo vivo a la altura de la nave, termina con `ganada` falso y la marca en puntos (la puntuación no pasa de 999 999); al vaciar la formación llega la oleada siguiente; disparo, explosión, impacto, vida perdida, oleada nueva y fin dan sus sucesos, uno por cada hecho que los provoca (test)."
       - "Cada sprite tiene su tamaño y solo usa colores de su paleta; el marcador enseña las vidas, la puntuación con 6 cifras y los 5 segmentos del escudo, dentro del lienzo y sin solaparse con el juego (test con el contexto falso)."
 
   - id: T-14
