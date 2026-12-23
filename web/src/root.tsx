@@ -1,5 +1,10 @@
-import type { ReactNode } from "react";
+import "@fontsource/press-start-2p/400.css";
+import "./estilos.css";
+import { type ReactNode, useState } from "react";
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
+import { leerAvisoDelArranque } from "./api";
+import { ContextoAviso, crearAlmacenAviso } from "./aviso";
+import { Mueble } from "./mueble";
 
 // La raíz se pinta al construir, en Node: nada de `window`, `document` ni `localStorage` aquí.
 
@@ -27,5 +32,13 @@ export function Layout({ children }: { children: ReactNode }) {
 }
 
 export default function Raiz() {
-  return <Outlet />;
+  // El aviso del arranque dura lo que la web abierta: al volver al menú no se pierde su estado.
+  const [almacenAviso] = useState(() => crearAlmacenAviso(leerAvisoDelArranque));
+  return (
+    <ContextoAviso.Provider value={almacenAviso}>
+      <Mueble>
+        <Outlet />
+      </Mueble>
+    </ContextoAviso.Provider>
+  );
 }
