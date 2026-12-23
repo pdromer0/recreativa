@@ -127,7 +127,7 @@ pasar a menos de 640 × 540 (de ancho o de alto); «agrandar», volver a 640 × 
 | --- | --- | --- | --- |
 | En marcha | Fotograma | Poner al día; si el juego termina, fin | En marcha, o terminada |
 | En marcha | Flecha o tecla propia | Poner al día; si termina, fin y nada más. Si no, pasa su acción al juego (las flechas, salvo las que sustituya una tecla propia: en Derrumbe, `↑` gira) y, si termina, fin | En marcha, o terminada |
-| En marcha | Soltar una flecha | La quita de las mantenidas | En marcha |
+| En marcha | Soltar una flecha | Poner al día; si termina, fin y nada más. Si no, la quita de las mantenidas | En marcha, o terminada |
 | En marcha | Clic izquierdo o derecho sobre una casilla (solo Desminado) | Poner al día; si termina, fin y nada más. Si no, lleva el cursor a esa casilla y pasa descubrir (izquierdo) o marcar (derecho); si termina, fin. Un clic fuera del tablero no hace nada | En marcha, o terminada |
 | En marcha | `P` | Poner al día; si termina, fin y nada más. Si no, detener y abrir la pausa | Detenida (pausa), o terminada |
 | En marcha | `?` | Poner al día; si termina, fin y nada más. Si no, detener, abrir la pausa y, encima, la ayuda | Detenida (ayuda), o terminada |
@@ -167,11 +167,15 @@ El servidor y la API de «Back · Servidor y almacén de récords», «Contrato 
   `/api/`; las comprobaciones de `Host`, `Origin`, `Sec-Fetch-Site` y `Content-Type`; sin la web
   construida o con el puerto ocupado, no arranca y lo dice en español. La carpeta de la web
   construida se puede cambiar con `RECREATIVA_WEB` (los tests usan una de prueba con un
-  `index.html` y un fichero). Crea en `contrato/` el fichero de ejemplos con los casos de cabeceras
-  y rutas.
+  `index.html` y un fichero). Añade al fichero de `contrato/` (lo crea T-01 con los dos casos de
+  lectura del menú) los casos de cabeceras y rutas.
 - **T-04, récords (crítica):** la base `records.sqlite3` de «Datos» y las dos operaciones de récords;
   añade al fichero de `contrato/` los casos de récords. Los tests usan `RECREATIVA_BD` en una carpeta
   temporal, y un test comprueba que ninguno toca la base real.
+- **Casos nuevos del contrato:** cualquier tarea que necesite otro caso (T-07, con 10 marcas de
+  `serpiente`; T-16, con las marcas de sus partidas con semilla fija) lo añade al mismo fichero de
+  `contrato/` sin cambiar el contrato, con sus condiciones de partida, y `test_contrato.py` lo pasa
+  también contra el servidor.
 - **Fecha:** la local del servidor al guardar. Los tests la fijan sin tocar el reloj del sistema (se
   inyecta).
 - **Estados de la base** durante una ejecución del servidor:
@@ -191,16 +195,18 @@ ilegible o sin poder apartarlo, Sin escribir.
 T-05 añade la ventana de fin al estado terminada y el cliente de la API; T-06, la página «Récords». Las
 marcas se escriben así: Víbora, Derrumbe y Marcianos, «1 punto» y «N puntos» (también «0 puntos»);
 Desminado, segundos con una cifra decimal y coma («73,4 s»). En los marcadores de la partida, la
-puntuación va con 6 cifras y ceros a la izquierda (`000042`).
+puntuación va con 6 cifras y ceros a la izquierda (`000042`). Ninguna marca pasa de 999 999, el
+máximo del contrato y de las 6 cifras del marcador: la puntuación se queda en 999 999 y el
+cronómetro de Desminado en 99 999,9 s.
 
 - **Ventana de fin:** «Partida ganada» o «Fin de la partida»; la marca con su formato, o «Sin marca»;
   según la respuesta, «Nuevo récord: puesto N» o el aviso. `R` empieza otra partida y `Esc` va al
   menú, sin confirmación. En Desminado va al lado del tablero, sin taparlo, para que se vean las minas.
   La petición se da por fallida a los 5 s.
 
-| Estado | Se abre con marca | Se abre sin marca (o 0) | Llega `200` con puesto | Llega `200` con `null` | Llega `503` | Falla la petición (red o 5 s) | `R` | `Esc` |
+| Estado | Se abre con marca | Se abre sin marca (o 0) | Llega `200` con puesto | Llega `200` con `null` | Llega otro error (`503` u otro estado) | Falla la petición (red o 5 s) | `R` | `Esc` |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Guardando | No ocurre; sigue en Guardando | No ocurre; sigue en Guardando | Enseña «Nuevo récord: puesto N»; pasa a Con puesto | Pasa a Sin puesto | Enseña su `mensaje`; pasa a No guardada | Enseña «No se ha podido guardar la marca»; pasa a No guardada | Partida nueva (la marca se guarda si llega, pero no se enseña) | Menú (igual) |
+| Guardando | No ocurre; sigue en Guardando | No ocurre; sigue en Guardando | Enseña «Nuevo récord: puesto N»; pasa a Con puesto | Pasa a Sin puesto | Con `503`, enseña su `mensaje`; con otro estado, «No se ha podido guardar la marca»; pasa a No guardada | Enseña «No se ha podido guardar la marca»; pasa a No guardada | Partida nueva (la marca se guarda si llega, pero no se enseña) | Menú (igual) |
 | Con puesto | No ocurre; sigue en Con puesto | No ocurre; sigue en Con puesto | Se ignora; sigue en Con puesto | Se ignora; sigue en Con puesto | Se ignora; sigue en Con puesto | Se ignora; sigue en Con puesto | Partida nueva | Menú |
 | Sin puesto | No ocurre; sigue en Sin puesto | No ocurre; sigue en Sin puesto | Se ignora; sigue en Sin puesto | Se ignora; sigue en Sin puesto | Se ignora; sigue en Sin puesto | Se ignora; sigue en Sin puesto | Partida nueva | Menú |
 | No guardada | No ocurre; sigue en No guardada | No ocurre; sigue en No guardada | Se ignora; sigue en No guardada | Se ignora; sigue en No guardada | Se ignora; sigue en No guardada | Se ignora; sigue en No guardada | Partida nueva | Menú |
@@ -211,7 +217,8 @@ de 1 o más, o en Sin puesto si no la hay. Las demás teclas no hacen nada en ni
 - **Página «Récords»** (`/records`): un juego por página, solo los del catálogo y en su orden y empezando por el
   primero: su nombre y sus marcas (puesto, marca con su formato y fecha `DD/MM/AAAA`), o «Sin
   marcas». `←` y `→` pasan al anterior y al siguiente y se paran en los extremos; `Esc` vuelve al menú.
-  Las 10 marcas caben en la pantalla del mueble con el mínimo de ventana.
+  Las 10 marcas caben en la pantalla del mueble con el mínimo de ventana. Con el catálogo vacío
+  (solo antes de T-07) no hay ninguna página de juego: enseña «Sin marcas» y `Esc` vuelve al menú.
 
 | Estado | Se abre la página | Llegan tablas con alguna marca | Llegan tablas sin ninguna marca | Falla la carga (red, 5 s o error) | `Enter` en «Reintentar» | `←` o `→` | `Esc` |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -332,6 +339,15 @@ T-15, con `modo: manual` en la nube de Claude Code («Web · Sonido» de `../dis
   marquesina o en el marcador) y el navegador lo recuerda al volver a abrir la web.
 - **Antes de un gesto:** hasta la primera tecla o clic, no suena nada y no hay ningún error en la
   consola.
+- **Estados del sonido:** al abrir la web empieza sin arrancar, activo o silenciado según lo que
+  recuerda el navegador.
+
+| Estado | Tecla o clic que no es `V` | `V` | Tecla o clic con el aviso de ventana pequeña | Suceso sonoro |
+| --- | --- | --- | --- | --- |
+| Activo sin arrancar | Arranca; pasa a Activo | Arranca, quita el sonido y lo recuerda; pasa a Silenciado | Nada; sigue en Activo sin arrancar | No suena ni da error; sigue en Activo sin arrancar |
+| Silenciado sin arrancar | Arranca; pasa a Silenciado | Arranca, devuelve el sonido y lo recuerda; pasa a Activo | Nada; sigue en Silenciado sin arrancar | No suena ni da error; sigue en Silenciado sin arrancar |
+| Activo | Nada para el sonido; sigue en Activo | Quita el sonido y lo recuerda; pasa a Silenciado | Nada; sigue en Activo | Suena; sigue en Activo |
+| Silenciado | Nada; sigue en Silenciado | Devuelve el sonido y lo recuerda; pasa a Activo | Nada; sigue en Silenciado | No suena; sigue en Silenciado |
 
 ## Paradas
 

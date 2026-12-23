@@ -1178,8 +1178,12 @@ orden y el primer fallo responde:
 
 **Ejemplos del contrato, en un solo sitio.** Los tests de navegador no pasan por el back, así que el
 contrato se comprueba con unos ejemplos compartidos: un fichero JSON en `contrato/`, en la raíz del
-repo, con un caso por elemento (nombre, marcas guardadas antes, petición con método, ruta, cabeceras
-y cuerpo, y respuesta con estado y cuerpo). Hay al menos un caso por respuesta de esta sección:
+repo, con un caso por elemento (nombre; condiciones de partida (estado de la base: sin base, con las
+marcas guardadas antes, dañada o que no se puede leer o apartar; si falla la escritura; y la fecha y
+hora del servidor cuando cambian la respuesta, como la fecha guardada o el nombre de la copia
+apartada); petición con método, ruta, cabeceras y cuerpo; y respuesta con estado y cuerpo). Dos
+casos con la misma petición y distinta respuesta se distinguen por sus condiciones de partida. Hay
+al menos un caso por respuesta de esta sección:
 tablas vacías y con marcas, marca que entra y que no entra, cada error y cada cabecera rechazada o
 admitida. Los tests del back los recorren todos contra el servidor y comparan la respuesta entera;
 los datos de prueba del front (los dobles de la API en Vitest y las respuestas de `page.route` en

@@ -7,9 +7,9 @@
 - **Tiempo de Pedro:** 19 min (medido: cota superior)
 - **Vueltas:** 0
 - **Pasadas:** 0
-- **Hallazgos:** 18 (detalle 1, refuerza 4, contradiccion-interna 1, jurisprudencia 3, mejora 3, contradice-pedro 3, alcance-coste-autonomia 2, opciones 1)
+- **Hallazgos:** 18 (detalle 1, refuerza 4, contradiccion-interna 3, mejora 4, contradice-pedro 3, alcance-coste-autonomia 2, opciones 1)
 - **Hallazgos que le llegaron a Pedro:** 6
-- **Revocado por Pedro:** 0 de 2 (0 %)
+- **Revocado por Pedro:** 0 de 11 (0 %)
 
 ## De Pedro
 
@@ -105,6 +105,92 @@
 
 ## Resuelto
 
+### detalle
+
+- **V1-R-18** · `docs/specs/hito-2.md` § Pruebas
+  **Clase:** detalle
+  **Bloqueante:** no
+  **Qué pasa:** La validación funcional ejecuta `npm run test -- capas`, pero ninguna tarea tiene asignado el criterio que crea esa comprobación. T-02 introduce la interfaz común y T-07 las primeras reglas reales. Si ambas dan por hecho que corresponde a otra tarea, la orden de cierre queda sin prueba.
+  **Cambio:** En docs/specs/hito-2.tareas.yaml, T-02 tiene un criterio nuevo: «Un test `capas` comprueba que ningún fichero de la carpeta de las reglas de los juegos importa React, React Router ni API del navegador; recorre la carpeta entera, así que cubre también los juegos que se añadan después (test `capas`)». T-02 se queda en 8 criterios, porque V1-R-02 le quitó el de encoger en el navegador.
+  **Apoyo:** hito-2.md, «Pruebas» («Capas») y «Validación funcional» (`npm run test -- capas`). T-02 crea la interfaz común de las reglas (hito-2.md, «Partida»).
+  **Depende de:** ninguno
+  **Decidido por:** solucionador
+  **Revisión completa:** no
+  **Mirar:** sin revisión completa
+  **Estado:** resuelto
+
+### refuerza
+
+- **V1-R-04** · `docs/diseno.md` § Contrato de la API
+  **Clase:** refuerza
+  **Bloqueante:** B1
+  **Qué pasa:** (B1) Los ejemplos compartidos solo describen marcas anteriores, petición y respuesta. Dos casos con las mismas marcas anteriores y la misma petición pueden exigir un `200` o cualquiera de los dos `503`, según el estado de la base. También falta distinguir el arranque con base ausente del arranque con base dañada, cuyo aviso contiene un nombre fechado. T-04 debe reproducir todos los ejemplos y comparar los cuerpos enteros.
+  **Cambio:** En docs/specs/cambios-hito-2.md, C17 («Contrato de la API», bloque «Después»), párrafo «Ejemplos del contrato, en un solo sitio». Cada caso lleva ahora: nombre; condiciones de partida (estado de la base: sin base, con las marcas guardadas antes, dañada o que no se puede leer o apartar; si falla la escritura; y la fecha y hora del servidor cuando cambian la respuesta, como la fecha guardada o el nombre de la copia apartada); petición con método, ruta, cabeceras y cuerpo; y respuesta con estado y cuerpo. Se añade: «Dos casos con la misma petición y distinta respuesta se distinguen por sus condiciones de partida».
+  **Apoyo:** Decisión de Pedro «Ajustes al contrato» (un solo fichero de ejemplos, que usan los tests del back y del front), hito-2.md, Decisiones de Pedro. Tabla «Estados de la base» de hito-2.md, «Back».
+  **Depende de:** ninguno
+  **Decidido por:** solucionador
+  **Revisión completa:** no
+  **Mirar:** sin revisión completa
+  **Estado:** resuelto
+- **V1-R-07** · `docs/specs/hito-2.md` § Fin de partida y récords
+  **Clase:** refuerza
+  **Bloqueante:** B1
+  **Qué pasa:** (B1) La tabla del fin manda enviar toda marca de 1 o más y solo contempla respuestas `200`, `503` y fallo de red o tiempo. El contrato rechaza con `400` las superiores a 999 999. Marcianos permite oleadas sin límite y Desminado no fija una duración máxima. Una marca legítima puede dejar la ventana sin transición y desbordar las seis cifras del marcador.
+  **Cambio:** En docs/specs/hito-2.md, «Fin de partida y récords», se añade: «Ninguna marca pasa de 999 999, el máximo del contrato y de las 6 cifras del marcador: la puntuación se queda en 999 999 y el cronómetro de Desminado en 99 999,9 s». En la tabla de la ventana de fin, la columna «Llega `503`» pasa a ser «Llega otro error (`503` u otro estado)». Su celda en Guardando dice: «Con `503`, enseña su `mensaje`; con otro estado, «No se ha podido guardar la marca»; pasa a No guardada». Las demás filas ya decían «Se ignora; sigue en …». En docs/specs/hito-2.tareas.yaml, el séptimo criterio de T-13 añade «(la puntuación no pasa de 999 999)» y el séptimo de T-09 añade «el tiempo no pasa de 99 999,9 s».
+  **Apoyo:** El contrato limita la marca a un entero de 1 a 999 999 (C17, «Contrato de la API»), y el marcador tiene 6 cifras (hito-2.md, «Fin de partida y récords»). Regla 4: la tabla de estados no puede tener respuestas sin transición.
+  **Depende de:** ninguno
+  **Decidido por:** solucionador
+  **Revisión completa:** no
+  **Mirar:** sin revisión completa
+  **Estado:** resuelto
+- **V1-R-12** · `docs/specs/hito-2.md` § Sonido
+  **Clase:** refuerza
+  **Bloqueante:** no
+  **Qué pasa:** Falta la tabla de estados del sonido. T-15 exige que arranque con el primer gesto y que recuerde el silencio, pero queda sin precisar qué se oye si ese primer gesto es `V` o si se abre la web ya silenciada.
+  **Cambio:** En docs/specs/hito-2.md, «Sonido», se añade «Estados del sonido». Al abrir la web, el sonido empieza sin arrancar, activo o silenciado según lo que recuerda el navegador. La tabla tiene cuatro estados (Activo sin arrancar, Silenciado sin arrancar, Activo y Silenciado) y cuatro eventos (tecla o clic que no es `V`, `V`, tecla o clic con el aviso de ventana pequeña, y suceso sonoro), sin celdas vacías. En docs/specs/hito-2.tareas.yaml, el tercer criterio de T-15 termina ahora en «(test `sonido` parametrizado por fila de la tabla de sonido)».
+  **Apoyo:** Regla 4 (tabla de estados para todo lo que tiene dos estados o más). Decisión de Pedro «`V` y CU-10 entran con T-15» (hito-2.md, Decisiones de Pedro).
+  **Depende de:** ninguno
+  **Decidido por:** solucionador
+  **Revisión completa:** no
+  **Mirar:** sin revisión completa
+  **Estado:** resuelto
+
+### contradiccion-interna
+
+- **V1-R-01** · `docs/specs/hito-2.tareas.yaml` § T-01
+  **Clase:** contradiccion-interna
+  **Bloqueante:** B4
+  **Qué pasa:** (B4) El sexto criterio exige probar el menú con ejemplos de `contrato/` con y sin aviso. T-03 crea el fichero y T-04 añade los casos de récords. T-01 no depende de ninguna de ellas y es la primera tarea del orden previsto.
+  **Cambio:** En docs/specs/hito-2.tareas.yaml, en T-01, el sexto criterio dice ahora: «…con un doble de la API que responde con los ejemplos de `contrato/` que crea esta tarea (`GET /api/records` sin aviso y con el aviso de base dañada, con sus condiciones de partida) y con un fallo de red…». Además, "../diseno.md#contrato-de-la-api" entra en su especificación. En T-03, el séptimo criterio dice: «`contrato/` tiene además un caso por cada respuesta de cabeceras y rutas de esta tarea, y `tests/servidor/test_contrato.py` recorre esos casos contra el servidor y compara estado y cuerpo enteros; los de `/api/records` los pasa desde T-04». En T-04, el octavo criterio añade «también los dos de T-01». En docs/specs/hito-2.md, «Back», el texto de T-03 dice ahora: «Añade al fichero de `contrato/` (lo crea T-01 con los dos casos de lectura del menú) los casos de cabeceras y rutas».
+  **Apoyo:** Decisión de Pedro «Ajustes al contrato» (los ejemplos van en un solo fichero de `contrato/`, que usan los tests del back y los datos de prueba del front), docs/specs/hito-2.md, Decisiones de Pedro. El orden de construcción empieza por T-01 (hito-2.md, «Objetivo»).
+  **Depende de:** ninguno
+  **Decidido por:** solucionador
+  **Revisión completa:** no
+  **Mirar:** sin revisión completa
+  **Estado:** resuelto
+- **V1-R-02** · `docs/specs/hito-2.tareas.yaml` § T-02
+  **Clase:** contradiccion-interna
+  **Bloqueante:** B4
+  **Qué pasa:** (B4) Los criterios quinto y octavo exigen probar en el navegador una partida en marcha. La web construida tiene el catálogo vacío hasta T-07, los juegos de prueba están excluidos de esa construcción y Playwright sirve precisamente esa web construida. No hay una partida que abrir.
+  **Cambio:** En docs/specs/hito-2.tareas.yaml, en T-02, el sexto criterio dice ahora: «Durante la partida, los `keydown` de las flechas, `Espacio` y `Tab` llegan con `defaultPrevented` (test `motor`)». Sale el criterio de encoger a 600 × 500 en el navegador. En T-07, el tercer criterio y el octavo se han unido en uno («El tablero de 30 × 18 casillas de 8 px y el marcador, con «PUNTOS» y la puntuación de 6 cifras en `#F8C64A`, quedan dentro del lienzo…»), y hay un criterio nuevo de navegador con Víbora en la web construida (tests `partida` y `mueble`): las teclas no desplazan la página ni mueven el foco, y al encoger a 600 × 500 se ve el aviso sobre la pausa, que sigue hasta pulsar `P`. "hito-2.md#estados-de-la-partida" entra en la especificación de T-07, que se queda en 8 criterios.
+  **Apoyo:** Decisión de Pedro «El menú solo enseña juegos hechos» (hito-2.md, Decisiones de Pedro): el catálogo real está vacío hasta T-07, así que la web construida no tiene ninguna partida que abrir antes.
+  **Depende de:** ninguno
+  **Decidido por:** solucionador
+  **Revisión completa:** no
+  **Mirar:** sin revisión completa
+  **Estado:** resuelto
+- **V1-R-03** · `docs/specs/hito-2.tareas.yaml` § T-06
+  **Clase:** contradiccion-interna
+  **Bloqueante:** B4
+  **Qué pasa:** (B4) El tercer criterio exige ver diez marcas en el navegador. «Récords» solo presenta juegos del catálogo y en T-06 todavía no hay ninguno. Una respuesta de la API con diez marcas no hace que exista un juego en el catálogo.
+  **Cambio:** En docs/specs/hito-2.tareas.yaml sale el tercer criterio de T-06 (diez marcas en el navegador). El criterio nuevo de navegador de T-07 dice además: «…y con 10 marcas de `serpiente` sacadas de `contrato/` (T-07 añade ese caso al fichero), la página «Récords» se ve entera dentro de la pantalla del mueble a 640 × 540». En docs/specs/hito-2.md, «Página «Récords»», se añade: «Con el catálogo vacío (solo antes de T-07) no hay ninguna página de juego: enseña «Sin marcas» y `Esc` vuelve al menú».
+  **Apoyo:** Decisión de Pedro «El menú solo enseña juegos hechos» (hito-2.md, Decisiones de Pedro). «Récords» solo presenta juegos del catálogo (hito-2.md, «Fin de partida y récords»).
+  **Depende de:** ninguno
+  **Decidido por:** solucionador
+  **Revisión completa:** no
+  **Mirar:** sin revisión completa
+  **Estado:** resuelto
+
 ### mejora
 
 - **V1-R-09** · `docs/specs/hito-2.tareas.yaml` § T-01
@@ -129,87 +215,29 @@
   **Revisión completa:** no
   **Mirar:** sin revisión completa
   **Estado:** descartado: No se parte en esta vuelta: es la primera vez que se marca T-13 como grande, y la regla 5 solo la parte si el revisor la marca dos vueltas seguidas. Si vuelve a salir en la siguiente, se parte. La tabla de la nave de V1-R-06 deja escritas sus transiciones. No cuenta en el tope de cinco mejoras.
-
-## Sin resolver
-
-- **V1-R-01** · `docs/specs/hito-2.tareas.yaml` § T-01
-  **Clase:** contradiccion-interna
-  **Bloqueante:** B4
-  **Qué pasa:** (B4) El sexto criterio exige probar el menú con ejemplos de `contrato/` con y sin aviso. T-03 crea el fichero y T-04 añade los casos de récords. T-01 no depende de ninguna de ellas y es la primera tarea del orden previsto.
-  **Cambio:** Escribiría que T-01 crea el fichero de `contrato/` con los dos casos de lectura que necesita el menú, y que T-03 y T-04 lo amplían. En docs/specs/hito-2.tareas.yaml, T-01, sexto criterio: «…con un doble de la API que responde con los ejemplos de `contrato/` que crea esta tarea (`GET /api/records` sin aviso y con el aviso de base dañada, con sus condiciones de partida) y con un fallo de red…». Añadiría "../diseno.md#contrato-de-la-api" a su especificación. En T-03, séptimo criterio: «`contrato/` tiene además un caso por cada respuesta de cabeceras y rutas de esta tarea, y `tests/servidor/test_contrato.py` recorre esos casos contra el servidor y compara estado y cuerpo enteros; los de `/api/records` los pasa desde T-04». En T-04, octavo criterio: «…y `test_contrato.py` los pasa todos, también los dos de T-01». En docs/specs/hito-2.md, «Back», T-03: «Crea en `contrato/` el fichero de ejemplos…» pasa a «Añade al fichero de `contrato/` (lo crea T-01 con los dos casos de lectura del menú) los casos de cabeceras y rutas».
-  **Apoyo:** Decisión de Pedro «Ajustes al contrato» (docs/specs/hito-2.md, Decisiones de Pedro): un solo fichero de `contrato/` para los tests del back y los datos de prueba del front. T-01 no depende de T-03 ni de T-04 (regla 2, B4). No cambia lo que ve el usuario ni qué tareas son críticas.
-  **Depende de:** ninguno
-  **Decidido por:** sin-decidir
-  **Estado:** abierto
-- **V1-R-02** · `docs/specs/hito-2.tareas.yaml` § T-02
-  **Clase:** jurisprudencia
-  **Bloqueante:** B4
-  **Qué pasa:** (B4) Los criterios quinto y octavo exigen probar en el navegador una partida en marcha. La web construida tiene el catálogo vacío hasta T-07, los juegos de prueba están excluidos de esa construcción y Playwright sirve precisamente esa web construida. No hay una partida que abrir.
-  **Cambio:** Pasaría a T-07 las comprobaciones de navegador que necesitan una partida real. En docs/specs/hito-2.tareas.yaml, T-02: el criterio de `preventDefault` quedaría como «Durante la partida, los `keydown` de las flechas, `Espacio` y `Tab` llegan con `defaultPrevented` (test `motor`)», y saldría el criterio de encoger a 600 × 500 en el navegador, que ya cubren las filas de la tabla en el test `motor`. El primer criterio sigue como está: con el catálogo vacío se puede comprobar. En T-07, uniría el tercer criterio y el octavo («El tablero de 30 × 18 casillas de 8 px y el marcador, con «PUNTOS» y la puntuación de 6 cifras en `#F8C64A`, quedan dentro del lienzo de 320 × 240 sin solaparse (test con el contexto falso)») y añadiría «Con Víbora en la web construida (tests de navegador `partida` y `mueble`): las flechas, `Espacio` y `Tab` no desplazan la página ni mueven el foco; a 1280 × 720, encoger a 600 × 500 a mitad de partida enseña «Agranda la ventana» sobre la pausa, y volver a 1280 × 720 deja la pausa hasta pulsar `P`». T-07 se queda en 8 criterios, y su especificación suma "hito-2.md#estados-de-la-partida".
-  **Apoyo:** Decisión de Pedro «El menú solo enseña juegos hechos» (docs/specs/hito-2.md, Decisiones de Pedro): los juegos de prueba solo existen en los tests y la web construida no los lleva. Regla 5: ninguna tarea pasa de 8 criterios.
-  **Depende de:** ninguno
-  **Decidido por:** sin-decidir
-  **Estado:** abierto
-- **V1-R-03** · `docs/specs/hito-2.tareas.yaml` § T-06
-  **Clase:** jurisprudencia
-  **Bloqueante:** B4
-  **Qué pasa:** (B4) El tercer criterio exige ver diez marcas en el navegador. «Récords» solo presenta juegos del catálogo y en T-06 todavía no hay ninguno. Una respuesta de la API con diez marcas no hace que exista un juego en el catálogo.
-  **Cambio:** Pasaría a T-07 la comprobación de navegador con diez marcas. En docs/specs/hito-2.tareas.yaml, T-06, saldría el tercer criterio. En T-07, el criterio de navegador nuevo de V1-R-02 añadiría «…y con 10 marcas de `serpiente` sacadas de `contrato/` (T-07 añade ese caso al fichero; ver V1-R-17), la página «Récords» se ve entera dentro de la pantalla del mueble a 640 × 540». En docs/specs/hito-2.md, «Página «Récords»», añadiría: «Con el catálogo vacío (solo antes de T-07) no hay ninguna página de juego: enseña «Sin marcas» y `Esc` vuelve al menú».
-  **Apoyo:** Decisión de Pedro «El menú solo enseña juegos hechos» (docs/specs/hito-2.md, Decisiones de Pedro): «Récords» solo presenta juegos del catálogo, y la web construida no lleva juegos de prueba. Regla 2 (B4).
-  **Depende de:** ninguno
-  **Decidido por:** sin-decidir
-  **Estado:** abierto
-- **V1-R-04** · `docs/diseno.md` § Contrato de la API
-  **Clase:** refuerza
-  **Bloqueante:** B1
-  **Qué pasa:** (B1) Los ejemplos compartidos solo describen marcas anteriores, petición y respuesta. Dos casos con las mismas marcas anteriores y la misma petición pueden exigir un `200` o cualquiera de los dos `503`, según el estado de la base. También falta distinguir el arranque con base ausente del arranque con base dañada, cuyo aviso contiene un nombre fechado. T-04 debe reproducir todos los ejemplos y comparar los cuerpos enteros.
-  **Cambio:** En docs/specs/cambios-hito-2.md, C17 («Contrato de la API», bloque «Después»), en el párrafo «Ejemplos del contrato, en un solo sitio», cambiaría lo que lleva cada caso por: «nombre; condiciones de partida (estado de la base: sin base, con las marcas guardadas antes, dañada o que no se puede leer o apartar; si falla la escritura; y la fecha y hora del servidor cuando cambian la respuesta, como la fecha guardada o el nombre de la copia apartada); petición con método, ruta, cabeceras y cuerpo; y respuesta con estado y cuerpo». Añadiría también: «Dos casos con la misma petición y distinta respuesta se distinguen por sus condiciones de partida».
-  **Apoyo:** Decisión de Pedro «Ajustes al contrato» (los ejemplos los usan los tests del back) y C17: los tests del back recorren todos los casos y comparan la respuesta entera, así que cada caso tiene que poder reproducirse (regla 2, B1).
-  **Depende de:** ninguno
-  **Decidido por:** sin-decidir
-  **Estado:** abierto
-- **V1-R-07** · `docs/specs/hito-2.md` § Fin de partida y récords
-  **Clase:** refuerza
-  **Bloqueante:** B1
-  **Qué pasa:** (B1) La tabla del fin manda enviar toda marca de 1 o más y solo contempla respuestas `200`, `503` y fallo de red o tiempo. El contrato rechaza con `400` las superiores a 999 999. Marcianos permite oleadas sin límite y Desminado no fija una duración máxima. Una marca legítima puede dejar la ventana sin transición y desbordar las seis cifras del marcador.
-  **Cambio:** En docs/specs/hito-2.md, «Fin de partida y récords», añadiría: «Ninguna marca pasa de 999 999, el máximo del contrato y de las 6 cifras del marcador: la puntuación se queda en 999 999 y el cronómetro de Desminado en 99 999,9 s». En la tabla de la ventana de fin, la columna «Llega `503`» pasaría a «Llega otro error (`503` u otro estado)». En Guardando: «Con `503`, enseña su `mensaje`; con otro estado, «No se ha podido guardar la marca»; pasa a No guardada». En las demás filas: «Se ignora; sigue en …». En docs/specs/hito-2.tareas.yaml, el séptimo criterio de T-13 añadiría «(la puntuación no pasa de 999 999)» y el séptimo de T-09, «(el tiempo no pasa de 99 999,9 s)».
-  **Apoyo:** Regla 4 (sin celdas vacías: hoy un error que no es `503` deja la ventana sin transición). Decisión de Pedro «Bloque reabiertas, P2» (una marca que no se puede escribir se pierde, con el aviso «No se ha podido guardar la marca»). C17 («Contrato de la API»: marca de 1 a 999 999) y «Fin de partida y récords» (6 cifras).
-  **Depende de:** ninguno
-  **Decidido por:** sin-decidir
-  **Estado:** abierto
 - **V1-R-11** · `docs/specs/hito-2.md` § Estados de la partida
   **Clase:** mejora
   **Bloqueante:** no
   **Qué pasa:** La fila En marcha × Soltar una flecha elimina la flecha sin poner al día el juego. En Marcianos, si se pulsa y se suelta entre dos fotogramas, se pierde todo el desplazamiento de ese intervalo.
-  **Cambio:** En docs/specs/hito-2.md, «Estados de la partida», la fila «En marcha | Soltar una flecha» pasaría a «Poner al día; si termina, fin y nada más. Si no, la quita de las mantenidas | En marcha, o terminada». El segundo criterio de T-02 ya prueba cada fila. Es la mejora 1 de 5 de esta vuelta.
-  **Apoyo:** Regla 3: cuesta una frase y evita un fallo probable (en Marcianos, un toque corto entre dos fotogramas no movería la nave). Así todas las filas de En marcha ponen al día antes de actuar.
+  **Cambio:** En docs/specs/hito-2.md, «Estados de la partida», la fila «En marcha | Soltar una flecha» dice ahora «Poner al día; si termina, fin y nada más. Si no, la quita de las mantenidas | En marcha, o terminada». Ya la prueba el segundo criterio de T-02, que recorre la tabla fila a fila. Es la mejora 1 de 5 de esta vuelta.
+  **Apoyo:** Regla 3: cuesta una frase y evita perder el desplazamiento de Marcianos. Es coherente con las demás filas de En marcha, que ponen al día antes de actuar (hito-2.md, «Estados de la partida»).
   **Depende de:** ninguno
-  **Decidido por:** sin-decidir
-  **Estado:** abierto
-- **V1-R-12** · `docs/specs/hito-2.md` § Sonido
-  **Clase:** refuerza
-  **Bloqueante:** no
-  **Qué pasa:** Falta la tabla de estados del sonido. T-15 exige que arranque con el primer gesto y que recuerde el silencio, pero queda sin precisar qué se oye si ese primer gesto es `V` o si se abre la web ya silenciada.
-  **Cambio:** En docs/specs/hito-2.md, «Sonido», añadiría la tabla de estados del sonido. Estado inicial: el que recuerda el navegador, sin arrancar. Estados: Activo sin arrancar, Silenciado sin arrancar, Activo y Silenciado. Eventos: «Tecla o clic que no es `V`», «`V`», «Tecla o clic con el aviso de ventana pequeña» y «Suceso sonoro». Activo sin arrancar: con una tecla o clic, arranca y pasa a Activo; con `V`, arranca, quita el sonido, lo recuerda y pasa a Silenciado; con el aviso, nada y sigue; con un suceso, no suena, no da error y sigue. Silenciado sin arrancar: con una tecla o clic, arranca y sigue en Silenciado; con `V`, arranca, devuelve el sonido, lo recuerda y pasa a Activo; con el aviso, nada y sigue; con un suceso, no suena y sigue. Activo: con una tecla o clic, nada para el sonido y sigue; con `V`, quita el sonido, lo recuerda y pasa a Silenciado; con el aviso, nada y sigue; con un suceso, suena y sigue. Silenciado: con una tecla o clic, nada y sigue; con `V`, devuelve el sonido, lo recuerda y pasa a Activo; con el aviso, nada y sigue; con un suceso, no suena y sigue. En docs/specs/hito-2.tareas.yaml, T-15, el tercer criterio diría «(test `sonido` parametrizado por fila de la tabla de sonido)».
-  **Apoyo:** Regla 4 (falta la tabla de estados; no cuenta en el tope de mejoras). Decisión de Pedro «`V` y CU-10 entran con T-15» y «Sonido» de hito-2.md: con el aviso de ventana pequeña no responde ninguna tecla.
-  **Depende de:** ninguno
-  **Decidido por:** sin-decidir
-  **Estado:** abierto
+  **Decidido por:** solucionador
+  **Revisión completa:** no
+  **Mirar:** sin revisión completa
+  **Estado:** resuelto
 - **V1-R-17** · `docs/specs/hito-2.tareas.yaml` § T-16
-  **Clase:** jurisprudencia
+  **Clase:** mejora
   **Bloqueante:** no
   **Qué pasa:** El recorrido exige terminar cada juego con una marca que después aparezca en «Récords». Las semillas son fijas, las respuestas simuladas solo pueden proceder de `contrato/` y T-04 no exige ejemplos con las marcas alcanzables en esos recorridos. Es probable que quien haga T-16 tenga que decidir si puede ampliar el fichero compartido y sus comprobaciones del back.
-  **Cambio:** En docs/specs/hito-2.md, «Back», tras lo de T-04, añadiría: «Cualquier tarea que necesite otro caso (T-07, con 10 marcas de `serpiente`; T-16, con las marcas de sus partidas con semilla fija) lo añade al mismo fichero de `contrato/` sin cambiar el contrato, con sus condiciones de partida, y `test_contrato.py` lo pasa también contra el servidor». En docs/specs/hito-2.tareas.yaml, el primer criterio de T-16 añadiría «(los casos que falten se añaden a `contrato/` y los pasa `test_contrato.py`)».
-  **Apoyo:** Decisión de Pedro «Ajustes al contrato» (docs/specs/hito-2.md): los ejemplos van en un solo fichero de `contrato/` y de él salen los datos de prueba del front. C17 lo confirma: los tests del back recorren todos y los datos del front «nunca escritos aparte». Añadir un caso no es cambiar el contrato.
+  **Cambio:** En docs/specs/hito-2.md, «Back», tras T-04, se añade el punto «Casos nuevos del contrato»: «cualquier tarea que necesite otro caso (T-07, con 10 marcas de `serpiente`; T-16, con las marcas de sus partidas con semilla fija) lo añade al mismo fichero de `contrato/` sin cambiar el contrato, con sus condiciones de partida, y `test_contrato.py` lo pasa también contra el servidor». En docs/specs/hito-2.tareas.yaml, el primer criterio de T-16 añade «los casos que falten se añaden a `contrato/` y los pasa `test_contrato.py`». Es la mejora 2 de 5 de esta vuelta.
+  **Apoyo:** Regla 3: cuesta una frase y evita una duda probable en T-16. Decisión de Pedro «Ajustes al contrato» (un solo fichero de ejemplos para el back y el front), hito-2.md, Decisiones de Pedro.
   **Depende de:** ninguno
-  **Decidido por:** sin-decidir
-  **Estado:** abierto
-- **V1-R-18** · `docs/specs/hito-2.md` § Pruebas
-  **Clase:** detalle
-  **Bloqueante:** no
-  **Qué pasa:** La validación funcional ejecuta `npm run test -- capas`, pero ninguna tarea tiene asignado el criterio que crea esa comprobación. T-02 introduce la interfaz común y T-07 las primeras reglas reales. Si ambas dan por hecho que corresponde a otra tarea, la orden de cierre queda sin prueba.
-  **Cambio:** Asignaría la comprobación de capas a T-02, que crea la interfaz común y la carpeta de las reglas, no a T-07. En docs/specs/hito-2.tareas.yaml, T-02, añadiría: «Un test `capas` comprueba que ningún fichero de la carpeta de las reglas de los juegos importa React, React Router ni API del navegador; recorre la carpeta entera, así que cubre también los juegos que se añadan después (test `capas`)». T-02 se queda en 8 criterios, porque V1-R-02 le quita el de encoger en el navegador.
-  **Apoyo:** C10 de docs/specs/cambios-hito-2.md («un test lo comprueba») y «Validación funcional» de hito-2.md (`npm run test -- capas`). Regla 1: lo comprobable va en un criterio de la tarea.
-  **Depende de:** ninguno
-  **Decidido por:** sin-decidir
-  **Estado:** abierto
+  **Decidido por:** solucionador
+  **Revisión completa:** no
+  **Mirar:** sin revisión completa
+  **Estado:** resuelto
+
+## Sin resolver
+
+Ninguno.
