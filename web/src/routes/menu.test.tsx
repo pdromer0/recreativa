@@ -233,7 +233,14 @@ describe("encima del menú", () => {
     montarWeb({ catalogo: CATALOGO_DE_PRUEBA });
     await usuario.keyboard("?");
     const foco = document.activeElement;
-    for (const tecla of ["{ArrowDown}", "{ArrowUp}", "{Enter}", "{Tab}", "{Shift>}{Tab}{/Shift}"]) {
+    for (const tecla of [
+      "{ArrowDown}",
+      "{ArrowUp}",
+      "{Enter}",
+      "{Tab}",
+      "{Shift>}{Tab}{/Shift}",
+      " ",
+    ]) {
       await usuario.keyboard(tecla);
       expect(ayudaAbierta(), tecla).toBe(true);
       expect(senalada(), tecla).toBe(JUEGOS[0]);
@@ -243,6 +250,33 @@ describe("encima del menú", () => {
     act(() => ponerVentana(1024, 539));
     expect(avisoVentana()).toBe(true);
     expect(ayudaAbierta()).toBe(true);
+  });
+
+  test.each([
+    ["la ayuda", true],
+    ["el aviso de ventana pequeña", false],
+  ])("con %s encima, un clic en una opción no la elige", async (_encima, conAyuda) => {
+    const usuario = userEvent.setup();
+    montarWeb({ catalogo: CATALOGO_DE_PRUEBA });
+    if (conAyuda) {
+      await usuario.keyboard("?");
+    } else {
+      act(() => ponerVentana(600, 500));
+    }
+    // Como el clic que algunos navegadores sacan de Espacio al soltarla, sobre el botón con foco.
+    act(() => opciones()[0]?.click());
+    expect(ruta()).toBe("/");
+  });
+
+  test("las teclas con Ctrl, Alt o Meta son del navegador, no del menú", async () => {
+    const usuario = userEvent.setup();
+    montarWeb({ catalogo: CATALOGO_DE_PRUEBA });
+    for (const modificador of ["Control", "Alt", "Meta"]) {
+      await usuario.keyboard(`{${modificador}>}{ArrowDown}?{/${modificador}}`);
+      expect(senalada(), modificador).toBe(JUEGOS[0]);
+      expect(ayudaAbierta(), modificador).toBe(false);
+      expect(ruta(), modificador).toBe("/");
+    }
   });
 
   test.each([
@@ -341,6 +375,22 @@ describe("aviso del arranque", () => {
     expect(estado).toBe(esperado);
     expect(screen.getByRole("status").textContent).toBe(TEXTO[esperado]);
   }
+
+  test("sin respuesta a los 5 s, la petición falla y pasa a Sin servidor; antes, sigue en Cargando", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      const api = ponerDobleDeApi();
+      const almacen = crearAlmacenAviso(leerAvisoDelArranque);
+      montarWeb({ catalogo: CATALOGO_DE_PRUEBA, almacen });
+      await act(() => vi.advanceTimersByTimeAsync(4999));
+      comprobar(almacen.estado().tipo, "cargando");
+      await act(() => vi.advanceTimersByTimeAsync(1));
+      comprobar(almacen.estado().tipo, "sin-servidor");
+      expect(api.peticiones()).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 
   /** Lo que debe pasar en cada fila con cada evento: el estado al que lleva y si pide otra vez. */
   const FILAS: readonly [

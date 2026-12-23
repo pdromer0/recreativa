@@ -26,11 +26,20 @@ export function ponerDobleDeApi(): DobleDeApi {
   const doble = (entrada: RequestInfo | URL, opciones?: RequestInit) => {
     hechas += 1;
     return new Promise<Response>((responder, fallar) => {
-      pendientes.push({
+      const pendiente = {
         url: String(entrada),
         metodo: opciones?.method ?? "GET",
         responder,
         fallar,
+      };
+      pendientes.push(pendiente);
+      // Como `fetch`: si la señal se aborta, la petición falla y ya no se puede responder.
+      opciones?.signal?.addEventListener("abort", () => {
+        const indice = pendientes.indexOf(pendiente);
+        if (indice >= 0) {
+          pendientes.splice(indice, 1);
+        }
+        fallar(new DOMException("La petición se ha abortado", "AbortError"));
       });
     });
   };

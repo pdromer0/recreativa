@@ -67,14 +67,25 @@ decisiones:
     por_que_no_escalo: "Es lo más prudente: avisa de que los récords pueden no guardarse en vez de callarlo."
 
   - id: T-01-D7
-    decision: "La petición del menú no tiene tiempo máximo; el cliente completo de T-05, con sus 5 s, puede sustituirla."
-    motivo: "La spec pone 5 s a la ventana de fin y a «Récords», no al menú; mientras no llega la respuesta, el menú funciona y no enseña nada."
+    decision: "La petición del menú se da por fallida a los 5 s (pasa a Sin servidor), como las de la ventana de fin y «Récords»; el cliente completo de T-05 puede sustituirla."
+    motivo: "La revisión propia vio que, sin tiempo máximo, un servidor que no contesta deja el menú en Cargando para siempre: la tabla no vuelve a pedir en Cargando y el aviso «No se puede hablar con el servidor» no saldría nunca. Era la primera versión del plan."
     alternativas:
-      - "5 s también en el menú."
+      - "Sin tiempo máximo (la primera versión)."
+      - "Volver a pedir al abrir el menú si la petición pendiente es vieja."
     impacto: bajo
     reversibilidad: reversible
     decidido_por: agente
-    por_que_no_escalo: "No se inventa un comportamiento que la spec no pide; T-05 puede unificarlo."
+    por_que_no_escalo: "Un tiempo agotado es «falla la petición» de la tabla, y 5 s es el valor que la spec ya usa para las demás peticiones de la web."
+
+  - id: T-01-D14
+    decision: "El menú no atiende las teclas con Ctrl, Alt o Meta, no elige con un Enter de autorrepetición y un clic en una opción no elige con la ayuda o el aviso de ventana pequeña encima."
+    motivo: "Revisión propia: con Ctrl+↓ o Alt+Enter el menú hacía su acción y se quedaba el atajo del navegador; una repetición de Enter no debe elegir otra vez; y algunos navegadores pulsan el botón con foco al soltar Espacio aunque el keydown se haya cancelado."
+    alternativas:
+      - "Atender también las teclas con modificador."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Solo quita efectos que la spec no pide; Ctrl+Enter sobre un botón sigue pulsándolo, que es lo que hace el navegador."
 
   - id: T-01-D8
     decision: "Los botones del mueble se encienden desde la página por useMueble().ponerBotones; en T-01 no los enciende nadie. useMueble().lienzo da el lienzo a la página de juego."

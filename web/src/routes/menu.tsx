@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 import { textoDelAviso, useAlmacenAviso, useEstadoAviso } from "../aviso";
 import { Ayuda } from "../ayuda";
 import { type JuegoDelCatalogo, useCatalogo } from "../catalogo";
+import { esVentanaPequena } from "../ventana";
 
 export const TEXTO_RECORDS = "Récords";
 
@@ -57,6 +58,10 @@ export default function Menu() {
   useEffect(() => {
     const pulsar = (evento: KeyboardEvent) => {
       const { opciones, senalada, ayuda, elegir, senalar } = actual.current;
+      // Con Ctrl, Alt o Meta es un atajo del navegador, no una tecla del menú.
+      if (evento.ctrlKey || evento.altKey || evento.metaKey) {
+        return;
+      }
       if (ayuda) {
         if (evento.key === "?" || evento.key === "Escape") {
           evento.preventDefault();
@@ -78,7 +83,8 @@ export default function Menu() {
           break;
         case "Enter":
           evento.preventDefault();
-          if (opcion) {
+          // Mantener Enter elige una sola vez: la autorrepetición no cuenta.
+          if (opcion && !evento.repeat) {
             elegir(opcion);
           }
           break;
@@ -107,7 +113,13 @@ export default function Menu() {
               }}
               aria-current={indice === senalada ? "true" : undefined}
               onFocus={() => setSenalada(indice)}
-              onClick={() => elegir(opcion)}
+              onClick={() => {
+                // Con la ayuda o el aviso encima no se elige nada, tampoco con un clic que el
+                // navegador saque de una tecla (Espacio sobre el botón, al soltarla).
+                if (!actual.current.ayuda && !esVentanaPequena(innerWidth, innerHeight)) {
+                  elegir(opcion);
+                }
+              }}
             >
               {opcion.tipo === "juego" ? opcion.juego.nombre : TEXTO_RECORDS}
             </button>
