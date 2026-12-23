@@ -32,6 +32,8 @@ test("el menú enseña los juegos del catálogo real y cada uno abre su partida"
   }
 
   // Cada juego del catálogo: Enter abre su partida en marcha, P la pausa y Esc y S vuelven al menú.
+  // Hasta Víbora (T-07) el catálogo real está vacío y no hay ninguno: la página de juego se prueba
+  // con el juego de prueba en el test `motor`, sin navegador.
   for (const [indice, juego] of CATALOGO.entries()) {
     await page.goto("/");
     await expect(opciones.first()).toBeFocused();

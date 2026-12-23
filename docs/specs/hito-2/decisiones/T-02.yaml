@@ -84,7 +84,7 @@ decisiones:
     por_que_no_escalo: "Poner al día no se ve salvo por el fin, y hacerlo de más podría terminar la partida con una tecla que no es suya."
 
   - id: T-02-D9
-    decision: "Las flechas mantenidas son las físicas (keydown sin keyup) con la partida en marcha, en el orden en que se pulsaron; se pasan al juego cuando cambian, tras poner al día y antes de la acción de la tecla. Detener las vacía (se pasa la lista vacía); terminar no le pasa nada más al juego."
+    decision: "Las flechas mantenidas son las físicas (keydown sin keyup) con la partida en marcha, en el orden en que se pulsaron, salvo la que sustituye una tecla propia (en Derrumbe, ↑ gira: no es una dirección); se pasan al juego cuando cambian, tras poner al día y antes de la acción de la tecla. Detener las vacía (se pasa la lista vacía); terminar no le pasa nada más al juego."
     motivo: "hito-2.md («Flechas mantenidas»); «Terminada: el juego no recibe nada más»."
     alternativas:
       - "Pasarlas en cada fotograma."
@@ -144,8 +144,8 @@ decisiones:
     por_que_no_escalo: "Lo pide el criterio con ese nombre, y T-07 añade el suyo al mismo fichero; tarda menos de un segundo."
 
   - id: T-02-D15
-    decision: "El test capas (web/src/capas.test.ts) solo admite en web/src/reglas/ importaciones de la propia carpeta (y vitest en sus tests), ningún fichero .tsx o .jsx (el JSX importa React sin decirlo) y ningún objeto global del navegador fuera de comentarios y textos: los del criterio y además sessionStorage, indexedDB, location, history, fetch, XMLHttpRequest, los nodos de Web Audio, Audio, globalThis y self. Lo lee con un analizador propio de comentarios, textos y plantillas, sin el API del compilador."
-    motivo: "«De qué depende: de nada más que TypeScript» (diseno.md). globalThis y self son la forma de llegar a window sin nombrarla. El analizador propio no depende de la versión de TypeScript y se prueba con ejemplos en el mismo test."
+    decision: "El test capas (web/src/capas.test.ts) solo admite en web/src/reglas/ importaciones de la propia carpeta (y vitest en sus tests), ningún fichero .tsx o .jsx (el JSX importa React sin decirlo) y ningún objeto global del navegador fuera de comentarios y textos: los del criterio y además sessionStorage, indexedDB, location, history, fetch, XMLHttpRequest, los nodos de Web Audio, Audio, globalThis y self, y los del reloj y el azar (performance, Date, crypto, setTimeout, setInterval y Math.random). Lo lee con un analizador propio de comentarios, textos y plantillas, sin el API del compilador."
+    motivo: "«De qué depende: de nada más que TypeScript» (diseno.md), y las reglas no leen el reloj ni usan el azar por su cuenta («Arquitectura»); la revisión propia vio que el comentario de reglas/juego.ts lo atribuía al test sin que lo comprobara. globalThis y self son la forma de llegar a window sin nombrarla. El analizador propio no depende de la versión de TypeScript y se prueba con ejemplos en el mismo test."
     alternativas:
       - "Prohibir solo los paquetes react, react-dom y react-router."
       - "Buscar los nombres con una expresión regular sobre el texto entero, con comentarios."

@@ -11,9 +11,10 @@ import { describe, expect, test } from "vitest";
 const CARPETA = join(dirname(fileURLToPath(import.meta.url)), "reglas");
 
 /**
- * Los objetos globales del navegador que las reglas no pueden usar: los de la ventana y el
- * documento, el almacenamiento, los fotogramas, la red y Web Audio, y los nombres con los que se
- * llega a ellos (`globalThis`, `self`).
+ * Los objetos globales que las reglas no pueden usar: los del navegador (la ventana y el documento,
+ * el almacenamiento, los fotogramas, la red y Web Audio, y `globalThis` y `self`, con los que se
+ * llega a ellos) y los del reloj y el azar, porque las reglas reciben el tiempo y la semilla
+ * («Arquitectura» de docs/diseno.md).
  */
 const GLOBALES = [
   "window",
@@ -37,9 +38,17 @@ const GLOBALES = [
   "Audio",
   "globalThis",
   "self",
+  "performance",
+  "Date",
+  "crypto",
+  "setTimeout",
+  "setInterval",
 ];
 
-const PATRON_GLOBAL = new RegExp(`(?<![\\w$.])(${GLOBALES.join("|")})(?![\\w$])`, "g");
+const PATRON_GLOBAL = new RegExp(
+  `(?<![\\w$.])(${GLOBALES.join("|")}|Math\\s*\\.\\s*random)(?![\\w$])`,
+  "g",
+);
 
 /** Las formas de importar algo: `import … from`, `export … from`, `import()` y `require()`. */
 const IMPORTACIONES = [
@@ -233,6 +242,11 @@ describe("la comprobación de capas", () => {
     ["const audio = new AudioContext();", "usa «AudioContext»"],
     ["const ruido = new OscillatorNode(c);", "usa «OscillatorNode»"],
     ["const w = globalThis.window;", "usa «globalThis»"],
+    ["const azar = Math.random();", "usa «Math.random»"],
+    ["const ahora = performance.now();", "usa «performance»"],
+    ["const hoy = Date.now();", "usa «Date»"],
+    ["const semilla = crypto.getRandomValues(a);", "usa «crypto»"],
+    ["setTimeout(paso, 100);", "usa «setTimeout»"],
     // biome-ignore lint/suspicious/noTemplateCurlyInString: es código de ejemplo con una plantilla.
     ["const plantilla = `${window.innerWidth} px`;", "usa «window»"],
     // biome-ignore lint/suspicious/noTemplateCurlyInString: es código de ejemplo con una plantilla.
@@ -255,6 +269,7 @@ describe("la comprobación de capas", () => {
     "const plantilla = `navigator ${1 + 2} localStorage`;",
     "const ventana = { ancho: 320 }; ventana.ancho += 1;",
     "estado.window = 3; const documento = estado.document;",
+    "const suelo = Math.floor(x / 8); const fecha = estado.Date;",
     'import type { Juego } from "../juego";',
     'import { avanzar } from "./paso";',
     'export * from "./tablero";',

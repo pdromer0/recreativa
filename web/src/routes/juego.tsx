@@ -142,7 +142,7 @@ function Partida({ entrada }: { entrada: JuegoDelCatalogo }) {
     const recuperarFoco = () => motor.recuperarFoco();
     const cambiarVisibilidad = () => {
       if (document.visibilityState === "hidden") {
-        motor.perderFoco();
+        perderFoco();
       } else {
         motor.recuperarFoco();
       }

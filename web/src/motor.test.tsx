@@ -5,7 +5,12 @@ import { CATALOGO } from "./catalogo";
 import { crearSemillas } from "./motor";
 import { CATALOGO_DE_PRUEBA } from "./pruebas/catalogo";
 import { crearContextoFalso, crearEntornoManual, type EntornoManual } from "./pruebas/entorno";
-import { COLOR_DEL_JUEGO, JUEGOS_CREADOS, type JuegoDePrueba } from "./pruebas/juego";
+import {
+  COLOR_DEL_JUEGO,
+  crearJuegoDePrueba,
+  JUEGOS_CREADOS,
+  type JuegoDePrueba,
+} from "./pruebas/juego";
 import { type Montada, montarWeb, ponerVentana } from "./pruebas/montar";
 import type { Juego } from "./reglas/juego";
 import {
@@ -724,6 +729,25 @@ describe("flechas mantenidas y autorrepetición", () => {
     expect(juego().mantenidasRecibidas.at(-1)).toEqual(["abajo"]);
   });
 
+  test("una flecha sustituida por una tecla propia no cuenta como mantenida", () => {
+    const [, dos] = CATALOGO_DE_PRUEBA;
+    if (!dos) {
+      throw new Error("Falta el segundo juego de prueba");
+    }
+    // Como prueba-dos (↑ gira), pero pidiendo las flechas mantenidas.
+    const tres = {
+      ...dos,
+      id: "prueba-tres",
+      crear: crearJuegoDePrueba({ mantenidas: true, raton: false }),
+    };
+    entorno = crearEntornoManual({ semilla: SEMILLA });
+    web = montarWeb({ catalogo: [tres], ruta: "/juego/prueba-tres", entorno });
+    pulsar("ArrowUp");
+    pulsar("ArrowLeft");
+    expect(juego().acciones).toEqual(["girar", "izquierda"]);
+    expect(juego().mantenidasRecibidas).toEqual([["izquierda"]]);
+  });
+
   test("al juego que no las pide no se le pasan", () => {
     abrir("prueba-dos");
     expect(juego().mantener).toBeUndefined();
@@ -919,6 +943,11 @@ describe("página de juego", () => {
     pulsar("p");
     expect(botones()).toEqual([false, false, true]);
     evento("blur");
+    expect(botones()).toEqual([false, false, false]);
+    // Ocultar la pestaña también los apaga: el keyup de lo que se mantenía no llegará.
+    pulsar(" ");
+    expect(botones()).toEqual([false, true, false]);
+    cambiarVisibilidad("hidden");
     expect(botones()).toEqual([false, false, false]);
   });
 

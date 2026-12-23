@@ -195,7 +195,8 @@ export function crearMotor(opciones: OpcionesMotor): Motor {
     }
     switch (tecla.tipo) {
       case "juego":
-        if (tecla.flecha) {
+        // Una flecha que sustituye una tecla propia (en Derrumbe, ↑ gira) no es una dirección.
+        if (tecla.flecha && tecla.accion === tecla.flecha) {
           ponerMantenidas([...mantenidas.filter((otra) => otra !== tecla.flecha), tecla.flecha]);
         }
         juego.accion(tecla.accion);
