@@ -15,6 +15,8 @@ tareas:
       - "../diseno.md#aspecto"
       - "../diseno.md#web--páginas-y-mueble"
       - "../diseno.md#contrato-de-la-api"
+      - "hito-2.md#v1-r-16-respuesta-de-pedro"
+      - "hito-2.md#v1-r-31-respuesta-de-pedro"
     criterios_aceptacion:
       - "Con la ventana a 1280 × 720 y a 800 × 600, la capa del juego queda entera dentro del hueco de la pantalla del mueble (20,1 %–79,7 % del ancho y 28,4 %–74,0 % del alto, con 1 px de tolerancia), su proporción es 4:3 (±1 %) y el mueble cabe entero en la ventana (test de navegador `mueble`)."
       - "El lienzo mide 320 × 240 internos, se pinta sin suavizado y se escala con `image-rendering: pixelated`; a 640 × 540, la capa del juego mide al menos 320 × 240 píxeles de CSS (test de navegador `mueble`)."
@@ -36,6 +38,7 @@ tareas:
       - "hito-2.md#estados-de-la-partida"
       - "../diseno.md#web--reglas-de-los-juegos"
       - "../diseno.md#web--motor-de-partida"
+      - "hito-2.md#v1-r-26-respuesta-de-pedro"
     criterios_aceptacion:
       - "La interfaz común de las reglas está escrita y un juego de prueba la cumple (`npm run typecheck` pasa); `/juego/NOMBRE` abre la partida de ese juego del catálogo con una semilla, y con el reloj manual movido 0,3 s y un fotograma provocado, el juego recibe 0,3 s; el juego de prueba solo existe en los tests, y el menú de la web construida enseña exactamente los juegos del catálogo real y «Récords» (test `motor` y test de navegador `partida`)."
       - "Cada fila de la tabla de hito-2.md#estados-de-la-partida, con el juego de prueba y el reloj manual, da lo que dice («Qué hace» y «Lleva a») (test `motor` parametrizado por fila)."
@@ -55,6 +58,8 @@ tareas:
       - "hito-2.md#back"
       - "../diseno.md#contrato-de-la-api"
       - "../diseno.md#back--servidor-y-almacén-de-récords"
+      - "hito-2.md#v1-r-08-respuesta-de-pedro"
+      - "hito-2.md#v1-r-24-respuesta-de-pedro"
     criterios_aceptacion:
       - "`uv run recreativa-web` arranca en `127.0.0.1` y el puerto 8765, o el de `RECREATIVA_PUERTO`; sin la web construida o con el puerto ocupado sale con código 1 y un mensaje en español que dice qué pasa y qué hacer (tests en `tests/servidor/test_servidor.py`)."
       - "Con `RECREATIVA_WEB` en una carpeta de prueba, un `GET` de un fichero que existe lo devuelve, y `GET` de `/`, `/juego/serpiente`, `/records` y `/otra/cosa` devuelve el `index.html` con `200` y tipo HTML (test)."
@@ -95,6 +100,7 @@ tareas:
       - "hito-2.md#fin-de-partida-y-récords"
       - "hito-2.md#estados-de-la-partida"
       - "../diseno.md#contrato-de-la-api"
+      - "hito-2.md#v1-r-26-respuesta-de-pedro"
     criterios_aceptacion:
       - "El cliente de la API pide y lee lo del contrato y da por fallida una petición a los 5 s; sus tests usan solo los ejemplos de `contrato/` (test `cliente`)."
       - "Al terminar, la ventana de fin dice «Partida ganada» o «Fin de la partida» y la marca con su formato, o «Sin marca»; nace en Guardando si la marca es 1 o más y en Sin puesto si no (test `fin` con el juego de prueba)."
@@ -125,6 +131,7 @@ tareas:
       - "hito-2.md#estados-de-la-partida"
       - "hito-1.md#decisiones-de-pedro"
       - "../diseno.md#contrato-de-la-api"
+      - "hito-2.md#v1-r-26-respuesta-de-pedro"
     criterios_aceptacion:
       - "Cada criterio de reglas de T-05 de `hito-1.tareas.yaml` (tablero, salida, avance cada 0,125 s, comida con la semilla, comer, choques, flechas pendientes, tablero lleno y nada tras terminar) tiene su test en Vitest y pasa (tests `vibora`)."
       - "El catálogo de la web incluye `serpiente`, «Víbora», mayor es mejor, sin teclas propias y sin botones del mueble, después de los juegos que ya había (test que sale del catálogo)."
@@ -160,6 +167,7 @@ tareas:
       - "hito-2.md#desminado"
       - "hito-2.md#estados-de-la-partida"
       - "hito-1.md#decisiones-de-pedro"
+      - "hito-2.md#v1-r-26-respuesta-de-pedro"
     criterios_aceptacion:
       - "Cada criterio de reglas de T-06 de `hito-1.tareas.yaml` (tablero y cursor, minas en el primer descubrimiento con la semilla, cascada, banderas, marcador, cronómetro, bandera antes de empezar, ganar, perder, tablero al acabar y nada tras terminar) tiene su test en Vitest y pasa (tests `desminado`)."
       - "El catálogo incluye `buscaminas`, «Desminado», menor es mejor, `Espacio` descubre y `M` marca (botón rojo y amarillo); la ayuda dice también el clic izquierdo y el derecho (test)."
@@ -227,6 +235,7 @@ tareas:
       - "hito-2.md#juegos"
       - "hito-2.md#marcianos"
       - "hito-2.md#partida"
+      - "hito-2.md#v1-r-05-respuesta-de-pedro"
     criterios_aceptacion:
       - "El catálogo incluye `marcianos`, «Marcianos», mayor es mejor, `Espacio` dispara (botón rojo) y pide las flechas mantenidas; `↑` y `↓` no hacen nada (test `marcianos`)."
       - "Pasos fijos de 1/120 s: con la misma semilla y las mismas teclas, `avanzar(1)` deja el mismo estado que 120 de 1/120 s y que una mezcla de pasos que sumen 1 s (test)."
@@ -246,6 +255,7 @@ tareas:
     especificacion:
       - "hito-2.md#paradas"
       - "hito-2.md#marcianos"
+      - "hito-2.md#v1-r-05-respuesta-de-pedro"
     criterios_aceptacion:
       - "Pedro juega a Marcianos en su navegador contra el servidor real, moviéndose con las flechas mantenidas, y lo ve como sus imágenes."
       - "Pedro comprueba que responde bien a los controles."
@@ -262,6 +272,8 @@ tareas:
       - "hito-2.md#sonido"
       - "../diseno.md#web--sonido"
       - "../producto.md#casos-de-uso"
+      - "hito-2.md#v1-r-14-respuesta-de-pedro"
+      - "hito-2.md#v1-r-23-respuesta-de-pedro"
     criterios_aceptacion:
       - "Cada suceso de hito-2.md#sonido lanza su efecto en el mismo fotograma, comprobado con un doble de Web Audio que apunta qué se toca (test `sonido` parametrizado por suceso)."
       - "La ventana de fin toca «nuevo récord» al pasar a Con puesto y «fin de partida» al abrirse (test `sonido`)."

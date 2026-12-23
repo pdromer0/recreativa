@@ -428,6 +428,54 @@ Respuestas de Pedro al especificar el hito (2026-12-23). Las de las fases 2 a 6 
 - **`V` y CU-10 entran con T-15:** antes no se anuncia un sonido que todavía no existe; ni la tecla
   ni su línea en la ayuda.
 
+### V1-R-05, respuesta de Pedro
+
+2026-12-23. Sobre `docs/specs/hito-2.md` § Marcianos. Elige la opción a) Empieza hacia la derecha; los centros de los enemigos van en x = 88 + 24 × columna (columnas 0 a 6) y el borde de arriba de cada fila en y = 32 + 20 × fila
+
+### V1-R-08, respuesta de Pedro
+
+2026-12-23. Sobre `docs/specs/hito-2.tareas.yaml` § T-03. Elige la opción a) T-03 pasa a crítica, con el motivo «Decide quién puede llamar al servidor local: un fallo deja que otra web escriba marcas o lea los ficheros»
+
+### V1-R-24, respuesta de Pedro
+
+2026-12-23. Sobre `docs/specs/hito-2.tareas.yaml` § T-03. Elige la opción a) En docs/specs/hito-2.tareas.yaml, T-03 lleva `critica: true` y `motivo_critica: "Hace las comprobaciones de origen que impiden que otra web meta marcas falsas en los récords («Riesgos» de diseno.md)."`
+
+### V1-R-13, respuesta de Pedro
+
+2026-12-23. Sobre `docs/producto.md` § Criterios de éxito. Su respuesta: como a), pero el sonido lo juzgo en T-15, antes de fusionarla (V1-R-14), y lo confirmo al validar el hito. Las cuatro paradas juzgan aspecto, controles y gusto. No hay parada de sonido nueva.
+
+### V1-R-32, respuesta de Pedro
+
+2026-12-23. Sobre `docs/producto.md` § Criterios de éxito. Su respuesta: como a), pero el sonido lo juzgo en T-15, antes de fusionarla (V1-R-14), y lo confirmo al validar el hito. Las cuatro paradas juzgan aspecto, controles y gusto. No hay parada de sonido nueva.
+
+### V1-R-14, respuesta de Pedro
+
+2026-12-23. Sobre `docs/specs/hito-2.tareas.yaml` § T-15. Elige la opción a) Añadir a T-15: «Pedro escucha cada efecto en su navegador y le suenan bien; si pide cambios, van en el PR de T-15 antes de fusionarlo»
+
+### V1-R-15, respuesta de Pedro
+
+2026-12-23. Sobre `docs/diseno.md` § Aspecto. Elige la opción a) El fondo cubre solo la capa 4:3 y las bandas laterales son negras. Se corrige en C18 «El fondo del juego cubre el hueco entero» por «El fondo del juego cubre la capa del juego entera»
+
+### V1-R-16, respuesta de Pedro
+
+2026-12-23. Sobre `docs/specs/hito-2.md` § Base de la web. Elige la opción a) Bandas negras y fondo solo en la capa 4:3; se ajusta C18 «Aspecto» para que diga lo mismo que hito-2.md
+
+### V1-R-33, respuesta de Pedro
+
+2026-12-23. Sobre `docs/diseno.md` § Aspecto. Elige la opción a) Bandas negras y fondo solo en la capa del juego. En C18 (cambios-hito-2.md), «El fondo del juego cubre el hueco entero» pasa a «El fondo del juego cubre la capa del juego entera; las bandas, negras»
+
+### V1-R-23, respuesta de Pedro
+
+2026-12-23. Sobre `docs/specs/hito-2.tareas.yaml` § T-15. Elige la opción a) Simplificación: manda la tabla de «Sonido» y el criterio la cita en vez de repetirla. En docs/specs/hito-2.tareas.yaml, el cuarto criterio de T-15 pasa a decir "Antes de la primera tecla o clic sin el aviso de ventana pequeña no se toca nada ni hay errores en la consola; con ella, el sonido arranca, como dice la tabla de hito-2.md#sonido (test `sonido` y test de navegador)". En docs/specs/hito-2.md, «Sonido», la viñeta «Antes de un gesto» pasa a decir "hasta la primera tecla o clic sin el aviso de ventana pequeña, no suena nada y no hay ningún error en la consola (con el aviso no responde ninguna tecla, así que ese gesto no cuenta)".
+
+### V1-R-26, respuesta de Pedro
+
+2026-12-23. Sobre `docs/specs/hito-2.md` § Estados de la partida. Elige la opción a) En «Estados de la partida» de hito-2.md, filas nuevas: con la confirmación abierta sobre la partida, perder el foco, ocultarse la pestaña o encoger meten la pausa debajo de la confirmación, y «N» o «Esc» llevan a la pausa. Se comprueba en el test `motor` de T-02
+
+### V1-R-31, respuesta de Pedro
+
+2026-12-23. Sobre `docs/specs/hito-2.tareas.yaml` § T-01. Elige la opción a) En docs/specs/hito-2.md, «Base de la web», tras «Ventana pequeña» y antes de «Rutas», una tabla de lo que hay encima del menú (Menú, Ayuda y Ventana pequeña × teclas, encoger y agrandar, sin celdas vacías; abrir el menú con la ventana ya pequeña empieza en Ventana pequeña; agrandar retira solo el aviso y deja lo que había debajo), independiente de la del aviso del arranque. En T-01, al final del criterio de `?`, "; cada fila de la tabla de lo que hay encima del menú da lo que dice, incluidos abrir el menú con la ventana ya pequeña y encoger y agrandar con la ayuda abierta, que la deja abierta"
+
 ## Validación funcional
 
 - ✅ El front tiene formato y lint de Biome — `npm run lint`
