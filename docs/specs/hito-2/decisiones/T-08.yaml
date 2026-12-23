@@ -1,0 +1,40 @@
+tarea: T-08
+decisiones:
+  - id: T-08-D1
+    decision: "En `_comprobar` (bd.py), un `UnicodeDecodeError` al leer con SQLite cuenta como base dañada (`_Danada`): se aparta, se avisa y se sigue. La cláusula envuelve solo la lectura (`_leer`); no hay `except` general."
+    motivo: "Con un byte que no es UTF-8 en el texto del esquema, SQLite da un mensaje de error con ese byte y `sqlite3` lanza `UnicodeDecodeError`, que no es un `sqlite3.Error`; sin recogerla, `recreativa-web` acababa con una traza en vez de cumplir el criterio 5 de T-04 y «Datos» de diseno.md."
+    alternativas:
+      - "Contarla como base ilegible (Sin escribir): no apartaría la base dañada y no arrancaría con récords vacíos."
+      - "Un `except Exception` alrededor de la comprobación (esconde fallos que no son de la base)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: pedro
+
+  - id: T-08-D2
+    decision: "`Almacen.guardar` recoge también `UnicodeDecodeError` en el `except` que ya convierte los fallos de escritura en `NoGuardado`, con «No se ha podido guardar la marca»."
+    motivo: "Si la base se estropea con el servidor en marcha, el `INSERT` falla con el mismo `UnicodeDecodeError` (156 de las 193 posiciones del texto del esquema) y la excepción salía por la API en vez de ser un guardado fallido como cualquier otro."
+    alternativas:
+      - "Dejarlo como estaba: sin el arreglo, la API de récords devolvería un error interno."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: pedro
+
+  - id: T-08-D3
+    decision: "Los dos tests recorren las 193 posiciones del texto del esquema (cada una en su carpeta de `tmp_path`, con un `0x92`), recogen lo que falla en una lista con la posición y afirman que está vacía. El de `abrir` afirma siempre que la base se aparta y que la copia es igual byte a byte."
+    motivo: "El fallo depende de la posición (156 de 193), así que una sola no lo asegura; afirmar siempre «apartada» evita que el test pase en vacío por caer en Sin escribir."
+    alternativas:
+      - "Un test parametrizado por posición (193 casos por test, mucho ruido)."
+      - "Comprobar solo una posición o unas cuantas."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es la forma de los tests y no cambia lo que hace el servidor."
+
+  - id: T-08-D4
+    decision: "Se quitan las paradas intermedias: T-11 depende de T-09 y T-13 de T-11, y T-14 pasa a ser «Parada: Desminado, Derrumbe y Marcianos». Queda la parada de Víbora (T-08, ya juzgada) y la final (T-14). T-10 y T-12 no se tocan en el fichero de tareas; Pedro cierra sus issues como no planificados y publica tras fusionar."
+    motivo: "Que el modo automático no se pare entre juegos."
+    alternativas:
+      - "Mantener las cuatro paradas (el modo automático se detiene tras cada juego)."
+    impacto: alto
+    reversibilidad: reversible
+    decidido_por: pedro

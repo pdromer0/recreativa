@@ -15,9 +15,9 @@ Antes de la primera tarea, un PR de Pedro del hito 0 deja instalado todo lo de �
 `../diseno.md` (dependencias de npm y PyPI, la plantilla `typescript-node`, la configuración de React
 Router en modo SPA, la fuente y las imágenes). Ninguna tarea añade dependencias.
 
-Se construye en este orden, con una **parada** de Pedro tras cada juego: base (mueble, menú y
-partida), back y récords, fin de partida → Víbora → parada → Desminado → parada → Derrumbe → parada →
-Marcianos → parada → sonido → recorrido completo.
+Se construye en este orden, con una **parada** de Pedro tras Víbora y otra al final de los juegos:
+base (mueble, menú y partida), back y récords, fin de partida → Víbora → parada → Desminado →
+Derrumbe → Marcianos → parada → sonido → recorrido completo.
 
 ## Base de la web
 
@@ -400,13 +400,14 @@ T-15, con `modo: manual` en la nube de Claude Code («Web · Sonido» de `../dis
 
 ## Paradas
 
-Una tras cada juego (T-08, T-10, T-12 y T-14), con `modo: manual`. **Las juzga Pedro, no un agente,
-y es a propósito.** Ninguna otra tarea arranca con una parada abierta: todas las posteriores dependen
-de ella.
+Dos, con `modo: manual`: una tras Víbora (T-08) y una al final de los juegos (T-14), que juzga
+Desminado, Derrumbe y Marcianos juntos. **Las juzga Pedro, no un agente, y es a propósito.** Ninguna
+otra tarea arranca con una parada abierta: las posteriores dependen de ella. No hay paradas tras
+Desminado ni tras Derrumbe: T-10 y T-12 no se planifican (ver «Decisiones de Pedro»).
 
 - **Qué hace Pedro:** en su equipo, `npm run build` y `uv run recreativa-web`, y en el navegador de
-  Windows, `http://localhost:8765`. Juega al juego de la parada (y vuelve a mirar los anteriores si
-  quiere).
+  Windows, `http://localhost:8765`. Juega a los juegos de la parada (y vuelve a mirar los anteriores si
+  quiere): Víbora en T-08; Desminado, Derrumbe y Marcianos en T-14.
 - **Qué juzga:** que se ve como sus imágenes (`docs/diseno/referencias/`), que responde bien a los
   controles y que se juega con gusto. El sonido no: llega después, con T-15 (ver «Sonido»).
 - **Cómo se cierra:** si le gusta, cierra el issue a mano. Si pide cambios, se hacen en un PR de
@@ -454,6 +455,11 @@ T-16, al final: lo que comprueba el hito de punta a punta.
 Respuestas de Pedro al especificar el hito (2026-12-23). Las de las fases 2 a 6 ya están en
 `../producto.md` y `../diseno.md` (por `cambios-hito-2.md`); se anotan para el revisor.
 
+- **Una sola parada para Desminado, Derrumbe y Marcianos (2026-12-23).** Se quitan las paradas tras
+  Desminado y tras Derrumbe: T-11 depende de T-09, T-13 de T-11 y T-14 juzga los tres juegos juntos.
+  Queda la parada de Víbora (T-08). Motivo: que el modo automático no se pare entre juegos. Matiza «las
+  cuatro paradas» de V1-R-13 y V1-R-32, que se conservan tal como se respondieron; T-10 y T-12 siguen en
+  `hito-2.tareas.yaml` sin dependientes, y Pedro cierra sus issues como no planificados.
 - **Bloque reabiertas, P1 · Back con Starlette y uvicorn** (ADR 0002).
 - **Bloque reabiertas, P2 · Marca que no se puede escribir:** se pierde, con el aviso «No se ha
   podido guardar la marca»; no hay marcas pendientes en memoria («Datos» de `../diseno.md`).
@@ -558,7 +564,7 @@ Respuestas de Pedro al especificar el hito (2026-12-23). Las de las fases 2 a 6 
 - ✅ API de récords según el contrato — `uv run --frozen pytest tests/servidor/test_api_records.py tests/servidor/test_contrato.py`
 - ✅ La terminal del hito 1 sigue pasando sus tests — `uv run --frozen pytest`
 - 👁 Pedro abre `http://localhost:8765` en el navegador de Windows con el servidor en WSL y está jugando en 3 teclas o menos.
-- 👁 Los cuatro juegos se ven como sus imágenes, responden bien y se juegan con gusto (las cuatro paradas cerradas).
+- 👁 Los cuatro juegos se ven como sus imágenes, responden bien y se juegan con gusto (las dos paradas, T-08 y T-14, cerradas).
 - 👁 Desminado se juega entero con ratón y con teclado.
 - 👁 Los sonidos suenan bien y `V` los quita y los devuelve, también al volver a abrir la web.
 - 👁 Consigue un récord, para el servidor, lo arranca otra vez y la marca sigue en «Récords».

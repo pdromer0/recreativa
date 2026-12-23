@@ -478,6 +478,46 @@ def test_una_base_danada_se_aparta_igual_byte_a_byte(ruta: Path, causa: str) -> 
     assert almacen.aviso == AVISO_COPIA
 
 
+def _con_un_byte_roto_en_el_esquema(contenido: bytes, posicion: int) -> bytes:
+    """El fichero con un byte que no es UTF-8 (`0x92`) en esa posición del texto
+    `CREATE TABLE marcas …`, que SQLite guarda tal cual dentro de la base."""
+    inicio = contenido.index(ESQUEMA.encode()) + posicion
+    return contenido[:inicio] + b"\x92" + contenido[inicio + 1 :]
+
+
+def test_un_byte_roto_en_el_esquema_se_aparta_en_cualquier_posicion(
+    tmp_path: Path,
+) -> None:
+    """Con el esquema ilegible SQLite da un mensaje de error con ese byte y Python lo
+    decodifica: sale `UnicodeDecodeError`, no `sqlite3.Error`. En unas posiciones pasa y
+    en otras no, así que se recorren todas."""
+    modelo = tmp_path / "modelo.sqlite3"
+    crear_base(modelo, [("serpiente", 5, FECHA)])
+    sana = modelo.read_bytes()
+    fallos: list[str] = []
+    for posicion in range(len(ESQUEMA)):
+        carpeta = tmp_path / f"p{posicion}"
+        carpeta.mkdir()
+        ruta = carpeta / "records.sqlite3"
+        rota = _con_un_byte_roto_en_el_esquema(sana, posicion)
+        assert rota != sana
+        ruta.write_bytes(rota)
+        try:
+            almacen = abrir(ruta)
+        except Exception as error:
+            fallos.append(f"posición {posicion}: escapa {error!r}")
+            continue
+        if almacen.aviso != AVISO_COPIA:
+            fallos.append(f"posición {posicion}: aviso {almacen.aviso!r}")
+        elif not vacias(almacen) or ruta.exists():
+            fallos.append(f"posición {posicion}: no queda sin base y sin marcas")
+        elif (carpeta / COPIA).read_bytes() != rota:
+            fallos.append(f"posición {posicion}: la copia no es igual byte a byte")
+        elif sorted(p.name for p in carpeta.iterdir()) != [COPIA]:
+            fallos.append(f"posición {posicion}: sobran ficheros en la carpeta")
+    assert fallos == []
+
+
 def test_una_base_sana_con_diez_por_juego_no_esta_danada(ruta: Path) -> None:
     crear_base(
         ruta,
@@ -700,6 +740,44 @@ def test_si_falla_el_borrado_tampoco_queda_la_nueva(ruta: Path) -> None:
     ejecutar(ruta, "DROP TRIGGER falla_al_borrar")
     assert almacen.guardar("bloques", 99) == 1
     assert len(filas(ruta)) == 10
+
+
+def test_un_byte_roto_en_el_esquema_con_el_servidor_en_marcha_da_no_guardado(
+    tmp_path: Path,
+) -> None:
+    """La base se estropea después de arrancar: el mensaje de error de SQLite lleva
+    bytes que no son UTF-8 (`UnicodeDecodeError`) y aun así es un guardado fallido."""
+    modelo = tmp_path / "modelo.sqlite3"
+    crear_base(modelo, [("serpiente", 5, FECHA)])
+    sana = modelo.read_bytes()
+    fallos: list[str] = []
+    for posicion in range(len(ESQUEMA)):
+        carpeta = tmp_path / f"p{posicion}"
+        carpeta.mkdir()
+        ruta = carpeta / "records.sqlite3"
+        ruta.write_bytes(sana)
+        almacen = abrir(ruta)
+        tablas = almacen.tablas()
+        rota = _con_un_byte_roto_en_el_esquema(sana, posicion)
+        ruta.write_bytes(rota)
+        try:
+            almacen.guardar("serpiente", 9)
+        except NoGuardado as fallo:
+            if fallo.mensaje != NO_GUARDADA:
+                fallos.append(f"posición {posicion}: mensaje {fallo.mensaje!r}")
+        except Exception as error:
+            fallos.append(f"posición {posicion}: escapa {error!r}")
+            continue
+        else:
+            fallos.append(f"posición {posicion}: se ha guardado")
+            continue
+        if ruta.read_bytes() != rota:
+            fallos.append(f"posición {posicion}: cambia el fichero")
+        elif almacen.tablas() != tablas:
+            fallos.append(f"posición {posicion}: cambian las tablas")
+        elif sorted(p.name for p in carpeta.iterdir()) != [ruta.name]:
+            fallos.append(f"posición {posicion}: sobran ficheros en la carpeta")
+    assert fallos == []
 
 
 def test_sin_base_si_falla_no_queda_fichero_y_se_vuelve_a_intentar(
