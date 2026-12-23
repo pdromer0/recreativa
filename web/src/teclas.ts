@@ -1,4 +1,5 @@
 import type { JuegoDelCatalogo } from "./catalogo";
+import type { Direccion } from "./reglas/juego";
 
 /** Una tecla con su nombre visible y su descripción en español. */
 export interface Tecla {
@@ -30,6 +31,14 @@ export type Flecha = (typeof FLECHAS)[number];
 export function esFlecha(tecla: string): tecla is Flecha {
   return (FLECHAS as readonly string[]).includes(tecla);
 }
+
+/** La dirección que pasa al juego cada flecha. */
+export const DIRECCION: Record<Flecha, Direccion> = {
+  ArrowLeft: "izquierda",
+  ArrowRight: "derecha",
+  ArrowUp: "arriba",
+  ArrowDown: "abajo",
+};
 
 /** Si un `KeyboardEvent.key` es esa tecla; las letras valen en minúscula y en mayúscula. */
 export function mismaTecla(clave: string, tecla: string): boolean {

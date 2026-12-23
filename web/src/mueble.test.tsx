@@ -19,6 +19,10 @@ function contextoFalso() {
     fillRect(x: number, y: number, ancho: number, alto: number) {
       this.pintados.push([x, y, ancho, alto, this.fillStyle]);
     },
+    // La página de juego borra el lienzo antes de dibujar y guarda su estado alrededor del dibujo.
+    clearRect() {},
+    save() {},
+    restore() {},
   };
 }
 

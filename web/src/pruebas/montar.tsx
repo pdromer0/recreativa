@@ -2,14 +2,16 @@ import { render } from "@testing-library/react";
 import { createMemoryRouter, Outlet, RouterProvider, useLocation } from "react-router";
 import { type AlmacenAviso, ContextoAviso, crearAlmacenAviso } from "../aviso";
 import { ContextoCatalogo, type JuegoDelCatalogo } from "../catalogo";
+import { ContextoEntorno, type EntornoDePartida } from "../entorno";
 import { Mueble } from "../mueble";
 import Desconocida from "../routes/desconocida";
 import Juego from "../routes/juego";
 import Menu from "../routes/menu";
 import Records from "../routes/records";
+import { crearEntornoManual } from "./entorno";
 
 // Monta la web como la raíz (el mueble con las rutas de routes.ts) en un router de memoria, con el
-// catálogo y el almacén del aviso que diga el test. Solo para los tests.
+// catálogo, el almacén del aviso y el entorno de la partida que diga el test. Solo para los tests.
 
 /** Enseña la ruta actual, para comprobar adónde lleva una tecla. */
 function Ruta() {
@@ -38,10 +40,13 @@ export function montarWeb({
   ruta = "/",
   catalogo,
   almacen = crearAlmacenAviso(() => new Promise(() => {})),
+  entorno = crearEntornoManual(),
 }: {
   ruta?: string;
   catalogo: readonly JuegoDelCatalogo[];
   almacen?: AlmacenAviso;
+  /** El reloj, los fotogramas y las semillas de la partida; por defecto, manuales. */
+  entorno?: EntornoDePartida;
 }): Montada {
   const router = createMemoryRouter(
     [
@@ -61,7 +66,9 @@ export function montarWeb({
   const { unmount } = render(
     <ContextoCatalogo.Provider value={catalogo}>
       <ContextoAviso.Provider value={almacen}>
-        <RouterProvider router={router} />
+        <ContextoEntorno.Provider value={entorno}>
+          <RouterProvider router={router} />
+        </ContextoEntorno.Provider>
       </ContextoAviso.Provider>
     </ContextoCatalogo.Provider>,
   );

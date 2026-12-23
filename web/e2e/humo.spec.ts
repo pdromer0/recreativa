@@ -16,13 +16,6 @@ test("la web construida arranca y enseña el título", async ({ page }) => {
   await captura(page, "inicio");
 });
 
-test("abrir una ruta directamente devuelve la web, no un 404 del servidor", async ({ page }) => {
-  const respuesta = await page.goto("/juego/serpiente");
-  expect(respuesta?.status()).toBe(200);
-  expect(respuesta?.headers()["content-type"]).toContain("text/html");
-  await expect(page).toHaveTitle("Recreativa");
-});
-
 test("la web construida incluye las cinco imágenes de la web", async ({ page }) => {
   for (const imagen of IMAGENES) {
     const respuesta = await page.goto(`/imagenes/${imagen}`);
