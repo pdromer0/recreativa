@@ -59,7 +59,7 @@ const OPUESTAS: Readonly<Record<Direccion, Direccion>> = {
 };
 
 function esDireccion(accion: Accion): accion is Direccion {
-  return accion in MOVIMIENTOS;
+  return Object.hasOwn(MOVIMIENTOS, accion);
 }
 
 /** Un generador de números en [0, 1) que depende solo de la semilla (mulberry32). */
@@ -93,7 +93,12 @@ export class Vibora implements Juego {
   ganado = false;
 
   constructor(semilla: number, columnas = COLUMNAS, filas = FILAS) {
-    if (columnas < LARGO_INICIAL + 1 || filas < 1) {
+    if (
+      !Number.isInteger(columnas) ||
+      !Number.isInteger(filas) ||
+      columnas < LARGO_INICIAL + 1 ||
+      filas < 1
+    ) {
       throw new RangeError(`el tablero de ${columnas}×${filas} es demasiado pequeño`);
     }
     this.columnas = columnas;

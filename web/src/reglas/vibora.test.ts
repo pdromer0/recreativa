@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { Casilla, Direccion, Juego } from "./juego";
+import type { Accion, Casilla, Direccion, Juego } from "./juego";
 import { crearVibora, PERIODO, Vibora } from "./vibora";
 
 // Las reglas de Víbora: los criterios de reglas de T-05 de `hito-1.tareas.yaml` (hito-2.md, «Juegos»),
@@ -163,6 +163,8 @@ describe("vibora: el tablero y la salida", () => {
   test("un tablero demasiado pequeño no se crea", () => {
     expect(() => new Vibora(1, 3, 2)).toThrow(RangeError);
     expect(() => new Vibora(1, 4, 0)).toThrow(RangeError);
+    expect(() => new Vibora(1, 4.5, 3)).toThrow(RangeError);
+    expect(() => new Vibora(1, 6, Number.NaN)).toThrow(RangeError);
   });
 
   test("crearVibora crea una partida del tamaño de la web", () => {
@@ -327,6 +329,8 @@ describe("vibora: las flechas", () => {
     for (const accion of ["descubrir", "marcar", "girar", "soltar", "disparar"] as const) {
       juego.accion(accion);
     }
+    // Ni una cadena heredada de los objetos (`constructor`) se toma por una dirección.
+    juego.accion("constructor" as unknown as Accion);
     juego.avanzar(PERIODO);
     expect(cabeza(juego)).toEqual({ fila: 9, columna: 16 });
   });
