@@ -104,8 +104,8 @@ decisiones:
     por_que_no_escalo: "Es aspecto, que Pedro juzga en las paradas; cambiarlo solo toca routes/juego.tsx y estilos.css."
 
   - id: T-02-D11
-    decision: "El fondo del juego va como imagen de fondo (CSS) del lienzo; el lienzo se borra (clearRect) y, si la partida no está detenida, el juego dibuja encima. Al salir de la partida se borra el lienzo, se quita el fondo y se apagan los botones."
-    motivo: "Tapado, «solo el fondo y la superpuesta»: borrar deja ver el fondo sin redibujarlo en cada fotograma. El menú y «Récords» vuelven a negro."
+    decision: "El fondo del juego va como imagen de fondo (CSS) del lienzo; el lienzo se borra (clearRect) y, si la partida no está detenida, el juego dibuja encima. Al salir de la partida se quita el fondo, el lienzo se pinta de negro (fillRect con NEGRO_LIENZO, como lo deja el mueble al abrir la web) y se apagan los botones."
+    motivo: "Tapado, «solo el fondo y la superpuesta»: borrar deja ver el fondo sin redibujarlo en cada fotograma. El menú y «Récords» vuelven a negro: la revisión del PR (ronda 1) vio que la primera versión solo borraba al salir y dejaba el lienzo transparente, no negro."
     alternativas:
       - "Dibujar la imagen en el lienzo con drawImage en cada fotograma."
     impacto: bajo
@@ -134,14 +134,16 @@ decisiones:
     por_que_no_escalo: "Es aspecto y lo juzga Pedro en las paradas."
 
   - id: T-02-D14
-    decision: "El test de navegador partida (web/e2e/partida.spec.ts) es un flujo: el menú con los juegos del catálogo real y «Récords», las rutas de los juegos de prueba llevan al menú y cada juego del catálogo abre su partida, se pausa y se sale. Con él hay seis flujos de navegador."
-    motivo: "El primer criterio pide un test de navegador partida; AGENTS.md pide como mucho cinco flujos y ya había cinco. Mientras el catálogo real esté vacío, solo comprueba el menú y las rutas de prueba; crece solo con los juegos."
+    decision: "El test de navegador partida (web/e2e/partida.spec.ts) es un flujo: el menú con los juegos del catálogo real y «Récords»; abrir directamente la ruta de cada juego de prueba devuelve la web (200, HTML y su título, no un 404 del servidor) y lleva al menú; y cada juego del catálogo abre su partida, se pausa y se sale. Absorbe el flujo de humo «abrir una ruta directamente devuelve la web», que sale de humo.spec.ts: siguen siendo cinco flujos de navegador (dos en humo.spec.ts, dos en mueble.spec.ts y este)."
+    motivo: "El primer criterio pide un test de navegador partida y AGENTS.md, como mucho cinco flujos de navegador; ya había cinco. La revisión del PR (ronda 1) vio que la primera versión pasaba a seis contra AGENTS.md. Este flujo ya abría rutas de la web directamente, así que la comprobación de humo cabe en él sin perder nada: se cumplen el criterio y AGENTS.md a la vez, sin choque que escalar."
     alternativas:
-      - "Meter la comprobación en el flujo del menú de mueble.spec.ts."
+      - "Seis flujos de navegador (la primera versión): incumple AGENTS.md."
+      - "Meter la comprobación en el flujo del menú de mueble.spec.ts: el criterio pide un test partida."
+      - "Unir en uno los tres flujos de humo.spec.ts."
     impacto: bajo
     reversibilidad: reversible
     decidido_por: agente
-    por_que_no_escalo: "Lo pide el criterio con ese nombre, y T-07 añade el suyo al mismo fichero; tarda menos de un segundo."
+    por_que_no_escalo: "Cumple a la vez el criterio y la regla de AGENTS.md, sin perder ninguna comprobación; los flujos de navegador que anuncia la especificación para tareas posteriores (desminado, recorrido) los decide cada una con su propio recuento."
 
   - id: T-02-D15
     decision: "El test capas (web/src/capas.test.ts) solo admite en web/src/reglas/ importaciones de la propia carpeta (y vitest en sus tests), ningún fichero .tsx o .jsx (el JSX importa React sin decirlo) y ningún objeto global del navegador fuera de comentarios y textos: los del criterio y además sessionStorage, indexedDB, location, history, fetch, XMLHttpRequest, los nodos de Web Audio, Audio, globalThis y self, y los del reloj y el azar (performance, Date, crypto, setTimeout, setInterval y Math.random). Lo lee con un analizador propio de comentarios, textos y plantillas, sin el API del compilador."
@@ -163,3 +165,14 @@ decisiones:
     reversibilidad: reversible
     decidido_por: agente
     por_que_no_escalo: "Sigue la tabla al pie de la letra."
+
+  - id: T-02-D17
+    decision: "El analizador del test capas reconoce las expresiones regulares literales (una / tras nada, un operador, una puntuación que pide un valor o return, typeof y parecidas; tras un nombre, un número, ), ] o }, es una división) y no mira dentro de ellas. La búsqueda de objetos globales sigue siendo por nombre: una variable o una clave propias que se llamen como uno (const history, { self: … }) también fallan."
+    motivo: "La revisión del PR (ronda 1) vio que una comilla dentro de una expresión regular desordenaba la separación de textos y podía esconder un global de después. Distinguir una variable propia de un global pide el compilador con su análisis de nombres; fallar con un nombre propio se equivoca hacia el lado seguro y se arregla cambiándolo."
+    alternativas:
+      - "Usar el API del compilador de TypeScript para resolver cada nombre."
+      - "Saltarse las claves de objeto (nombre seguido de dos puntos): escondería un global en un ternario (c ? window : x)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Solo cambia el test, a más estricto o igual; un falso positivo se ve en el propio fallo, con el nombre."
