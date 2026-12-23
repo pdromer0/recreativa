@@ -1,6 +1,6 @@
 # Lo escribe «menairos spec»: no se edita a mano.
 version = 1
-fase_actual = 6
+fase_actual = 7
 hito_actual = 2
 diff_desde = 2
 
@@ -25,9 +25,8 @@ estado = "cerrada"
 resumen = "Web: reglas puras en TypeScript (semilla, acciones lógicas, avanzar, escena neutra, sucesos para el sonido), motor de partida con reloj inyectado y tabla de estados en hito-2.md, páginas en el mueble (/, /juego/…, /records), lienzo 320×240 con sprites en código y CRT, sonido con Web Audio; back Starlette solo en 127.0.0.1 que sirve build/client (index.html para las rutas de la web) y la API; contrato GET y POST /api/records con Host, Origin y Sec-Fetch-Site locales, POST con Origin obligatoria y JSON, 404 en JSON para otras rutas de /api, ejemplos compartidos en contrato/ para los tests del back y los datos de prueba del front; aspecto del mueble con sus colores, hueco medido, Press Start 2P, oscuro y contraste AA; récords en records.sqlite3 (XDG, RECREATIVA_BD), 10 por juego, dañada apartada, sin escribir si no se puede leer, marca que no se puede escribir se pierde con aviso; riesgos web y de la terminal"
 
 [fase.6]
-estado = "pendiente"
-resumen_previo = "Desarrollo en WSL2 Ubuntu 24.04 con uv y Python 3.14; CI y sesiones automáticas en GitHub Actions sin red; ejecución con uv run recreativa; repo pdromer0/recreativa público; modo automatico; revisores spec codex y PR claude; esfuerzo high como máximo; módulos orquestador y auto_merge en piloto (solo informan); código en español sin tildes ni ñ en identificadores, salvo nombres impuestos por Textual, Python o pytest"
-motivo = "Hito 2 web: navegador de Windows contra el servidor en WSL, Node en desarrollo y CI, y la nube de Claude Code para la tarea de sonido"
+estado = "cerrada"
+resumen = "Desarrollo en WSL2 con uv, Python 3.14 y Node 26; navegador de Windows contra el servidor de WSL por localhost (modo NAT, comprobado el 2026-12-23; nunca 0.0.0.0); CI y sesiones automáticas en Actions con las tres plantillas, sin red, con dominios de documentación de React, React Router, Testing Library, Starlette, uvicorn y Python; tarea de sonido en la nube de Claude Code; ejecución con npm run build y uv run recreativa-web en localhost:8765; repo público, modo automatico con paradas y sonido en manual; código en español sin tildes, salvo nombres impuestos por las herramientas"
 
 [fase.7]
 estado = "pendiente"
