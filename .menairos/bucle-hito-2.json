@@ -3,7 +3,7 @@
   "hito": 2,
   "validacion": 1,
   "estado": "pasada",
-  "paso": "revisar",
+  "paso": "clasificar",
   "vueltas": [
     {
       "estado": "pasada",
@@ -109,8 +109,53 @@
     },
     {
       "estado": "pasada",
-      "inicio": null,
-      "revision": null,
+      "inicio": "8a802777c102f27d36357383e413f5c4fc19cc38",
+      "revision": [
+        {
+          "id": "V1-R-36",
+          "section": "Mejoras",
+          "document": "docs/specs/hito-2.md",
+          "heading": "Marcianos",
+          "problem": "El nuevo orden del paso omite el vencimiento del segundo sin daño, aunque la tabla de la nave lo incluye. Un impacto justo al cumplirse ese segundo puede quitar un segmento o ignorarse según cuándo se procese el vencimiento.",
+          "change": "Al cumplirse el segundo sin daño, la nave vuelve a ser vulnerable antes de resolver los impactos de ese paso.",
+          "case": "no",
+          "no_converge": false,
+          "big": null
+        },
+        {
+          "id": "V1-R-37",
+          "section": "Mejoras",
+          "document": "docs/specs/hito-2.md",
+          "heading": "Marcianos",
+          "problem": "El nuevo orden tampoco sitúa el disparo enemigo que toca por intervalo. Si en ese paso muere el último enemigo de una columna, puede disparar antes de morir o quedar excluido de la elección.",
+          "change": "Resolver los disparos enemigos que toquen por intervalo después de los choques y antes de crear otra oleada, solo si quedan enemigos vivos y la partida continúa.",
+          "case": "no",
+          "no_converge": false,
+          "big": null
+        },
+        {
+          "id": "V1-R-38",
+          "section": "Mejoras",
+          "document": "docs/specs/hito-2.tareas.yaml",
+          "heading": "T-01",
+          "problem": "(grande) La tarea exige comprobar dos piezas nuevas con estados independientes: el aviso del arranque y lo que hay encima del menú. Cada una tiene su propia tabla en «Base de la web».",
+          "change": "Marcar T-01 como grande y, si vuelve a recibir esta marca en la siguiente vuelta, separar el aviso del arranque y sus casos del contrato.",
+          "case": "no",
+          "no_converge": false,
+          "big": "marcada"
+        },
+        {
+          "id": "V1-R-39",
+          "section": "Mejoras",
+          "document": "docs/specs/cambios-hito-2.md",
+          "heading": "C20 · Modificado",
+          "problem": "La mitigación del riesgo de sonido sigue diciendo que arranca con la primera tecla o clic. La nueva regla de «Sonido» y el criterio de T-15 excluyen los gestos con el aviso de ventana pequeña.",
+          "change": "Precisar que el sonido arranca con la primera tecla o clic sin el aviso de ventana pequeña.",
+          "case": "no",
+          "no_converge": false,
+          "big": null
+        }
+      ],
       "cuentan": null,
       "evento": null,
       "aplicar": [],
