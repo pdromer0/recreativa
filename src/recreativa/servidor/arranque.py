@@ -20,12 +20,15 @@ from pathlib import Path
 import uvicorn
 from starlette.types import ASGIApp
 
-from recreativa.servidor.aplicacion import INDICE, crear_aplicacion
+from recreativa.servidor.aplicacion import INDICE, Web, crear_aplicacion
 
 HOST = "127.0.0.1"
 """La única dirección en la que escucha el servidor."""
 
 PUERTO_POR_DEFECTO = 8765
+
+PUERTO_HTTP = 80
+"""El que el navegador no escribe en `Host` ni en `Origin`."""
 
 WEB_POR_DEFECTO = Path(__file__).resolve().parents[3] / "web" / "dist" / "client"
 """Lo que deja `npm run build` en el repositorio (src/recreativa/servidor/ → raíz)."""
@@ -41,16 +44,26 @@ a arrancar."""
 
 
 def leer_puerto(entorno: Mapping[str, str]) -> int:
-    """El puerto de `RECREATIVA_PUERTO`, o 8765 sin ella."""
+    """El puerto de `RECREATIVA_PUERTO`, o 8765 sin ella.
+
+    El 80 no vale: con él el navegador manda `Host: localhost`, sin puerto, y el
+    servidor solo admite `localhost:PUERTO` («Quién puede llamar»).
+    """
     valor = entorno.get("RECREATIVA_PUERTO")
     if valor is None:
         return PUERTO_POR_DEFECTO
-    if re.fullmatch(r"[0-9]{1,5}", valor) and 1 <= int(valor) <= 65535:
-        return int(valor)
-    raise ErrorDeArranque(
-        f"RECREATIVA_PUERTO vale «{valor}» y tiene que ser un número de puerto entre "
-        "1 y 65535. Cámbiala o quítala para usar el 8765."
-    )
+    if not re.fullmatch(r"[0-9]{1,5}", valor) or not 1 <= int(valor) <= 65535:
+        raise ErrorDeArranque(
+            f"RECREATIVA_PUERTO vale «{valor}» y tiene que ser un número de puerto "
+            "entre 1 y 65535. Cámbiala o quítala para usar el 8765."
+        )
+    if int(valor) == PUERTO_HTTP:
+        raise ErrorDeArranque(
+            "RECREATIVA_PUERTO no puede ser 80: el navegador no pone ese puerto en "
+            "la dirección y el servidor rechazaría la web. Usa otro o quítala para "
+            "usar el 8765."
+        )
+    return int(valor)
 
 
 def carpeta_web(entorno: Mapping[str, str]) -> Path:
@@ -70,8 +83,11 @@ def carpeta_web(entorno: Mapping[str, str]) -> Path:
 
 
 def comprobar_web(carpeta: Path) -> None:
-    """Falla si la carpeta no tiene el `index.html` de la web construida."""
-    if not (carpeta / INDICE).is_file():
+    """Falla si la carpeta no tiene el `index.html` de la web construida.
+
+    Con la misma regla que al servirlo: un fichero normal dentro de la carpeta.
+    """
+    if Web(carpeta).fichero(INDICE) is None:
         raise ErrorDeArranque(
             f"No encuentro la web construida en {carpeta} (falta {INDICE}). "
             "Constrúyela con «npm run build» y vuelve a arrancar "
@@ -105,9 +121,10 @@ def abrir_puerto(puerto: int) -> socket.socket:
     return abierto
 
 
-def servir(app: ASGIApp, abierto: socket.socket, puerto: int) -> bool:
-    """Sirve con uvicorn por el *socket* abierto hasta Ctrl+C."""
-    configuracion = uvicorn.Config(
+def configuracion(app: ASGIApp, puerto: int) -> uvicorn.Config:
+    """La configuración de uvicorn: sin cabeceras de *proxy* que cambien el cliente, sin
+    la cabecera `Server` y sin WebSocket."""
+    return uvicorn.Config(
         app,
         host=HOST,
         port=puerto,
@@ -115,8 +132,19 @@ def servir(app: ASGIApp, abierto: socket.socket, puerto: int) -> bool:
         server_header=False,
         ws="none",
     )
-    servidor = uvicorn.Server(configuracion)
-    servidor.run(sockets=[abierto])
+
+
+def servir(app: ASGIApp, abierto: socket.socket, puerto: int) -> bool:
+    """Sirve con uvicorn por el *socket* abierto hasta Ctrl+C.
+
+    Tras parar, uvicorn vuelve a lanzar la señal de Ctrl+C; como `uvicorn.run`, se
+    recoge aquí para salir sin traza.
+    """
+    servidor = uvicorn.Server(configuracion(app, puerto))
+    try:
+        servidor.run(sockets=[abierto])
+    except KeyboardInterrupt:
+        pass
     return servidor.started
 
 

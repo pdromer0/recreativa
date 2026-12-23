@@ -23,17 +23,18 @@ decisiones:
     por_que_no_escalo: "La spec no dice desde dónde se calcula; la opción elegida es la más estricta y no cambia la orden de Pedro."
 
   - id: T-03-D3
-    decision: "RECREATIVA_PUERTO tiene que ser un entero de 1 a 65535 en cifras ASCII (como mucho 5); otro valor, también vacío, no arranca: sale con 1 y un mensaje en español que dice qué vale y qué tiene que valer."
-    motivo: "La spec fija la variable pero no qué pasa con un valor malo; arrancar en otro puerto sin avisar confundiría (Pedro abriría http://localhost:8765 y no habría nada)."
+    decision: "RECREATIVA_PUERTO tiene que ser un entero de 1 a 65535 en cifras ASCII (como mucho 5), y no el 80; otro valor, también vacío, no arranca: sale con 1 y un mensaje en español que dice qué vale y qué tiene que valer."
+    motivo: "La spec fija la variable pero no qué pasa con un valor malo; arrancar en otro puerto sin avisar confundiría (Pedro abriría http://localhost:8765 y no habría nada). Con el 80 el navegador manda Host: localhost y Origin: http://localhost, sin puerto, y la regla de «Quién puede llamar» rechazaría toda la web (hallazgo de la revisión propia)."
     alternativas:
       - "Usar 8765 si el valor no vale, con un aviso."
+      - "Con el 80, admitir también Host y Origin sin puerto."
     impacto: bajo
     reversibilidad: reversible
     decidido_por: agente
     por_que_no_escalo: "Es el mismo trato que la spec da a la web sin construir y al puerto ocupado: no arrancar y decirlo."
 
   - id: T-03-D4
-    decision: "La orden abre ella misma el socket en 127.0.0.1:PUERTO (SO_REUSEADDR, como uvicorn; bind y listen en el mismo try) y se lo pasa a uvicorn.Server(...).run(sockets=[...]), con host y port en Config, proxy_headers=False, server_header=False y ws=\"none\". Si el puerto está ocupado (EADDRINUSE) o no se puede abrir, mensaje en español y 1; si uvicorn no llega a arrancar, 1."
+    decision: "La orden abre ella misma el socket en 127.0.0.1:PUERTO (SO_REUSEADDR, como uvicorn; bind y listen en el mismo try) y se lo pasa a uvicorn.Server(...).run(sockets=[...]), con host y port en Config, proxy_headers=False, server_header=False y ws=\"none\" (función configuracion, que usa también el test del servidor real). Si el puerto está ocupado (EADDRINUSE) o no se puede abrir, mensaje en español y 1; si uvicorn no llega a arrancar, 1. El KeyboardInterrupt que uvicorn vuelve a lanzar tras parar con Ctrl+C se recoge, como en uvicorn.run: sale con 0 y sin traza."
     motivo: "Con el socket propio el mensaje del puerto ocupado es el nuestro (uvicorn da el suyo en inglés y sale con 1 desde dentro) y no hay carrera entre comprobar y escuchar. proxy_headers=False: ninguna cabecera X-Forwarded-* cambia el cliente; sin la cabecera Server, el servidor dice menos de sí."
     alternativas:
       - "uvicorn.run(app, host, port) y capturar su salida."
@@ -99,7 +100,7 @@ decisiones:
 
   - id: T-03-D10
     decision: "Si el index.html desaparece con el servidor en marcha (se está reconstruyendo la web), un GET que lo necesita da 503 en texto: «La web no está construida: ejecuta npm run build y recarga.»"
-    motivo: "Sin esto, FileResponse daría un 500 con un error en inglés. La comprobación del arranque ya exige el index.html; esto cubre solo el rato de npm run build."
+    motivo: "Sin esto, FileResponse daría un 500 con un error en inglés. La comprobación del arranque ya exige el index.html (con la misma regla que al servirlo: un fichero normal dentro de la carpeta); esto cubre el rato de npm run build. Queda un hueco: si Vite borra el fichero entre el stat y la lectura, sale el 500; recargar lo arregla."
     alternativas:
       - "Dejar el 500 de Starlette."
       - "404 en JSON."
@@ -140,3 +141,14 @@ decisiones:
     reversibilidad: reversible
     decidido_por: agente
     por_que_no_escalo: "La petición se rechaza igual y nunca llega a servir nada; solo cambia el código en un caso que un navegador no produce."
+
+  - id: T-03-D14
+    decision: "El index.html (pedido directamente o como respuesta de cualquier ruta de la web) lleva Cache-Control: no-cache; los demás ficheros de la web, ninguna cabecera de caché."
+    motivo: "Hallazgo de la revisión propia: sin cabecera, el navegador puede guardar el index.html por heurística y, tras npm run build, pedir los ficheros de la construcción anterior (con otra huella en el nombre), que ya no existen y le llegan como index.html: la página se queda en blanco. Con no-cache lo revalida cada vez (ETag y Last-Modified de FileResponse)."
+    alternativas:
+      - "no-store en el index.html."
+      - "Sin cabeceras de caché, como hasta ahora."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "El contrato no habla de la caché de la web; no-cache no cambia ninguna respuesta, solo evita servir una página vieja."

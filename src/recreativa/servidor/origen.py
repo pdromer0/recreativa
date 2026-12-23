@@ -122,6 +122,7 @@ class ComprobacionDeOrigen:
 
         async def enviar_sin_cache(mensaje: Message) -> None:
             if mensaje["type"] == "http.response.start":
+                mensaje.setdefault("headers", [])  # ASGI deja no mandarlas
                 salida = MutableHeaders(scope=mensaje)
                 for clave, valor in SIN_CACHE.items():
                     salida[clave] = valor

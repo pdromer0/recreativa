@@ -28,7 +28,7 @@ from starlette.applications import Starlette
 from starlette.responses import PlainTextResponse
 from starlette.routing import Route
 from starlette.testclient import TestClient
-from starlette.types import ASGIApp
+from starlette.types import ASGIApp, Receive, Scope, Send
 
 from recreativa.servidor import arranque
 from recreativa.servidor.aplicacion import SIN_WEB, crear_aplicacion
@@ -88,14 +88,17 @@ def test_un_fichero_que_existe_se_devuelve(cliente: TestClient) -> None:
     assert respuesta.status_code == 200
     assert respuesta.text == CONTENIDO_DE_PRUEBA
     assert respuesta.headers["content-type"].startswith("text/javascript")
+    assert "cache-control" not in respuesta.headers
 
 
 @pytest.mark.parametrize("ruta", [*RUTAS_DE_LA_WEB, "/apix", "/assets", "/index.html"])
 def test_las_rutas_de_la_web_dan_el_index(cliente: TestClient, ruta: str) -> None:
+    """Con `no-cache`: tras `npm run build`, el navegador no se queda con el viejo."""
     respuesta = cliente.get(ruta)
     assert respuesta.status_code == 200
     assert respuesta.headers["content-type"] == "text/html; charset=utf-8"
     assert respuesta.text == INDICE_DE_PRUEBA
+    assert respuesta.headers["cache-control"] == "no-cache"
 
 
 @pytest.mark.parametrize(
@@ -212,6 +215,19 @@ def test_toda_respuesta_de_la_api_lleva_no_store() -> None:
         "no-store"
     ]
     assert pedir(envuelta, "GET", "/web", LOCAL).cabecera("cache-control") == []
+
+
+def test_no_store_tambien_si_la_ruta_no_manda_cabeceras() -> None:
+    """ASGI deja mandar `http.response.start` sin `headers`."""
+
+    async def sin_cabeceras(scope: Scope, receive: Receive, send: Send) -> None:
+        await send({"type": "http.response.start", "status": 204})
+        await send({"type": "http.response.body", "body": b""})
+
+    envuelta = ComprobacionDeOrigen(sin_cabeceras, PUERTO)
+    respuesta = pedir(envuelta, "GET", "/api/vacia", LOCAL)
+    assert respuesta.estado == 204
+    assert respuesta.cabecera("cache-control") == ["no-store"]
 
 
 # --- Host ---------------------------------------------------------------------------
@@ -670,9 +686,72 @@ def test_sin_la_web_construida_no_arranca(
     assert "npm run build" in error
 
 
+def test_un_index_enlazado_fuera_no_arranca(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """La misma regla que al servirlo: si no, arrancaría y daría 503 en cada página."""
+    carpeta = tmp_path / "client"
+    carpeta.mkdir()
+    fuera = tmp_path / "index.html"
+    fuera.write_text(INDICE_DE_PRUEBA, encoding="utf-8")
+    (carpeta / "index.html").symlink_to(fuera)
+    entorno = {"RECREATIVA_PUERTO": str(puerto_libre()), "RECREATIVA_WEB": str(carpeta)}
+    assert arrancar(entorno, ServirFalso()) == 1
+    assert "No encuentro la web construida" in capsys.readouterr().err
+
+
 def test_una_web_vacia_no_arranca(capsys: pytest.CaptureFixture[str]) -> None:
     assert arrancar({"RECREATIVA_WEB": ""}, ServirFalso()) == 1
     assert "RECREATIVA_WEB está vacía" in capsys.readouterr().err
+
+
+def test_el_puerto_80_no_arranca(web: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """El navegador no pone `:80` en `Host`: todas las peticiones darían 403."""
+    servir = ServirFalso()
+    assert (
+        arrancar({"RECREATIVA_PUERTO": "80", "RECREATIVA_WEB": str(web)}, servir) == 1
+    )
+    assert servir.llamadas == []
+    assert "RECREATIVA_PUERTO no puede ser 80" in capsys.readouterr().err
+    assert arranque.leer_puerto({"RECREATIVA_PUERTO": "81"}) == 81
+
+
+class ServidorFalso:
+    """Sustituye a `uvicorn.Server`: apunta la configuración y simula su `run`."""
+
+    creados: list[ServidorFalso] = []
+
+    def __init__(self, config: uvicorn.Config) -> None:
+        self.config = config
+        self.started = False
+        self.sockets: list[socket.socket] | None = None
+        ServidorFalso.creados.append(self)
+
+    def run(self, sockets: list[socket.socket] | None = None) -> None:
+        self.sockets = sockets
+        if self.config.port != 1:
+            self.started = True
+            # Así acaba uvicorn tras parar con Ctrl+C: vuelve a lanzar la señal.
+            raise KeyboardInterrupt
+
+
+def test_servir_con_la_configuracion_y_ctrl_c(
+    monkeypatch: pytest.MonkeyPatch, app: Starlette
+) -> None:
+    ServidorFalso.creados.clear()
+    monkeypatch.setattr(uvicorn, "Server", ServidorFalso)
+    with socket.socket() as abierto:
+        assert arranque.servir(app, abierto, 8766) is True
+        assert arranque.servir(app, abierto, 1) is False
+        [arranco, no_arranco] = ServidorFalso.creados
+        assert arranco.sockets == [abierto]
+    configuracion = arranco.config
+    assert configuracion.app is app
+    assert (configuracion.host, configuracion.port) == ("127.0.0.1", 8766)
+    assert configuracion.proxy_headers is False
+    assert configuracion.server_header is False
+    assert configuracion.ws == "none"
+    assert no_arranco.config.port == 1
 
 
 def test_con_el_puerto_ocupado_no_arranca(
@@ -737,20 +816,13 @@ def pedir_por_socket(puerto: int, peticion: bytes) -> bytes:
 
 
 def test_el_servidor_de_verdad(web: Path) -> None:
-    """uvicorn, con el *socket* de `abrir_puerto` y la aplicación, en un hilo."""
+    """uvicorn, con la configuración y el *socket* de la orden, en un hilo."""
     puerto = puerto_libre()
     abierto = arranque.abrir_puerto(puerto)
     assert abierto.getsockname() == ("127.0.0.1", puerto)
-    configuracion = uvicorn.Config(
-        crear_aplicacion(web, puerto),
-        host="127.0.0.1",
-        port=puerto,
-        proxy_headers=False,
-        server_header=False,
-        ws="none",
-        log_level="warning",
+    servidor = uvicorn.Server(
+        arranque.configuracion(crear_aplicacion(web, puerto), puerto)
     )
-    servidor = uvicorn.Server(configuracion)
     hilo = threading.Thread(target=servidor.run, kwargs={"sockets": [abierto]})
     hilo.start()
     try:

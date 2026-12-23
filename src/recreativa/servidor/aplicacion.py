@@ -29,6 +29,10 @@ from recreativa.servidor.respuestas import error
 INDICE = "index.html"
 """La página de la web, que vale para cualquier ruta (modo SPA de React Router)."""
 
+REVALIDAR = {"Cache-Control": "no-cache"}
+"""La cabecera del `index.html`: el navegador lo revalida tras cada `npm run build` (los
+demás ficheros llevan su huella en el nombre)."""
+
 SIN_WEB = "La web no está construida: ejecuta npm run build y recarga."
 """El texto del 503 si el `index.html` ha desaparecido con el servidor en marcha."""
 
@@ -59,7 +63,8 @@ class Web:
         if encontrado is None:
             return PlainTextResponse(SIN_WEB, status_code=503)
         camino, estado = encontrado
-        return FileResponse(camino, stat_result=estado)
+        cabeceras = REVALIDAR if camino == self.carpeta / INDICE else None
+        return FileResponse(camino, stat_result=estado, headers=cabeceras)
 
     def fichero(self, ruta: str) -> tuple[Path, os.stat_result] | None:
         """El fichero normal de la ruta dentro de la carpeta, con su `stat`, o `None`.

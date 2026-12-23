@@ -99,7 +99,7 @@
     },
     {
       "nombre": "host-falta",
-      "descripcion": "Una petición sin Host: se rechaza.",
+      "descripcion": "Una petición sin Host: se rechaza. Es la respuesta de la aplicación (HTTP/1.0); en HTTP/1.1, uvicorn la rechaza antes con un 400 en texto.",
       "condiciones": {
         "base": "sin-base"
       },
