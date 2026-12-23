@@ -2,6 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { CATALOGO } from "../src/catalogo";
 import { CATALOGO_DE_PRUEBA } from "../src/pruebas/catalogo";
 import { casoContrato } from "../src/pruebas/contrato";
+import { captura } from "./captura";
 
 // La partida en la web construida, con la API respondida desde contrato/records.json. Los juegos de
 // prueba solo existen en los tests: la web construida enseña los del catálogo real.
@@ -37,8 +38,6 @@ test("el menú enseña los juegos del catálogo real y cada uno abre su partida"
   }
 
   // Cada juego del catálogo: Enter abre su partida en marcha, P la pausa y Esc y S vuelven al menú.
-  // Hasta Víbora (T-07) el catálogo real está vacío y no hay ninguno: la página de juego se prueba
-  // con el juego de prueba en el test `motor`, sin navegador.
   for (const [indice, juego] of CATALOGO.entries()) {
     await page.goto("/");
     await expect(opciones.first()).toBeFocused();
@@ -55,4 +54,56 @@ test("el menú enseña los juegos del catálogo real y cada uno abre su partida"
     await page.keyboard.press("s");
     await expect(page).toHaveURL(/\/$/);
   }
+});
+
+test("Víbora: las teclas no desplazan la página ni mueven el foco, y la ventana pequeña deja la pausa", async ({
+  page,
+}) => {
+  await responderApi(page);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/juego/serpiente");
+  const partida = page.getByTestId("partida");
+  await expect(partida).toHaveAttribute("data-estado", "en-marcha");
+  await expect(page).toHaveTitle("Recreativa");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Víbora");
+
+  // Un oyente que se añade después del de la partida ve si su `keydown` ya canceló la acción del
+  // navegador (desplazar la página o mover el foco).
+  await page.evaluate(() => {
+    const vistas: [string, boolean][] = [];
+    (window as unknown as { teclasVistas: typeof vistas }).teclasVistas = vistas;
+    window.addEventListener("keydown", (evento) => {
+      vistas.push([evento.key, evento.defaultPrevented]);
+    });
+  });
+  const teclas = ["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft", "Space", "Tab"];
+  for (const tecla of teclas) {
+    await page.keyboard.press(tecla);
+  }
+  const resultado = await page.evaluate(() => ({
+    vistas: (window as unknown as { teclasVistas: [string, boolean][] }).teclasVistas,
+    desplazamiento: [window.scrollX, window.scrollY],
+    foco: document.activeElement === document.body,
+  }));
+  expect(resultado.vistas).toEqual(
+    ["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft", " ", "Tab"].map((tecla) => [tecla, true]),
+  );
+  expect(resultado.desplazamiento).toEqual([0, 0]);
+  expect(resultado.foco).toBe(true);
+
+  // A mitad de partida: encoger a 600 × 500 enseña el aviso sobre la pausa, y agrandar deja la
+  // pausa hasta pulsar P.
+  await page.goto("/juego/serpiente");
+  await expect(partida).toHaveAttribute("data-estado", "en-marcha");
+  await page.setViewportSize({ width: 600, height: 500 });
+  await expect(page.getByRole("alert")).toHaveText("Agranda la ventana");
+  await expect(partida).toHaveAttribute("data-estado", "detenida");
+  await expect(partida).toHaveAttribute("data-encima", "pausa pequena");
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(partida).toHaveAttribute("data-estado", "detenida");
+  await expect(partida).toHaveAttribute("data-encima", "pausa");
+  await page.keyboard.press("p");
+  await expect(partida).toHaveAttribute("data-estado", "en-marcha");
+  await captura(page, "vibora");
 });
