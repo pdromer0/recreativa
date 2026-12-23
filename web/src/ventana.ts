@@ -27,24 +27,27 @@ export function useVentanaPequena(): boolean {
   return useSyncExternalStore(suscribir, pequenaAhora, pequenaAlConstruir);
 }
 
-/** Las teclas que se dejan al navegador aunque la ventana sea pequeña: sus atajos. */
+/** Las teclas cuyo efecto por defecto se deja al navegador aunque la ventana sea pequeña. */
 function esAtajoDelNavegador(evento: KeyboardEvent): boolean {
   return evento.ctrlKey || evento.metaKey || evento.altKey || /^F\d{1,2}$/.test(evento.key);
 }
 
 /**
- * Con la ventana pequeña no responde ninguna tecla: un `keydown` se para en la captura de `window`,
- * antes de llegar a React o a cualquier otro oyente, y sin su efecto por defecto (`Tab` no mueve el
- * foco y `Enter` o `Espacio` no pulsan un botón). Los atajos del navegador siguen funcionando.
+ * Con la ventana pequeña no responde ninguna tecla: todo `keydown` se para en la captura de
+ * `window`, antes de llegar a React o a cualquier otro oyente de la página, también con Ctrl, Alt o
+ * Meta. Salvo en los atajos del navegador (recargar, cerrar…), se quita además su efecto por
+ * defecto: `Tab` no mueve el foco y `Enter` o `Espacio` no pulsan un botón.
  */
 export function useBloqueoDeTeclas(): void {
   useEffect(() => {
     const bloquear = (evento: KeyboardEvent) => {
-      if (!pequenaAhora() || esAtajoDelNavegador(evento)) {
+      if (!pequenaAhora()) {
         return;
       }
       evento.stopImmediatePropagation();
-      evento.preventDefault();
+      if (!esAtajoDelNavegador(evento)) {
+        evento.preventDefault();
+      }
     };
     window.addEventListener("keydown", bloquear, { capture: true });
     return () => window.removeEventListener("keydown", bloquear, { capture: true });

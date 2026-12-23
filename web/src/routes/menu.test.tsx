@@ -302,6 +302,9 @@ describe("encima del menú", () => {
         "?",
         "{Escape}",
         " ",
+        "{Control>}{Enter}{/Control}",
+        "{Alt>}{Escape}{/Alt}",
+        "{Meta>}?{/Meta}",
       ]) {
         await usuario.keyboard(tecla);
         expect(avisoVentana(), tecla).toBe(true);

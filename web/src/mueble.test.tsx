@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useEffect } from "react";
 import { MemoryRouter } from "react-router";
@@ -164,6 +164,30 @@ describe("ventana pequeña", () => {
     act(() => ponerVentana(800, 600));
     await usuario.keyboard("{Escape}");
     expect(screen.getByTestId("ruta").textContent).toBe("/");
+  });
+
+  test("con Ctrl, Alt o Meta tampoco: ni el joystick ni «Récords» las atienden", async () => {
+    const usuario = userEvent.setup();
+    const web = montarWeb({ catalogo: CATALOGO_DE_PRUEBA });
+    await act(() => web.router.navigate("/records"));
+    act(() => ponerVentana(600, 500));
+    for (const modificador of ["Control", "Alt", "Meta"]) {
+      await usuario.keyboard(`{${modificador}>}{ArrowLeft>}`);
+      expect(inclinacion(), modificador).toBe("reposo");
+      await usuario.keyboard(`{/ArrowLeft}{Escape}{/${modificador}}`);
+      expect(screen.getByTestId("ruta").textContent, modificador).toBe("/records");
+    }
+  });
+
+  test("a los atajos del navegador les deja su efecto; a las demás teclas, no", () => {
+    montarWeb({ catalogo: CATALOGO_DE_PRUEBA });
+    act(() => ponerVentana(600, 500));
+    // `fireEvent` devuelve false si alguien quitó el efecto por defecto.
+    expect(fireEvent.keyDown(document.body, { key: "r", ctrlKey: true })).toBe(true);
+    expect(fireEvent.keyDown(document.body, { key: "ArrowLeft", altKey: true })).toBe(true);
+    expect(fireEvent.keyDown(document.body, { key: "F5" })).toBe(true);
+    expect(fireEvent.keyDown(document.body, { key: "Tab" })).toBe(false);
+    expect(fireEvent.keyDown(document.body, { key: "Enter" })).toBe(false);
   });
 
   test("encoger con una flecha pulsada deja el joystick en reposo", async () => {
