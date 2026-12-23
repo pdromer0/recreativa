@@ -1,0 +1,106 @@
+tarea: T-05
+decisiones:
+  - id: T-05-D1
+    decision: "El cliente de la API vive en web/src/api.ts, que absorbe el aviso del menú: leerRecords() (GET /api/records), guardarMarca(juego, marca) (POST /api/records/{juego}) y leerAvisoDelArranque(), todas con el tiempo máximo de 5 s también para leer el cuerpo. Un estado que no es 200 lanza ErrorDeApi con el estado y el mensaje del cuerpo (si lo trae); la red y los 5 s lanzan el error del navegador."
+    motivo: "hito-2.md («Cliente de la API») pide las peticiones y respuestas del contrato y la petición fallida a los 5 s; T-01 dejó dicho que el cliente completo podía absorber api.ts. Un error con el estado deja al motor decidir qué enseña, y el mensaje solo se lee en la respuesta."
+    alternativas:
+      - "Un módulo cliente.ts nuevo y api.ts solo para el aviso."
+      - "Devolver un resultado con el estado en vez de lanzar."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es organización interna del front; el contrato y lo que se ve no cambian."
+
+  - id: T-05-D2
+    decision: "El motor recibe guardarMarca(marca) y la página lo toma del entorno de la partida (EntornoDePartida.guardarMarca, que en el navegador es el cliente real); crearEntornoManual de los tests lo acepta como parámetro."
+    motivo: "diseno.md («Web · Motor de partida») dice que el motor depende del cliente de la API, y el criterio de T-05 pide un espía del cliente: con el cliente en el entorno, los tests lo espían sin cambiar módulos, y el motor sigue sin tocar el navegador."
+    alternativas:
+      - "El motor importa el cliente y los tests lo sustituyen con vi.mock."
+      - "La página hace la petición y avisa al motor."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Sigue el patrón de T-02-D4 (reloj, fotogramas y semillas) y no cambia nada de lo que ve el usuario."
+
+  - id: T-05-D3
+    decision: "El estado terminada lleva la ventana de fin: guardando, con-puesto (con el puesto), sin-puesto y no-guardada (con el mensaje). fin() la abre en Guardando, con la petición hecha, si la marca es 1 o más, y en Sin puesto si no; la página la enseña en data-fin de data-testid=\"partida\"."
+    motivo: "La tabla de la ventana de fin de hito-2.md es una máquina de estados dentro de terminada; guardarla en el estado del motor la deja junto al resto de la tabla de estados y hace que 'solo hay fin desde en marcha' valga también para el guardado."
+    alternativas:
+      - "Estado de React en la página, fuera del motor."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es la forma natural de seguir la tabla de la spec; T-06 no la toca."
+
+  - id: T-05-D4
+    decision: "Cada reinicio sube un contador de partidas del motor, y la respuesta de la API solo cambia la ventana si es de la partida actual y esta sigue en Guardando. Con R o Esc durante Guardando la marca se guarda, pero la respuesta no se enseña, ni siquiera si la partida nueva ya terminó y está también en Guardando."
+    motivo: "La celda de R y Esc en Guardando dice 'la marca se guarda si llega, pero no se enseña'. Sin el contador, la respuesta de la partida abandonada se confundiría con la de la nueva."
+    alternativas:
+      - "Comparar solo que sigue en Guardando."
+      - "Cancelar la petición con AbortController al reiniciar (la marca no se guardaría)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Lo pide la tabla de hito-2.md tal cual; cancelar la petición contradiría 'se guarda si llega'."
+
+  - id: T-05-D5
+    decision: "Qué enseña la ventana cuando falla guardar: con 503, su mensaje (si lo trae); con cualquier otro estado, la red, los 5 s o una respuesta que no es la del contrato, «No se ha podido guardar la marca»."
+    motivo: "Es la celda 'Llega otro error' y la de 'Falla la petición' de la tabla. El contrato solo pone mensaje en el 503, así que el 400 y el 404 caen en el texto fijo."
+    alternativas:
+      - "Enseñar el mensaje de cualquier estado que lo traiga."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Lo dice la spec; con los datos del contrato las dos alternativas se ven igual."
+
+  - id: T-05-D6
+    decision: "En Guardando la ventana no enseña ningún texto de estado (ni «Guardando…»): solo el título, la marca y las teclas."
+    motivo: "La spec dice qué enseña con puesto, con null y con error, pero no para Guardando; un texto nuevo sería inventar una cadena. La respuesta tarda lo que tarde el servidor local, y R y Esc valen desde el primer momento."
+    alternativas:
+      - "Enseñar «Guardando…» mientras llega la respuesta."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Añadir el texto es un cambio de una línea si Pedro lo quiere."
+
+  - id: T-05-D7
+    decision: "Las marcas se escriben sin separador de millares («1000 puntos», «99999,9 s») y la puntuación del marcador con padStart a 6 cifras (formatearPuntuacion, sin recortar a 999 999). Una marca de 0 se enseña («0 puntos», «0,0 s») aunque no se guarde; sin marca, «Sin marca»."
+    motivo: "hito-2.md da los formatos con «N puntos», «73,4 s» y `000042`; los 999 999 y 99 999,9 s con espacio de la prosa son el tope que respetan los juegos, no un formato. El recorte a 999 999 es de las reglas de cada juego (T-07 a T-13), no de la ventana."
+    alternativas:
+      - "Separador de millares con espacio fino."
+      - "Recortar en el formato a 999 999."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Ningún juego pasa de 999 999 según la spec; el formato más simple coincide en todos los ejemplos."
+
+  - id: T-05-D8
+    decision: "La ventana de fin de Desminado va al lado del tablero con el campo opcional finAlLado de la entrada del catálogo (clase partida-fin-lado: a la derecha, al 34 % de ancho como máximo); los demás juegos la ponen en el centro, como la pausa."
+    motivo: "hito-2.md pide que en Desminado no tape el tablero para que se vean las minas, pero el tablero y el marcador los coloca T-09. Un campo del catálogo evita atar el diseño al formato de la marca, y T-09 afina la posición con su dibujo."
+    alternativas:
+      - "Decidirlo por formato === 'decimas' o por casillaEn."
+      - "Dejar la posición para T-09 y ponerla ahora en el centro."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es solo la colocación en pantalla; no hay catálogo real hasta T-07, y T-09 la ajusta a su tablero."
+
+  - id: T-05-D9
+    decision: "Con el aviso de ventana pequeña encima de la partida terminada, la ventana de fin sigue debajo, la respuesta de la API sigue cambiándola y ninguna tecla (ni R ni Esc) hace nada."
+    motivo: "La tabla de estados dice que con el aviso 'ninguna tecla hace nada' y que encoger o agrandar solo pone o retira el aviso; la ventana de fin y su estado no pertenecen al aviso."
+    alternativas:
+      - "Ocultar la ventana mientras dura el aviso."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Se sigue literalmente la tabla de estados."
+
+  - id: T-05-D10
+    decision: "Sin test de navegador nuevo para la ventana de fin: el catálogo real está vacío hasta T-07 y los juegos de prueba no van en la web construida. La ventana se prueba en jsdom (tests fin y motor), con el catálogo de prueba renombrado con los juegos del contrato."
+    motivo: "AGENTS.md pide como mucho cinco flujos de navegador, de humo; partida.spec.ts ya recorre el catálogo real y, cuando T-07 lo llene, cubrirá abrir la partida. La respuesta de cada celda de la tabla se comprueba sin navegador, con las respuestas de contrato/records.json."
+    alternativas:
+      - "Un flujo de navegador con un juego temporal en el catálogo, sin commit."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Los criterios de T-05 nombran solo los tests cliente y fin; el recorrido completo llega con T-07 y T-16."
