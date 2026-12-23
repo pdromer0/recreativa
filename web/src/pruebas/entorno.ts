@@ -1,3 +1,4 @@
+import { guardarMarca } from "../api";
 import type { EntornoDePartida } from "../entorno";
 import { crearSemillas } from "../motor";
 
@@ -13,7 +14,16 @@ export interface EntornoManual extends EntornoDePartida {
   pedidos(): number;
 }
 
-export function crearEntornoManual({ semilla = 41, hora = 0 } = {}): EntornoManual {
+export function crearEntornoManual({
+  semilla = 41,
+  hora = 0,
+  guardar = guardarMarca,
+}: {
+  semilla?: number;
+  hora?: number;
+  /** El cliente para guardar la marca; por defecto, el real (con el `fetch` que ponga el test). */
+  guardar?: EntornoDePartida["guardarMarca"];
+} = {}): EntornoManual {
   let ahora = hora;
   let siguienteId = 1;
   let pendientes = new Map<number, () => void>();
@@ -30,6 +40,7 @@ export function crearEntornoManual({ semilla = 41, hora = 0 } = {}): EntornoManu
       },
     },
     semillas: crearSemillas(() => semilla),
+    guardarMarca: guardar,
     mover(segundos) {
       ahora += segundos;
     },

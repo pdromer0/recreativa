@@ -383,6 +383,24 @@ body {
   font-size: 0.7em;
 }
 
+/* La ventana de fin de Desminado: a la derecha, al lado del tablero, sin taparlo. */
+.partida-fin-lado {
+  left: auto;
+  right: 2%;
+  max-width: 34%;
+  padding: 0.6em 0.8em;
+  transform: translateY(-50%);
+}
+
+.partida-aviso .partida-fin-marca {
+  margin-bottom: 0.6em;
+  color: #ffffff;
+}
+
+.partida-aviso .partida-fin-resultado {
+  margin-bottom: 0.6em;
+}
+
 .partida .ayuda {
   z-index: 1;
 }

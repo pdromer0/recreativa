@@ -1,4 +1,5 @@
 import type { JuegoDelCatalogo } from "./catalogo";
+import { mensajeDeFallo } from "./marcas";
 import type { Accion, Direccion, Juego, Suceso } from "./reglas/juego";
 import { DIRECCION, esFlecha, mismaTecla } from "./teclas";
 
@@ -30,6 +31,17 @@ export function crearSemillas(azar: () => number): FuenteDeSemillas {
   };
 }
 
+/**
+ * La ventana de fin de una partida terminada («Fin de partida y récords» de hito-2.md): Guardando
+ * (a la espera de la respuesta de la API), Con puesto, Sin puesto o No guardada.
+ */
+export type VentanaDeFin =
+  | { readonly tipo: "guardando" }
+  | { readonly tipo: "con-puesto"; readonly puesto: number }
+  | { readonly tipo: "sin-puesto" }
+  /** `mensaje`: lo que se enseña de por qué no se guardó. */
+  | { readonly tipo: "no-guardada"; readonly mensaje: string };
+
 /** Lo que puede haber encima de la partida detenida. */
 export type Encima = "pausa" | "ayuda" | "confirmar-reiniciar" | "confirmar-salir" | "pequena";
 
@@ -38,8 +50,8 @@ export type EstadoPartida =
   | { readonly tipo: "en-marcha" }
   /** `encima`, de abajo arriba; manda lo de arriba del todo (el último). */
   | { readonly tipo: "detenida"; readonly encima: readonly Encima[] }
-  /** `aviso`: si encima está el aviso de ventana pequeña. */
-  | { readonly tipo: "terminada"; readonly aviso: boolean };
+  /** `aviso`: si encima está el aviso de ventana pequeña; `ventana`: la ventana de fin. */
+  | { readonly tipo: "terminada"; readonly aviso: boolean; readonly ventana: VentanaDeFin };
 
 /** Una tecla de la partida, ya sin las que no usa. */
 type Tecla =
@@ -60,6 +72,11 @@ export interface OpcionesMotor {
   readonly pequena: boolean;
   /** Ir al menú (`S` tras `Esc`, o `Esc` con la partida terminada). */
   readonly alSalir: () => void;
+  /**
+   * Guarda la marca de una partida terminada: da el puesto con que entra o `null` si no entra, y
+   * falla si no se puede guardar. Solo se llama con marcas de 1 o más.
+   */
+  readonly guardarMarca: (marca: number) => Promise<number | null>;
   /** Los sucesos del juego, en cuanto salen (para el sonido). */
   readonly alSuceso?: (suceso: Suceso) => void;
 }
@@ -93,10 +110,12 @@ export interface Motor {
 }
 
 export function crearMotor(opciones: OpcionesMotor): Motor {
-  const { entrada, reloj, semillas, alSalir, alSuceso } = opciones;
+  const { entrada, reloj, semillas, alSalir, alSuceso, guardarMarca } = opciones;
   const oyentes = new Set<() => void>();
   let semilla = semillas.siguiente();
   let juego = entrada.crear(semilla);
+  /** Cuántas veces se ha reiniciado: la respuesta de una partida abandonada ya no cuenta. */
+  let numeroDePartida = 0;
   let referencia = reloj();
   let pequena = opciones.pequena;
   let estado: EstadoPartida = pequena
@@ -133,13 +152,44 @@ export function crearMotor(opciones: OpcionesMotor): Motor {
     }
   };
 
+  /** Guarda la marca de la partida actual y, si la respuesta llega a tiempo, la enseña. */
+  const guardar = (marca: number) => {
+    const partida = numeroDePartida;
+    const llega = (ventana: VentanaDeFin) => {
+      // Solo cuenta la respuesta de esta partida, y solo si la ventana la sigue esperando: con `R`
+      // o `Esc` la marca se guarda, pero ya no se enseña.
+      if (
+        partida === numeroDePartida &&
+        estado.tipo === "terminada" &&
+        estado.ventana.tipo === "guardando"
+      ) {
+        estado = { ...estado, ventana };
+        avisar();
+      }
+    };
+    guardarMarca(marca).then(
+      (puesto) => llega(puesto === null ? { tipo: "sin-puesto" } : { tipo: "con-puesto", puesto }),
+      (error: unknown) => llega({ tipo: "no-guardada", mensaje: mensajeDeFallo(error) }),
+    );
+  };
+
   /**
-   * Si el juego ha terminado (solo desde en marcha), la partida pasa a terminada; desde entonces el
-   * juego no recibe nada más.
+   * Si el juego ha terminado (solo desde en marcha), la partida pasa a terminada y abre la ventana
+   * de fin: en Guardando, con la petición hecha, si hay una marca de 1 o más; si no, en Sin puesto.
+   * Desde entonces el juego no recibe nada más.
    */
   const fin = (aviso = false): boolean => {
     if (estado.tipo === "en-marcha" && juego.terminado) {
-      estado = { tipo: "terminada", aviso };
+      const marca = juego.marca;
+      const hayMarca = marca !== null && marca >= 1;
+      estado = {
+        tipo: "terminada",
+        aviso,
+        ventana: hayMarca ? { tipo: "guardando" } : { tipo: "sin-puesto" },
+      };
+      if (hayMarca) {
+        guardar(marca);
+      }
       return true;
     }
     return false;
@@ -156,6 +206,7 @@ export function crearMotor(opciones: OpcionesMotor): Motor {
   };
 
   const reiniciar = () => {
+    numeroDePartida += 1;
     semilla = semillas.siguiente();
     juego = entrada.crear(semilla);
     mantenidas = [];
@@ -302,9 +353,15 @@ export function crearMotor(opciones: OpcionesMotor): Motor {
         cambia = pulsarEnMarcha(tecla);
       } else if (estado.tipo === "detenida") {
         cambia = pulsarDetenida(estado.encima, tecla);
-      } else if (!estado.aviso && tecla.tipo === "salir") {
-        // Terminada: hasta la ventana de fin (T-05), `Esc` va al menú y lo demás no hace nada.
-        alSalir();
+      } else if (!estado.aviso && (tecla.tipo === "reiniciar" || tecla.tipo === "salir")) {
+        // Terminada, con la ventana de fin: `R` empieza otra partida y `Esc` va al menú, sin
+        // confirmación y esté como esté la ventana. Con el aviso de ventana pequeña, nada.
+        if (tecla.tipo === "reiniciar") {
+          reiniciar();
+          cambia = true;
+        } else {
+          alSalir();
+        }
       }
       if (cambia) {
         avisar();
@@ -375,12 +432,12 @@ export function crearMotor(opciones: OpcionesMotor): Motor {
             : estado.encima;
           estado = { tipo: "detenida", encima: [...debajo, "pequena"] };
         } else {
-          estado = { tipo: "terminada", aviso: true };
+          estado = { ...estado, aviso: true };
         }
       } else if (estado.tipo === "detenida" && estado.encima.at(-1) === "pequena") {
         estado = { tipo: "detenida", encima: estado.encima.slice(0, -1) };
       } else if (estado.tipo === "terminada") {
-        estado = { tipo: "terminada", aviso: false };
+        estado = { ...estado, aviso: false };
       }
       avisar();
     },

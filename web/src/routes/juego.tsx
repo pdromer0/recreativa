@@ -3,6 +3,7 @@ import { Navigate, useNavigate, useParams } from "react-router";
 import { Ayuda } from "../ayuda";
 import { buscarJuego, type JuegoDelCatalogo, useCatalogo } from "../catalogo";
 import { useEntorno } from "../entorno";
+import { VentanaFin } from "../fin";
 import { crearMotor, type EstadoPartida } from "../motor";
 import { ALTO_LIENZO, ANCHO_LIENZO, type Botones, NEGRO_LIENZO, useMueble } from "../mueble";
 import { mismaTecla } from "../teclas";
@@ -66,7 +67,7 @@ function encimaDe(estado: EstadoPartida): string {
 
 function Partida({ entrada }: { entrada: JuegoDelCatalogo }) {
   const { lienzo, ponerBotones } = useMueble();
-  const { reloj, fotogramas, semillas } = useEntorno();
+  const { reloj, fotogramas, semillas, guardarMarca } = useEntorno();
   const navegar = useNavigate();
   const pantalla = useRef<HTMLDivElement | null>(null);
   // Lo último de la página, para el motor, que se crea una vez por partida.
@@ -79,6 +80,7 @@ function Partida({ entrada }: { entrada: JuegoDelCatalogo }) {
       semillas,
       pequena: esVentanaPequena(innerWidth, innerHeight),
       alSalir: () => salir.current(),
+      guardarMarca: (marca) => guardarMarca(entrada.id, marca),
     }),
   );
   const estado = useSyncExternalStore(motor.suscribir, motor.estado, motor.estado);
@@ -221,12 +223,16 @@ function Partida({ entrada }: { entrada: JuegoDelCatalogo }) {
       data-testid="partida"
       data-estado={estado.tipo}
       data-encima={encimaDe(estado)}
+      data-fin={estado.tipo === "terminada" ? estado.ventana.tipo : undefined}
     >
       {arriba === "pausa" && (
         <div className="partida-aviso" role="dialog" aria-label={TEXTO_PAUSA}>
           <h2>{TEXTO_PAUSA}</h2>
           <p>{TEXTO_PAUSA_TECLAS}</p>
         </div>
+      )}
+      {estado.tipo === "terminada" && (
+        <VentanaFin entrada={entrada} juego={motor.juego()} ventana={estado.ventana} />
       )}
       {arriba === "ayuda" && <Ayuda juego={entrada} />}
       {(arriba === "confirmar-reiniciar" || arriba === "confirmar-salir") && (

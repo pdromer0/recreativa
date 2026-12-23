@@ -33,5 +33,6 @@ export const CATALOGO_DE_PRUEBA: readonly JuegoDelCatalogo[] = [
     fondo: null,
     ignoraRepeticion: false,
     casillaEn: casillaDePrueba,
+    finAlLado: true,
   },
 ];
