@@ -15,6 +15,10 @@ const CARPETA = join(dirname(fileURLToPath(import.meta.url)), "reglas");
  * el almacenamiento, los fotogramas, la red y Web Audio, y `globalThis` y `self`, con los que se
  * llega a ellos) y los del reloj y el azar, porque las reglas reciben el tiempo y la semilla
  * («Arquitectura» de docs/diseno.md).
+ *
+ * La búsqueda es por nombre, sin saber a qué se refiere cada uno: una variable o una clave propias
+ * que se llamen igual (`const history = …`, `{ self: … }`) también fallan. Es a propósito: se
+ * equivoca hacia el lado seguro y basta con cambiarles el nombre.
  */
 const GLOBALES = [
   "window",
@@ -58,6 +62,39 @@ const IMPORTACIONES = [
   /\bimport\s*\(\s*["']([^"']+)["']/g,
   /\brequire\s*\(\s*["']([^"']+)["']/g,
 ];
+
+/** Las palabras tras las que una `/` abre una expresión regular, no una división. */
+const ANTES_DE_EXPRESION = new Set([
+  "return",
+  "typeof",
+  "case",
+  "do",
+  "else",
+  "in",
+  "of",
+  "new",
+  "delete",
+  "void",
+  "throw",
+  "instanceof",
+  "yield",
+  "await",
+]);
+
+/**
+ * Si una `/` (que no abre un comentario) abre una expresión regular, según lo que va antes: nada, un
+ * operador o una puntuación que pide un valor, o una de `ANTES_DE_EXPRESION`. Tras un nombre, un
+ * número, `)`, `]` o `}`, es una división.
+ */
+function empiezaExpresionRegular(anterior: string): boolean {
+  const recortado = anterior.trimEnd();
+  const ultimo = recortado.at(-1);
+  if (ultimo === undefined || "(,=:[!&|?{;+-*%<>~^".includes(ultimo)) {
+    return true;
+  }
+  const palabra = /[\w$]+$/.exec(recortado)?.[0];
+  return palabra !== undefined && ANTES_DE_EXPRESION.has(palabra);
+}
 
 /**
  * El código sin comentarios: `conTextos` deja los textos entre comillas (para leer las
@@ -119,6 +156,33 @@ function separar(fuente: string): { conTextos: string; sinTextos: string } {
       const hasta = fin === -1 ? fuente.length : fin + 2;
       comentario(fuente.slice(i, hasta));
       i = hasta;
+    } else if (caracter === "/" && empiezaExpresionRegular(conTextos)) {
+      // Una expresión regular literal: su contenido no es código ni un texto entre comillas (una
+      // comilla dentro no abre un texto). Se lee hasta la `/` sin escapar fuera de `[…]`, y sus
+      // banderas.
+      let fin = i + 1;
+      let enClase = false;
+      while (fin < fuente.length && fuente[fin] !== "\n") {
+        const actual = fuente[fin];
+        if (actual === "\\") {
+          fin += 2;
+          continue;
+        }
+        if (actual === "[") {
+          enClase = true;
+        } else if (actual === "]") {
+          enClase = false;
+        } else if (actual === "/" && !enClase) {
+          break;
+        }
+        fin += 1;
+      }
+      fin += 1;
+      while (fin < fuente.length && /[a-z]/i.test(fuente[fin] ?? "")) {
+        fin += 1;
+      }
+      comentario(fuente.slice(i, fin));
+      i = fin;
     } else if (caracter === '"' || caracter === "'") {
       let fin = i + 1;
       while (fin < fuente.length && fuente[fin] !== caracter && fuente[fin] !== "\n") {
@@ -251,6 +315,12 @@ describe("la comprobación de capas", () => {
     ["const plantilla = `${window.innerWidth} px`;", "usa «window»"],
     // biome-ignore lint/suspicious/noTemplateCurlyInString: es código de ejemplo con una plantilla.
     ["const anidada = `${`${document.title}`}`;", "usa «document»"],
+    ['const comilla = /"/; window.alert(1);', "usa «window»"],
+    ["const comillas = /['`]/g.test(x) ? document : 0;", "usa «document»"],
+    ["const clase = /[/]'/; navigator.vibrate(1);", "usa «navigator»"],
+    ["if (x) return /'/; localStorage.clear();", "usa «localStorage»"],
+    ["const escala = ancho / window.devicePixelRatio / 2;", "usa «window»"],
+    ["const otra = (alto) / document.body.clientHeight / 2;", "usa «document»"],
   ])("detecta %s", (fuente, problema) => {
     expect(problemas(RUTA, fuente)).toContain(problema);
   });
@@ -270,6 +340,8 @@ describe("la comprobación de capas", () => {
     "const ventana = { ancho: 320 }; ventana.ancho += 1;",
     "estado.window = 3; const documento = estado.document;",
     "const suelo = Math.floor(x / 8); const fecha = estado.Date;",
+    "const patron = /window|document\\/self/gi;",
+    "const clase = /[/window]/u.test(x);",
     'import type { Juego } from "../juego";',
     'import { avanzar } from "./paso";',
     'export * from "./tablero";',
