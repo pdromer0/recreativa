@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, expectTypeOf, test, vi } from "vitest";
 import { CATALOGO } from "./catalogo";
 import { crearSemillas } from "./motor";
+import { ALTO_LIENZO, ANCHO_LIENZO, NEGRO_LIENZO } from "./mueble";
 import { CATALOGO_DE_PRUEBA } from "./pruebas/catalogo";
 import { crearContextoFalso, crearEntornoManual, type EntornoManual } from "./pruebas/entorno";
 import {
@@ -362,6 +363,21 @@ const FILAS: readonly Fila[] = [
       },
     },
   ],
+  ...(["confirmación de Esc sobre la partida", "confirmación de Esc sobre la pausa"] as const).map(
+    (desde): Fila => [
+      desde,
+      ["S"],
+      {
+        lleva: "",
+        tiempo: 0,
+        comprobar: () => {
+          expect(ruta()).toBe("/");
+          expect(screen.queryByTestId("partida")).toBeNull();
+          expect(JUEGOS_CREADOS).toHaveLength(1);
+        },
+      },
+    ],
+  ),
   ["confirmación de R sobre la partida", ["N", "Esc"], { lleva: "en-marcha", tiempo: 0 }],
   ["confirmación de Esc sobre la partida", ["N", "Esc"], { lleva: "en-marcha", tiempo: 0 }],
   ["confirmación de R sobre la pausa", ["N", "Esc"], { lleva: "detenida:pausa", tiempo: 0 }],
@@ -860,12 +876,19 @@ describe("lienzo", () => {
     expect(delJuego()).toHaveLength(1);
   });
 
-  test("el fondo del juego va en el lienzo y se quita al salir de la partida", async () => {
+  test("el fondo del juego va en el lienzo; al salir se quita y el lienzo queda pintado de negro", async () => {
     abrir("prueba-uno");
+    provocar();
     const lienzo = screen.getByTestId("lienzo");
     expect(lienzo.style.backgroundImage).toContain("/imagenes/vibora-bosque.png");
+    contexto.ordenes.length = 0;
     await act(() => web.router.navigate("/"));
     expect(lienzo.style.backgroundImage).toBe("");
+    expect(contexto.ordenes.at(-1)).toEqual({
+      orden: "fillRect",
+      argumentos: [0, 0, ANCHO_LIENZO, ALTO_LIENZO],
+      color: NEGRO_LIENZO,
+    });
   });
 });
 

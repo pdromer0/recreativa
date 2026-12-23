@@ -16,6 +16,8 @@ import { useBloqueoDeTeclas, useVentanaPequena } from "./ventana";
 /** El lienzo del juego: 320 × 240 píxeles internos, escalado a la capa del juego. */
 export const ANCHO_LIENZO = 320;
 export const ALTO_LIENZO = 240;
+/** El negro con que se pinta el lienzo sin partida (al abrir la web y al salir de una partida). */
+export const NEGRO_LIENZO = "#000000";
 
 export const TEXTO_VENTANA_PEQUENA = "Agranda la ventana";
 
@@ -117,7 +119,7 @@ export function Mueble({ children }: { children: ReactNode }) {
       return;
     }
     contexto.imageSmoothingEnabled = false;
-    contexto.fillStyle = "#000000";
+    contexto.fillStyle = NEGRO_LIENZO;
     contexto.fillRect(0, 0, ANCHO_LIENZO, ALTO_LIENZO);
   }, []);
 

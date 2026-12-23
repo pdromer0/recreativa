@@ -4,7 +4,7 @@ import { Ayuda } from "../ayuda";
 import { buscarJuego, type JuegoDelCatalogo, useCatalogo } from "../catalogo";
 import { useEntorno } from "../entorno";
 import { crearMotor, type EstadoPartida } from "../motor";
-import { ALTO_LIENZO, ANCHO_LIENZO, type Botones, useMueble } from "../mueble";
+import { ALTO_LIENZO, ANCHO_LIENZO, type Botones, NEGRO_LIENZO, useMueble } from "../mueble";
 import { mismaTecla } from "../teclas";
 import { esVentanaPequena } from "../ventana";
 
@@ -189,8 +189,12 @@ function Partida({ entrada }: { entrada: JuegoDelCatalogo }) {
       elemento?.removeEventListener("contextmenu", menuContextual);
       fotogramas.cancelar(fotograma);
       dejarDePintar();
-      // Al salir de la partida, el lienzo vuelve a negro y los botones se apagan.
-      contexto?.clearRect(0, 0, ANCHO_LIENZO, ALTO_LIENZO);
+      // Al salir de la partida, el lienzo vuelve a negro (pintado, como lo deja el mueble) y los
+      // botones se apagan.
+      if (contexto) {
+        contexto.fillStyle = NEGRO_LIENZO;
+        contexto.fillRect(0, 0, ANCHO_LIENZO, ALTO_LIENZO);
+      }
       if (lienzoDelMueble) {
         lienzoDelMueble.style.backgroundImage = "";
         lienzoDelMueble.style.backgroundSize = "";
