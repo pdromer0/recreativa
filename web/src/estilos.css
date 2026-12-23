@@ -383,11 +383,15 @@ body {
   font-size: 0.7em;
 }
 
-/* La ventana de fin de Desminado: a la derecha, al lado del tablero, sin taparlo. */
+/*
+ * La ventana de fin de Desminado: a la derecha, al lado del tablero, sin taparlo. El tablero acaba
+ * en el 65 % del ancho (x = 208 de 320) y la ventana, como mucho, empieza en el 66 %: 2 % de margen
+ * y 32 % de ancho.
+ */
 .partida-fin-lado {
   left: auto;
   right: 2%;
-  max-width: 34%;
+  max-width: 32%;
   padding: 0.6em 0.8em;
   transform: translateY(-50%);
 }

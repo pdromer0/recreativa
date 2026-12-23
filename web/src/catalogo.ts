@@ -1,5 +1,7 @@
 import { createContext, useContext } from "react";
+import { casillaEn, dibujarDesminado } from "./dibujo/desminado";
 import { dibujarVibora } from "./dibujo/vibora";
+import { crearDesminado } from "./reglas/desminado";
 import type { Accion, Casilla, CrearJuego, Juego } from "./reglas/juego";
 import { crearVibora } from "./reglas/vibora";
 
@@ -67,10 +69,38 @@ const VIBORA: JuegoDelCatalogo = {
 };
 
 /**
+ * Desminado: `Espacio` descubre (botón rojo) y `M` marca (botón amarillo); el clic izquierdo
+ * descubre y el derecho marca, y la ayuda lo dice junto a cada tecla. Menor es mejor, en décimas.
+ * La ventana de fin va al lado del tablero, para que se vean las minas.
+ */
+const DESMINADO: JuegoDelCatalogo = {
+  id: "buscaminas",
+  nombre: "Desminado",
+  sentido: "menor",
+  formato: "decimas",
+  teclas: [
+    {
+      tecla: " ",
+      nombre: "Espacio",
+      accion: "descubrir",
+      descripcion: "Descubrir o clic izquierdo",
+    },
+    { tecla: "m", nombre: "M", accion: "marcar", descripcion: "Bandera o clic derecho" },
+  ],
+  botones: { rojo: "descubrir", amarillo: "marcar" },
+  crear: crearDesminado,
+  dibujar: dibujarDesminado,
+  fondo: "/imagenes/desminado-jardin.png",
+  ignoraRepeticion: false,
+  casillaEn,
+  finAlLado: true,
+};
+
+/**
  * Los juegos hechos, en el orden del menú. Cada tarea de juego añade el suyo; al final del hito:
  * Víbora, Desminado, Derrumbe y Marcianos. Los juegos de prueba solo existen en los tests.
  */
-export const CATALOGO: readonly JuegoDelCatalogo[] = [VIBORA];
+export const CATALOGO: readonly JuegoDelCatalogo[] = [VIBORA, DESMINADO];
 
 /** El catálogo que usan las páginas: el real, salvo que un test ponga otro con su proveedor. */
 export const ContextoCatalogo = createContext<readonly JuegoDelCatalogo[]>(CATALOGO);
