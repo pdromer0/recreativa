@@ -104,7 +104,7 @@ decisiones:
     por_que_no_escalo: "Es aspecto, que Pedro juzga en las paradas; cambiarlo solo toca routes/juego.tsx y estilos.css."
 
   - id: T-02-D11
-    decision: "El fondo del juego va como imagen de fondo (CSS) del lienzo; el lienzo se borra (clearRect) y, si la partida no está detenida, el juego dibuja encima. Al salir de la partida se quita el fondo, el lienzo se pinta de negro (fillRect con NEGRO_LIENZO, como lo deja el mueble al abrir la web) y se apagan los botones."
+    decision: "El fondo del juego va como imagen de fondo (CSS) del lienzo; el lienzo se borra (clearRect) y, si la partida no está detenida, el juego dibuja encima, entre save y restore del contexto para que lo que cambie (transformación, transparencia…) no llegue al borrado ni al negro del final. Al salir de la partida se quita el fondo, el lienzo se pinta de negro (fillRect con NEGRO_LIENZO, como lo deja el mueble al abrir la web) y se apagan los botones."
     motivo: "Tapado, «solo el fondo y la superpuesta»: borrar deja ver el fondo sin redibujarlo en cada fotograma. El menú y «Récords» vuelven a negro: la revisión del PR (ronda 1) vio que la primera versión solo borraba al salir y dejaba el lienzo transparente, no negro."
     alternativas:
       - "Dibujar la imagen en el lienzo con drawImage en cada fotograma."
@@ -167,8 +167,8 @@ decisiones:
     por_que_no_escalo: "Sigue la tabla al pie de la letra."
 
   - id: T-02-D17
-    decision: "El analizador del test capas reconoce las expresiones regulares literales (una / tras nada, un operador, una puntuación que pide un valor o return, typeof y parecidas; tras un nombre, un número, ), ] o }, es una división) y no mira dentro de ellas. La búsqueda de objetos globales sigue siendo por nombre: una variable o una clave propias que se llamen como uno (const history, { self: … }) también fallan."
-    motivo: "La revisión del PR (ronda 1) vio que una comilla dentro de una expresión regular desordenaba la separación de textos y podía esconder un global de después. Distinguir una variable propia de un global pide el compilador con su análisis de nombres; fallar con un nombre propio se equivoca hacia el lado seguro y se arregla cambiándolo."
+    decision: "El analizador del test capas reconoce las expresiones regulares literales (una / tras nada, un operador, una puntuación que pide un valor o return, typeof y parecidas que no sean una propiedad; tras un nombre, un número, ++, --, ), ] o }, es una división) y no mira dentro de ellas. Una expresión o un texto entre comillas que no cierran en su línea no lo son: su / o su comilla se leen como código y lo de después se sigue mirando. La búsqueda de objetos globales sigue siendo por nombre: una variable o una clave propias que se llamen como uno (const history, { self: … }) también fallan."
+    motivo: "La revisión del PR (ronda 1) vio que una comilla dentro de una expresión regular desordenaba la separación de textos y podía esconder un global de después; la revisión propia de la corrección, que una división mal adivinada (x++ / 2) o una expresión tras ) tapaban el resto de la línea. Cerrar en la línea es lo que distingue una expresión o un texto de verdad, así que el analizador se equivoca hacia el lado seguro. Distinguir una variable propia de un global pide el compilador con su análisis de nombres; fallar con un nombre propio también se equivoca hacia el lado seguro y se arregla cambiándolo."
     alternativas:
       - "Usar el API del compilador de TypeScript para resolver cada nombre."
       - "Saltarse las claves de objeto (nombre seguido de dos puntos): escondería un global en un ternario (c ? window : x)."

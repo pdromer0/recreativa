@@ -83,17 +83,81 @@ const ANTES_DE_EXPRESION = new Set([
 
 /**
  * Si una `/` (que no abre un comentario) abre una expresión regular, según lo que va antes: nada, un
- * operador o una puntuación que pide un valor, o una de `ANTES_DE_EXPRESION`. Tras un nombre, un
- * número, `)`, `]` o `}`, es una división.
+ * operador o una puntuación que pide un valor, o una de `ANTES_DE_EXPRESION` (que no sea una
+ * propiedad, como `obj.in`). Tras un nombre, un número, `++`, `--`, `)`, `]` o `}`, es una división.
+ * Si se equivoca, `separar` se protege: una expresión o un texto que no cierran en su línea no lo son.
  */
 function empiezaExpresionRegular(anterior: string): boolean {
   const recortado = anterior.trimEnd();
   const ultimo = recortado.at(-1);
+  if (recortado.endsWith("++") || recortado.endsWith("--")) {
+    return false;
+  }
   if (ultimo === undefined || "(,=:[!&|?{;+-*%<>~^".includes(ultimo)) {
     return true;
   }
-  const palabra = /[\w$]+$/.exec(recortado)?.[0];
-  return palabra !== undefined && ANTES_DE_EXPRESION.has(palabra);
+  const [palabra, antes] = partirPalabra(recortado);
+  return antes !== "." && ANTES_DE_EXPRESION.has(palabra);
+}
+
+/** La palabra del final de `texto` y el carácter que va antes de ella (sin blancos). */
+function partirPalabra(texto: string): [string, string | undefined] {
+  const palabra = /[\w$]+$/.exec(texto)?.[0] ?? "";
+  return [
+    palabra,
+    texto
+      .slice(0, texto.length - palabra.length)
+      .trimEnd()
+      .at(-1),
+  ];
+}
+
+/**
+ * Dónde acaba la expresión regular literal que empieza en `inicio` (tras sus banderas): en la `/` sin
+ * escapar fuera de `[…]`. `null` si no cierra en su línea: entonces no era una expresión.
+ */
+function finDeExpresion(fuente: string, inicio: number): number | null {
+  let fin = inicio + 1;
+  let enClase = false;
+  while (fin < fuente.length && fuente[fin] !== "\n") {
+    const actual = fuente[fin];
+    if (actual === "\\") {
+      fin += fuente[fin + 1] === "\n" ? 1 : 2;
+      continue;
+    }
+    if (actual === "[") {
+      enClase = true;
+    } else if (actual === "]") {
+      enClase = false;
+    } else if (actual === "/" && !enClase) {
+      fin += 1;
+      while (fin < fuente.length && /[a-z]/i.test(fuente[fin] ?? "")) {
+        fin += 1;
+      }
+      return fin;
+    }
+    fin += 1;
+  }
+  return null;
+}
+
+/**
+ * Dónde acaba el texto entre comillas que empieza en `inicio` (tras su comilla de cierre). `null` si
+ * no cierra en su línea (una barra al final de la línea la continúa): entonces no era un texto.
+ */
+function finDeTexto(fuente: string, inicio: number): number | null {
+  const comilla = fuente[inicio];
+  let fin = inicio + 1;
+  while (fin < fuente.length && fuente[fin] !== "\n") {
+    if (fuente[fin] === "\\") {
+      fin += 2;
+    } else if (fuente[fin] === comilla) {
+      return fin + 1;
+    } else {
+      fin += 1;
+    }
+  }
+  return null;
 }
 
 /**
@@ -158,38 +222,26 @@ function separar(fuente: string): { conTextos: string; sinTextos: string } {
       i = hasta;
     } else if (caracter === "/" && empiezaExpresionRegular(conTextos)) {
       // Una expresión regular literal: su contenido no es código ni un texto entre comillas (una
-      // comilla dentro no abre un texto). Se lee hasta la `/` sin escapar fuera de `[…]`, y sus
-      // banderas.
-      let fin = i + 1;
-      let enClase = false;
-      while (fin < fuente.length && fuente[fin] !== "\n") {
-        const actual = fuente[fin];
-        if (actual === "\\") {
-          fin += 2;
-          continue;
-        }
-        if (actual === "[") {
-          enClase = true;
-        } else if (actual === "]") {
-          enClase = false;
-        } else if (actual === "/" && !enClase) {
-          break;
-        }
-        fin += 1;
+      // comilla dentro no abre un texto). Si no cierra en su línea, la `/` es código.
+      const fin = finDeExpresion(fuente, i);
+      if (fin === null) {
+        codigo(caracter);
+        i += 1;
+      } else {
+        comentario(fuente.slice(i, fin));
+        i = fin;
       }
-      fin += 1;
-      while (fin < fuente.length && /[a-z]/i.test(fuente[fin] ?? "")) {
-        fin += 1;
-      }
-      comentario(fuente.slice(i, fin));
-      i = fin;
     } else if (caracter === '"' || caracter === "'") {
-      let fin = i + 1;
-      while (fin < fuente.length && fuente[fin] !== caracter && fuente[fin] !== "\n") {
-        fin += fuente[fin] === "\\" ? 2 : 1;
+      // Un texto entre comillas; si no cierra en su línea, la comilla es código (lo de después se
+      // sigue mirando).
+      const fin = finDeTexto(fuente, i);
+      if (fin === null) {
+        codigo(caracter);
+        i += 1;
+      } else {
+        texto(fuente.slice(i, fin));
+        i = fin;
       }
-      texto(fuente.slice(i, fin + 1));
-      i = fin + 1;
     } else if (caracter === "`") {
       texto("`");
       i += 1;
@@ -320,6 +372,12 @@ describe("la comprobación de capas", () => {
     ["const clase = /[/]'/; navigator.vibrate(1);", "usa «navigator»"],
     ["if (x) return /'/; localStorage.clear();", "usa «localStorage»"],
     ["const escala = ancho / window.devicePixelRatio / 2;", "usa «window»"],
+    ["const y = vidas++ / 2; window.alert(1); const z = 1 / 2;", "usa «window»"],
+    ["const y = vidas-- / 2; window.alert(1); const z = 1 / 2;", "usa «window»"],
+    ["const z = obj.in / window.devicePixelRatio / 2;", "usa «window»"],
+    ["let of = 3; const r = of / window.devicePixelRatio;", "usa «window»"],
+    ["const r = /abc\\\nwindow.alert(1); /x/;", "usa «window»"],
+    ["if (x) /'/.test(s); window.alert(1);", "usa «window»"],
     ["const otra = (alto) / document.body.clientHeight / 2;", "usa «document»"],
   ])("detecta %s", (fuente, problema) => {
     expect(problemas(RUTA, fuente)).toContain(problema);

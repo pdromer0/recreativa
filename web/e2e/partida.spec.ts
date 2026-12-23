@@ -26,6 +26,7 @@ test("el menú enseña los juegos del catálogo real y cada uno abre su partida"
 
   // Abrir una ruta directamente devuelve la web, no un 404 del servidor. Los juegos de prueba no van
   // en la web construida: su ruta lleva al menú, como una desconocida.
+  expect(CATALOGO_DE_PRUEBA.length).toBeGreaterThan(0);
   for (const juego of CATALOGO_DE_PRUEBA) {
     const respuesta = await page.goto(`/juego/${juego.id}`);
     expect(respuesta?.status(), juego.id).toBe(200);

@@ -820,9 +820,12 @@ describe("teclas del navegador", () => {
 });
 
 describe("lienzo", () => {
-  /** Las órdenes del dibujo del juego: todas menos el borrado del lienzo, que es de la página. */
+  /** Las órdenes de la página, alrededor del dibujo del juego: el borrado y guardar su estado. */
+  const DE_LA_PAGINA = new Set(["clearRect", "save", "restore"]);
+
+  /** Las órdenes del dibujo del juego: todas menos las de la página. */
   function delJuego() {
-    return contexto.ordenes.filter((orden) => orden.orden !== "clearRect");
+    return contexto.ordenes.filter((orden) => !DE_LA_PAGINA.has(orden.orden));
   }
 
   test.each([
@@ -860,6 +863,13 @@ describe("lienzo", () => {
     provocar();
     expect(delJuego().map(({ orden, color }) => [orden, color])).toEqual([
       ["fillRect", COLOR_DEL_JUEGO],
+    ]);
+    // El dibujo del juego va entre save y restore: lo que cambie del contexto no sale de él.
+    expect(contexto.ordenes.map(({ orden }) => orden)).toEqual([
+      "clearRect",
+      "save",
+      "fillRect",
+      "restore",
     ]);
     pulsar("p");
     pulsar("p");

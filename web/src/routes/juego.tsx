@@ -98,7 +98,14 @@ function Partida({ entrada }: { entrada: JuegoDelCatalogo }) {
       }
       contexto.clearRect(0, 0, ANCHO_LIENZO, ALTO_LIENZO);
       if (!motor.tapado()) {
-        entrada.dibujar(contexto, motor.juego());
+        // Lo que el juego cambie del contexto (transformación, transparencia…) no sale de su dibujo:
+        // el borrado y el negro del final se pintan siempre con el estado de partida.
+        contexto.save();
+        try {
+          entrada.dibujar(contexto, motor.juego());
+        } finally {
+          contexto.restore();
+        }
       }
     };
     pintar();
