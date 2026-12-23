@@ -1,0 +1,76 @@
+import { render } from "@testing-library/react";
+import { createMemoryRouter, Outlet, RouterProvider, useLocation } from "react-router";
+import { type AlmacenAviso, ContextoAviso, crearAlmacenAviso } from "../aviso";
+import { ContextoCatalogo, type JuegoDelCatalogo } from "../catalogo";
+import { Mueble } from "../mueble";
+import Desconocida from "../routes/desconocida";
+import Juego from "../routes/juego";
+import Menu from "../routes/menu";
+import Records from "../routes/records";
+
+// Monta la web como la raíz (el mueble con las rutas de routes.ts) en un router de memoria, con el
+// catálogo y el almacén del aviso que diga el test. Solo para los tests.
+
+/** Enseña la ruta actual, para comprobar adónde lleva una tecla. */
+function Ruta() {
+  return <span data-testid="ruta">{useLocation().pathname}</span>;
+}
+
+/** Como la raíz: el mueble alrededor de la página, que no se vuelve a montar al cambiar de ruta. */
+function Raiz() {
+  return (
+    <>
+      <Mueble>
+        <Outlet />
+      </Mueble>
+      <Ruta />
+    </>
+  );
+}
+
+export interface Montada {
+  readonly router: ReturnType<typeof createMemoryRouter>;
+  readonly almacen: AlmacenAviso;
+  readonly desmontar: () => void;
+}
+
+export function montarWeb({
+  ruta = "/",
+  catalogo,
+  almacen = crearAlmacenAviso(() => new Promise(() => {})),
+}: {
+  ruta?: string;
+  catalogo: readonly JuegoDelCatalogo[];
+  almacen?: AlmacenAviso;
+}): Montada {
+  const router = createMemoryRouter(
+    [
+      {
+        path: "/",
+        element: <Raiz />,
+        children: [
+          { index: true, element: <Menu /> },
+          { path: "juego/:nombre", element: <Juego /> },
+          { path: "records", element: <Records /> },
+          { path: "*", element: <Desconocida /> },
+        ],
+      },
+    ],
+    { initialEntries: [ruta] },
+  );
+  const { unmount } = render(
+    <ContextoCatalogo.Provider value={catalogo}>
+      <ContextoAviso.Provider value={almacen}>
+        <RouterProvider router={router} />
+      </ContextoAviso.Provider>
+    </ContextoCatalogo.Provider>,
+  );
+  return { router, almacen, desmontar: unmount };
+}
+
+/** Pone el tamaño de la ventana de jsdom y avisa con `resize`. */
+export function ponerVentana(ancho: number, alto: number): void {
+  Object.defineProperty(window, "innerWidth", { configurable: true, writable: true, value: ancho });
+  Object.defineProperty(window, "innerHeight", { configurable: true, writable: true, value: alto });
+  window.dispatchEvent(new Event("resize"));
+}

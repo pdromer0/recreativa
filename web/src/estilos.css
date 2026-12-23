@@ -1,0 +1,358 @@
+/*
+ * El mueble y lo que va en su pantalla. Las posiciones del mueble van en porcentajes de la imagen
+ * `mueble.png` (1024 × 936), para que encajen a cualquier tamaño.
+ */
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #484548;
+}
+
+body {
+  font-family: "Press Start 2P", monospace;
+  color: #f2f2f2;
+}
+
+/* La sala: el mueble entero cabe en la ventana, centrado. */
+.sala {
+  display: grid;
+  place-items: center;
+  width: 100vw;
+  height: 100vh;
+}
+
+.mueble {
+  position: relative;
+  width: min(100vw, calc(100vh * 1024 / 936));
+  aspect-ratio: 1024 / 936;
+  background: url("/imagenes/mueble.png") center / 100% 100% no-repeat;
+  container-type: inline-size;
+}
+
+/* La marquesina: el texto sobre la crema, entre las franjas. */
+.marquesina {
+  position: absolute;
+  left: 30%;
+  top: 5%;
+  width: 40%;
+  height: 9%;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3.2cqw;
+  font-weight: normal;
+  line-height: 1;
+  white-space: nowrap;
+  color: #212122;
+}
+
+/*
+ * El joystick: una copia de la palanca de la imagen (x 370–430, y 722–786) que se inclina sobre un
+ * parche de la misma imagen sacado de más a la derecha (x 450–510), con las mismas franjas. En
+ * reposo no se ve ninguno y queda la palanca de la imagen.
+ */
+.joystick {
+  pointer-events: none;
+}
+
+.joystick-parche,
+.joystick-palanca {
+  position: absolute;
+  left: 36.133%;
+  top: 77.137%;
+  width: 5.859%;
+  height: 6.838%;
+  background-image: url("/imagenes/mueble.png");
+  background-size: 1706.667% 1462.5%;
+  visibility: hidden;
+}
+
+.joystick-parche {
+  background-position: 46.68% 82.798%;
+}
+
+.joystick-palanca {
+  background-position: 38.382% 82.798%;
+  transform-origin: 50% 100%;
+}
+
+.joystick:not([data-inclinacion="reposo"]) .joystick-parche,
+.joystick:not([data-inclinacion="reposo"]) .joystick-palanca {
+  visibility: visible;
+}
+
+.joystick[data-inclinacion="izquierda"] .joystick-palanca {
+  transform: rotate(-14deg);
+}
+
+.joystick[data-inclinacion="derecha"] .joystick-palanca {
+  transform: rotate(14deg);
+}
+
+.joystick[data-inclinacion="arriba"] .joystick-palanca {
+  transform: translateY(-10%) scale(0.94);
+}
+
+.joystick[data-inclinacion="abajo"] .joystick-palanca {
+  transform: translateY(6%) scale(1.04);
+}
+
+/* Los botones: un brillo encima de cada uno, apagado mientras no se pulsa su tecla. */
+.boton {
+  position: absolute;
+  top: 83.333%;
+  width: 6.055%;
+  height: 4.274%;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: screen;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 70%), rgb(255 255 255 / 0%));
+}
+
+.boton[data-encendido="true"] {
+  opacity: 1;
+}
+
+.boton-rojo {
+  left: 50.098%;
+  box-shadow: 0 0 1.5cqw 0.4cqw #fb2116;
+}
+
+.boton-amarillo {
+  left: 56.738%;
+  box-shadow: 0 0 1.5cqw 0.4cqw #fedc0b;
+}
+
+.boton-azul {
+  left: 63.379%;
+  box-shadow: 0 0 1.5cqw 0.4cqw #016ee9;
+}
+
+/* El hueco de la pantalla y, dentro, la capa del juego en 4:3 con bandas negras a los lados. */
+.hueco {
+  position: absolute;
+  left: 20.1%;
+  top: 28.4%;
+  width: 59.6%;
+  height: 45.6%;
+  display: flex;
+  justify-content: center;
+  background: #000000;
+  overflow: hidden;
+}
+
+.capa {
+  position: relative;
+  flex: none;
+  height: 100%;
+  aspect-ratio: 4 / 3;
+  background: #000000;
+  overflow: hidden;
+  container-type: size;
+}
+
+/*
+ * Lo que va dentro de la capa: 24 líneas de texto en la altura del lienzo (10 px de lienzo por
+ * línea). Va en los hijos y no en la capa: `cqh` mide el contenedor de arriba, no el propio.
+ */
+.pagina,
+.ventana-pequena {
+  font-size: calc(100cqh / 24);
+}
+
+.lienzo {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.pagina {
+  position: absolute;
+  inset: 0;
+}
+
+/* Las superpuestas de la pantalla: opacas, para que el texto contraste con su fondo. */
+.superpuesta {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  padding: 1.5em;
+  background: #000000;
+}
+
+.ventana-pequena {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1em;
+  text-align: center;
+  line-height: 1.6;
+  background: #000000;
+  color: #f8c64a;
+}
+
+/* El efecto CRT, encima de todo lo de la pantalla: líneas de barrido y esquinas oscurecidas. */
+.crt {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at center, rgb(0 0 0 / 0%) 60%, rgb(0 0 0 / 45%) 100%),
+    repeating-linear-gradient(
+      to bottom,
+      rgb(0 0 0 / 0%) 0,
+      rgb(0 0 0 / 0%) 2px,
+      rgb(0 0 0 / 18%) 2px,
+      rgb(0 0 0 / 18%) 3px
+    );
+  animation: parpadeo 0.16s steps(2) infinite;
+}
+
+@keyframes parpadeo {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0.9;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crt {
+    animation: none;
+  }
+}
+
+/* El menú. */
+.menu {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5em;
+  padding: 1em;
+  box-sizing: border-box;
+}
+
+.menu-opciones {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8em;
+}
+
+.menu-opcion {
+  font: inherit;
+  color: #f2f2f2;
+  background: #000000;
+  border: 0;
+  padding: 0.4em 0.8em;
+  cursor: pointer;
+}
+
+.menu-opcion::before {
+  content: "\00a0\00a0";
+}
+
+.menu-opcion[aria-current="true"] {
+  color: #f8c64a;
+}
+
+.menu-opcion[aria-current="true"]::before {
+  content: ">\00a0";
+}
+
+/* El foco se ve siempre: un recuadro dorado de 2 px sobre el negro. */
+.menu-opcion:focus {
+  outline: 2px solid #f8c64a;
+  outline-offset: 2px;
+}
+
+.menu-aviso {
+  margin: 0;
+  min-height: 1em;
+  max-width: 100%;
+  font-size: 0.7em;
+  line-height: 1.6;
+  text-align: center;
+  overflow-wrap: anywhere;
+  color: #f8c64a;
+}
+
+/* La ayuda de un juego. */
+.ayuda {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8em;
+  font-size: 0.8em;
+  line-height: 1.5;
+}
+
+.ayuda h2,
+.ayuda h3 {
+  margin: 0;
+  font-size: 1em;
+  font-weight: normal;
+  color: #f8c64a;
+}
+
+.ayuda dl {
+  margin: 0;
+}
+
+.ayuda-fila {
+  display: flex;
+  gap: 1em;
+}
+
+.ayuda-fila dt {
+  flex: 0 0 7em;
+}
+
+.ayuda-fila dd {
+  margin: 0;
+}
+
+.ayuda-pie {
+  margin: auto 0 0;
+}
+
+/* La página «Récords» (sus tablas llegan con T-06). */
+.records {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5em;
+}
+
+.records h2 {
+  margin: 0;
+  font-size: 1em;
+  font-weight: normal;
+  color: #f8c64a;
+}
+
+.records p {
+  margin: 0;
+  font-size: 0.7em;
+}

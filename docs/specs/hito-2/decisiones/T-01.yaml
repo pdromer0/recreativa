@@ -1,0 +1,152 @@
+tarea: T-01
+decisiones:
+  - id: T-01-D1
+    decision: "El catálogo de la web (web/src/catalogo.ts) lleva id, nombre, sentido, formato, teclas propias y botones; «cómo se crea» lo añade T-02 con la interfaz común de las reglas."
+    motivo: "La interfaz común de las reglas es de T-02 («Web · Reglas de los juegos»); escribir aquí una provisional obligaría a T-02 a cambiarla. CATALOGO empieza vacío y los tests usan un catálogo de prueba por un contexto de React."
+    alternativas:
+      - "Un campo crear con un tipo provisional (semilla) => unknown."
+      - "Definir aquí la interfaz común de las reglas."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es el orden de las tareas que fija la spec; T-02 completa el tipo sin cambiar lo que usa el menú."
+
+  - id: T-01-D2
+    decision: "Los ejemplos van en contrato/records.json: una lista casos, cada uno con nombre, descripcion, condiciones (base, marcas, falla_escritura, fecha_hora), peticion (metodo, ruta, cabeceras, cuerpo) y respuesta (estado, cuerpo); contrato/README.md describe el formato. Los dos casos de T-01 son records-sin-aviso (sin base) y records-aviso-base-danada (base dañada a 2026-12-23T15:30:00, copia records.sqlite3.danado-20261223-153000), con Host 127.0.0.1:8765."
+    motivo: "El contrato pide un solo fichero en contrato/ con nombre, condiciones de partida, petición y respuesta, pero no fija su forma; T-03 y T-04 añaden casos y test_contrato.py los recorre. El nombre de la copia sigue «Datos» (records.sqlite3.danado-AAAAMMDD-HHMMSS) con la fecha y hora del caso."
+    alternativas:
+      - "Un fichero por caso."
+      - "Las condiciones como texto libre."
+      - "Cabeceras con PUERTO para sustituir en el test."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Lo deja abierto la spec y solo hay dos casos: T-03 y T-04 pueden ajustarlo en su PR, cambiando el fichero y sus lectores juntos."
+
+  - id: T-01-D3
+    decision: "Tab y Mayús+Tab son los nativos del navegador, sin atrapar el foco; la señal sigue al foco (onFocus) y ↑ y ↓ mueven también el foco. Al abrir, el foco va a la primera opción."
+    motivo: "Así señal y foco son la misma opción y Enter elige siempre la que se ve; el recuadro del foco se ve con :focus, también tras un foco por programa."
+    alternativas:
+      - "Tab que da la vuelta dentro del menú."
+      - "Señal y foco independientes."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "La spec solo pide que Tab y Mayús+Tab recorran las mismas opciones con el foco visible; es la opción con menos comportamiento propio."
+
+  - id: T-01-D4
+    decision: "Con la ventana pequeña, un oyente de keydown en la captura de window corta la propagación de toda tecla, también con Ctrl, Alt o Meta y F1–F12, y además su efecto por defecto salvo en los atajos del navegador: F1–F12 y las teclas con Ctrl, Alt o Meta que no sean Enter, Espacio, Tab ni flechas (esas actúan sobre la página: pulsan un botón, mueven el foco o vuelven atrás con Alt+←). Mira el tamaño de la ventana al pulsar. Encoger suelta el joystick."
+    motivo: "«Ninguna tecla hace nada» en cualquier página: ninguna llega al menú, al joystick, a «Récords» ni a la página de juego de T-02, y Tab, Enter o Espacio no mueven el foco ni pulsan un botón. La revisión del PR (ronda 1) vio que la primera versión dejaba llegar a la página las teclas con modificador (Ctrl+← inclinaba el joystick y Ctrl+Esc salía de «Récords»). Los atajos del propio navegador (recargar, cerrar la pestaña) siguen, porque no son de la página."
+    alternativas:
+      - "Que cada página mire si la ventana es pequeña."
+      - "Marcar la página como inert bajo el aviso."
+      - "Quitar también el efecto de los atajos del navegador (la ventana pequeña no dejaría recargar ni cerrar con el teclado)."
+      - "Dejar pasar a la página las teclas con modificador (la primera versión)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Ninguna tecla llega a la página, que es lo que pide la spec; lo único que se deja es lo que hace el navegador fuera de la web, que la spec no regula. Es un solo sitio que T-02 hereda."
+
+  - id: T-01-D5
+    decision: "El estado del aviso del arranque vive en un almacén que crea la raíz, no en el menú; antes de abrir el menú por primera vez está en Sin aviso, así que esa apertura pide los datos."
+    motivo: "La tabla dice qué pasa al volver a abrir el menú en cada estado (en Cargando no se pide otra vez), y eso necesita recordar el estado entre aperturas; StrictMode, que monta dos veces, no hace dos peticiones."
+    alternativas:
+      - "Estado dentro del menú y una petición por montaje."
+      - "Un estado Inicial aparte."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es la forma de cumplir la tabla de la spec; no añade estados que se vean."
+
+  - id: T-01-D6
+    decision: "Cuenta como «falla la petición» cualquier respuesta que no sea 2xx, un cuerpo que no es JSON o un aviso que no es texto ni null, además del fallo de red."
+    motivo: "El menú solo distingue entre respuesta con o sin aviso y fallo; una respuesta que no es la del contrato no se puede enseñar como aviso."
+    alternativas:
+      - "Solo el fallo de red; lo demás, como Sin aviso."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es lo más prudente: avisa de que los récords pueden no guardarse en vez de callarlo."
+
+  - id: T-01-D7
+    decision: "La petición del menú se da por fallida a los 5 s (pasa a Sin servidor), como las de la ventana de fin y «Récords»; el cliente completo de T-05 puede sustituirla."
+    motivo: "La revisión propia vio que, sin tiempo máximo, un servidor que no contesta deja el menú en Cargando para siempre: la tabla no vuelve a pedir en Cargando y el aviso «No se puede hablar con el servidor» no saldría nunca. Era la primera versión del plan."
+    alternativas:
+      - "Sin tiempo máximo (la primera versión)."
+      - "Volver a pedir al abrir el menú si la petición pendiente es vieja."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Un tiempo agotado es «falla la petición» de la tabla, y 5 s es el valor que la spec ya usa para las demás peticiones de la web."
+
+  - id: T-01-D8
+    decision: "Los botones del mueble se encienden desde la página por useMueble().ponerBotones; en T-01 no los enciende nadie. useMueble().lienzo da el lienzo a la página de juego."
+    motivo: "El motor (T-02) es quien sabe qué acción hace cada tecla y si la partida está detenida («Web · Motor de partida» expone qué botones están pulsados); el mueble solo los pinta."
+    alternativas:
+      - "Encender los botones en el mueble según las teclas del juego del catálogo."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Sigue el reparto de diseno.md entre motor y mueble."
+
+  - id: T-01-D9
+    decision: "El joystick es una copia recortada de la palanca de mueble.png (x 370–430, y 722–786) que gira 14° a los lados o sube y baja, sobre un parche de la misma imagen sacado de x 450–510, con las mismas franjas; en reposo no se ve ninguno. Los botones se iluminan con un brillo encima."
+    motivo: "La imagen ya trae el joystick dibujado; así se inclina sin ficheros nuevos ni otro dibujo. Pedro juzga el aspecto en las paradas."
+    alternativas:
+      - "Un joystick dibujado con CSS encima del de la imagen."
+      - "Solo un desplazamiento, sin parche."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es aspecto visual, que la spec deja a Pedro en las paradas; cambiarlo solo toca estilos.css."
+
+  - id: T-01-D10
+    decision: "Texto de la pantalla en #F2F2F2 sobre negro, la opción señalada y los avisos en dorado #F8C64A; el foco, un recuadro dorado de 2 px separado 2 px; el aviso del arranque, en una línea propia bajo las opciones; la opción señalada lleva «>» delante."
+    motivo: "Contrastes de 18,76:1 y 13,17:1 (más de 4,5:1) y el recuadro, 13,17:1 (más de 3:1); Press Start 2P no tiene «▶»."
+    alternativas:
+      - "Texto blanco puro y foco blanco."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Son colores del propio diseño (Aspecto) que cumplen los mínimos de la spec."
+
+  - id: T-01-D11
+    decision: "Los hooks de React se llaman use… (useCatalogo, useVentanaPequena, useMueble…), no usar…."
+    motivo: "Biome (useHookAtTopLevel) y las reglas de React solo reconocen como hook una función que empieza por use; con usar… el lint falla. Es un nombre que impone la herramienta, como useEffect («Idioma del código»)."
+    alternativas:
+      - "usar… desactivando la regla de Biome."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "«Idioma del código» deja en inglés los nombres que imponen las herramientas."
+
+  - id: T-01-D12
+    decision: "/juego/NOMBRE y /records son páginas provisionales: la de juego lleva al menú si el juego no está en el catálogo y si está no pinta nada (la partida es de T-02); «Récords» enseña su título y Esc vuelve al menú (sus tablas son de T-06)."
+    motivo: "Enter del menú tiene que llevar a esas rutas y la marquesina dice el nombre del juego en la suya; lo demás es de T-02 y T-06."
+    alternativas:
+      - "Que esas rutas lleven al menú hasta sus tareas."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es lo mínimo para que las rutas de la spec existan; las tareas siguientes sustituyen las páginas."
+
+  - id: T-01-D13
+    decision: "Los tests de navegador de T-01 son dos flujos en web/e2e/mueble.spec.ts (medidas, lienzo y ventana pequeña; teclado, foco, contrastes, joystick y CRT); lo demás se prueba en Vitest. En el navegador, Tab y Mayús+Tab se pulsan de verdad sobre las opciones de la web construida: el recorrido empieza sin foco (clic en la marquesina), Tab llega a cada opción y sale tras la última, y Mayús+Tab vuelve de la última a la primera, mirando en cada una el recuadro del foco. Con el catálogo real de hoy es solo «Récords»; el recorrido entre varias opciones y que la señal siga al foco se prueban además con el catálogo de prueba en el test menu, y el de navegador crece solo al crecer el catálogo."
+    motivo: "AGENTS.md pide como mucho cinco flujos de navegador y ya hay tres de humo; la web construida no lleva juegos de prueba. La revisión del PR (ronda 1) vio que la primera versión no pulsaba Tab en el navegador con una sola opción; ahora el criterio 4 se cumple en el test de navegador que pide."
+    alternativas:
+      - "Un test de navegador por criterio."
+      - "Meter un catálogo de prueba en la web construida para el test de navegador (la spec lo prohíbe)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "El test de navegador `mueble` recorre con Tab y Mayús+Tab las opciones que hay y lee su estilo calculado, como pide el criterio; sigue AGENTS.md y la spec («Los juegos y catálogos de prueba solo existen en los tests»)."
+
+  - id: T-01-D14
+    decision: "El menú no atiende las teclas con Ctrl, Alt o Meta, no elige con un Enter de autorrepetición y un clic en una opción no elige con la ayuda o el aviso de ventana pequeña encima."
+    motivo: "Revisión propia: con Ctrl+↓ o Alt+Enter el menú hacía su acción y se quedaba el atajo del navegador; una repetición de Enter no debe elegir otra vez; y algunos navegadores pulsan el botón con foco al soltar Espacio aunque el keydown se haya cancelado."
+    alternativas:
+      - "Atender también las teclas con modificador."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Solo quita efectos que la spec no pide; Ctrl+Enter sobre un botón sigue pulsándolo, que es lo que hace el navegador."
