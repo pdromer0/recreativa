@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "tramos": [
+    {
+      "origen": "crear-spec",
+      "bloque": "reabiertas",
+      "presentado": "2026-12-23T11:41:39Z",
+      "respondido": "2026-12-23T11:47:44Z"
+    }
+  ],
+  "revocados": []
+}

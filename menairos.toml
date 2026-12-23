@@ -11,7 +11,7 @@ visibilidad = "publico"
 idioma_codigo = "es"
 
 [stack]
-plantillas = ["base", "python-uv"]
+plantillas = ["base", "python-uv", "typescript-node"]
 
 [modo]
 defecto = "automatico"
@@ -35,6 +35,17 @@ critica = { modelo = "opus", esfuerzo = "high" }
 [modelos.implementacion]
 normal = { modelo = "sonnet", esfuerzo = "high" }
 critica = { modelo = "opus", esfuerzo = "high" }
+
+# Documentación que pueden leer las sesiones de Actions, además de la de las plantillas (hito 2).
+[sesion]
+dominios_documentacion = [
+    "react.dev",
+    "reactrouter.com",
+    "testing-library.com",
+    "starlette.dev",
+    "uvicorn.dev",
+    "docs.python.org",
+]
 
 [guardarrailes]
 sesiones_dia = 20
