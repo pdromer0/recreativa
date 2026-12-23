@@ -1,6 +1,6 @@
 # Lo escribe «menairos spec»: no se edita a mano.
 version = 1
-fase_actual = 3
+fase_actual = 4
 hito_actual = 2
 diff_desde = 2
 
@@ -13,9 +13,8 @@ estado = "cerrada"
 resumen = "Web local: el jugador abre la dirección local en su navegador; CU-01 a CU-10 (CU-09 dejar de jugar cerrando la pestaña, sin «Salir»; CU-10 quitar el sonido con V, recordado en el navegador); ratón en Desminado; pausa sola al perder el foco o con la ventana pequeña; mismas reglas de marca, récords y partidas que no cuentan"
 
 [fase.3]
-estado = "pendiente"
-resumen_previo = "Dentro: menú, serpiente/buscaminas/bloques (marcianos después), partida completa, top 10, ayuda de teclas, solo teclado; fuera: dificultad, iniciales, ratón, sonido, perfiles, remapeo, estadísticas, red y distribución; solo Linux/WSL, coste cero, sin red, textos en español, juegos originales, récords fuera del repo, lógica testable sin pantalla; criterios medibles (arranque <2 s en el equipo de Pedro, ≤3 teclas, récords persistentes y fichero dañado apartado)"
-motivo = "Hito 2 web: entran web local, marcianos, ratón en Desminado y sonido; siguen fuera dificultad, iniciales, perfiles, cambio de teclas, móvil, juego en línea y publicación en internet"
+estado = "cerrada"
+resumen = "Entran web local con mueble de recreativa, Víbora, Desminado y Derrumbe (reglas del hito 1) y Marcianos, ratón en Desminado y sonido que se quita con V; la terminal del hito 1 queda congelada con sus récords; fuera dificultad, iniciales, perfiles, cambio de teclas, estadísticas, móvil, música, ratón fuera de Desminado, juego en línea y publicación; Chrome y Edge de escritorio, ventana de 640×540 como mínimo, sin internet y solo en local; éxito: 3 teclas hasta jugar, récords tras reiniciar el servidor, base ausente o dañada tratada, aviso sin poder guardar y juicio de Pedro en las paradas; ratón y sonido salen de abiertas.md"
 
 [fase.4]
 estado = "pendiente"
