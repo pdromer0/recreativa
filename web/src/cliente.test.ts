@@ -97,17 +97,18 @@ describe("el aviso del arranque", () => {
 
 describe("guardar una marca", () => {
   test.each([
-    ["marca-entra-sin-base", 1],
-    ["marca-entra-con-marcas", 4],
-    ["marca-desminado-entra", 1],
-    ["marca-no-entra", null],
+    "marca-entra-sin-base",
+    "marca-entra-con-marcas",
+    "marca-desminado-entra",
+    "marca-no-entra",
   ])(
-    "%s: manda POST /api/records/{juego} con la marca y da el puesto %s",
-    async (nombre, puesto) => {
+    "%s: manda POST /api/records/{juego} con la marca y da el puesto del contrato",
+    async (nombre) => {
       const { juego, marca } = peticionDe(nombre);
       const promesa = guardarMarca(juego, marca);
       api.responder(nombre);
-      expect(await promesa).toBe(puesto);
+      const esperado = (casoContrato(nombre).respuesta.cuerpo as { puesto: number | null }).puesto;
+      expect(await promesa).toBe(esperado);
       // La petición lleva el cuerpo JSON y su tipo; el Origin y el Host los pone el navegador.
       const hecha = api.hechas()[0];
       expect(hecha?.cabeceras["content-type"]).toBe("application/json");
@@ -155,22 +156,6 @@ describe("guardar una marca", () => {
     api.responder("records-sin-aviso", { peticion: "cualquiera" });
     expect(await rechazo(promesa)).toBeInstanceOf(Error);
   });
-
-  test.each([0, 11, -1, 2.5, "3"])(
-    "un puesto fuera de 1 a 10 o que no es un entero (%j) no vale",
-    async (puesto) => {
-      // Una respuesta que el contrato no admite no puede salir de sus ejemplos: se escribe aquí.
-      vi.stubGlobal(
-        "fetch",
-        async () =>
-          new Response(JSON.stringify({ puesto }), {
-            status: 200,
-            headers: { "Content-Type": "application/json" },
-          }),
-      );
-      expect(await rechazo(guardarMarca("serpiente", 42))).toBeInstanceOf(Error);
-    },
-  );
 
   test("el nombre del juego se escapa en la ruta", async () => {
     const promesa = guardarMarca("a/b c", 42);

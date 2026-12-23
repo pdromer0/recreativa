@@ -109,8 +109,11 @@ function pulsar(key: string): void {
   fireEvent.keyDown(document.body, { key });
 }
 
-/** Responde la petición pendiente más antigua con un caso del contrato. */
-async function responder(nombre: string, opciones?: { peticion?: "cualquiera" }): Promise<void> {
+/** Responde la petición pendiente más antigua (o la `cual`-ésima) con un caso del contrato. */
+async function responder(
+  nombre: string,
+  opciones?: Parameters<DobleDeApi["responder"]>[1],
+): Promise<void> {
   await act(async () => {
     api.responder(nombre, opciones);
   });
@@ -131,6 +134,17 @@ async function esperarGuardado(indice: number): Promise<void> {
 function peticionDe(nombre: string): { juego: string; marca: number } {
   const { ruta: url, cuerpo } = casoContrato(nombre).peticion;
   return { juego: url.replace("/api/records/", ""), marca: (cuerpo as { marca: number }).marca };
+}
+
+/** El aviso de récord de un caso del contrato que da un puesto: lo lee de su respuesta. */
+function recordDe(nombre: string): string {
+  const { puesto } = casoContrato(nombre).respuesta.cuerpo as { puesto: number };
+  return textoDeRecord(puesto);
+}
+
+/** El `mensaje` de un caso del contrato con error. */
+function mensajeDe(nombre: string): string {
+  return (casoContrato(nombre).respuesta.cuerpo as { mensaje: string }).mensaje;
 }
 
 describe("formatos", () => {
@@ -242,24 +256,13 @@ describe("la ventana de fin al terminar", () => {
 describe("las respuestas, estando en Guardando", () => {
   /** Los casos del contrato que llegan a cada estado: su nombre, el estado y lo que enseña. */
   const CASOS: readonly [string, string, () => string | null][] = [
-    ["marca-entra-sin-base", "con-puesto", () => textoDeRecord(1)],
-    ["marca-entra-con-marcas", "con-puesto", () => textoDeRecord(4)],
-    ["marca-desminado-entra", "con-puesto", () => textoDeRecord(1)],
+    ["marca-entra-sin-base", "con-puesto", () => recordDe("marca-entra-sin-base")],
+    ["marca-entra-con-marcas", "con-puesto", () => recordDe("marca-entra-con-marcas")],
+    ["marca-desminado-entra", "con-puesto", () => recordDe("marca-desminado-entra")],
     ["marca-no-entra", "sin-puesto", () => null],
     // Con 503, su mensaje; la marca de cada caso es la que manda la partida.
-    [
-      "marca-no-guardada-escritura",
-      "no-guardada",
-      () =>
-        (casoContrato("marca-no-guardada-escritura").respuesta.cuerpo as { mensaje: string })
-          .mensaje,
-    ],
-    [
-      "marca-no-guardada-sesion",
-      "no-guardada",
-      () =>
-        (casoContrato("marca-no-guardada-sesion").respuesta.cuerpo as { mensaje: string }).mensaje,
-    ],
+    ["marca-no-guardada-escritura", "no-guardada", () => mensajeDe("marca-no-guardada-escritura")],
+    ["marca-no-guardada-sesion", "no-guardada", () => mensajeDe("marca-no-guardada-sesion")],
     // Con otro estado, el texto de siempre.
     ["marca-no-valida-decimal", "no-guardada", () => TEXTO_NO_GUARDADA],
   ];
@@ -330,6 +333,70 @@ describe("las respuestas, estando en Guardando", () => {
     expect(JUEGOS_CREADOS).toHaveLength(1);
     expect(ruta()).toBe("/juego/serpiente");
   });
+});
+
+describe("las respuestas, estando en Con puesto, Sin puesto o No guardada: se ignoran", () => {
+  // Una ventana fuera de Guardando solo recibe la respuesta de una partida abandonada: se abandona
+  // con `R` una terminada en Guardando, la nueva llega al estado de la fila y entonces contesta la
+  // vieja. Cada columna de respuesta de la tabla (`null` es un fallo de red).
+  const LLEGADAS: readonly [string, string | null][] = [
+    ["200 con puesto", "marca-entra-con-marcas"],
+    ["200 con null", "marca-no-entra"],
+    ["503", "marca-no-guardada-sesion"],
+    ["otro estado", "marca-no-valida-decimal"],
+    ["fallo de red", null],
+  ];
+
+  /** Cómo la partida nueva llega a cada estado: su nombre y cómo se llega. */
+  const ESTADOS: readonly [string, () => Promise<void>][] = [
+    [
+      "con-puesto",
+      async () => {
+        terminar({ marca: 42 });
+        // La petición de la partida nueva es la segunda; la primera es la de la abandonada.
+        await responder("marca-entra-sin-base", { cual: 1 });
+        await waitFor(() => expect(estadoFin()).toBe("con-puesto"));
+      },
+    ],
+    ["sin-puesto", async () => terminar({ marca: 0 })],
+    [
+      "no-guardada",
+      async () => {
+        terminar({ marca: 42 });
+        await responder("marca-no-guardada-escritura", { cual: 1 });
+        await waitFor(() => expect(estadoFin()).toBe("no-guardada"));
+      },
+    ],
+  ];
+
+  test.each(
+    ESTADOS.flatMap(([estadoNuevo, llegar]) =>
+      LLEGADAS.map(([cual, nombre]) => [estadoNuevo, cual, llegar, nombre] as const),
+    ),
+  )(
+    "en %s, la respuesta de la partida abandonada (%s) se ignora",
+    async (esperado, _, llegar, nombre) => {
+      abrir(SERPIENTE);
+      terminar({ marca: 42 });
+      pulsar("r");
+      await llegar();
+      expect(estadoFin()).toBe(esperado);
+      const antes = ventana().textContent;
+      const peticiones = api.peticiones();
+      if (nombre === null) {
+        await act(async () => {
+          api.fallarRed();
+        });
+      } else {
+        await responder(nombre, { peticion: "cualquiera" });
+      }
+      await esperarGuardado(0);
+      expect(estadoFin()).toBe(esperado);
+      expect(ventana().textContent).toBe(antes);
+      expect(estado()).toBe("terminada");
+      expect(api.peticiones()).toBe(peticiones);
+    },
+  );
 });
 
 describe("R y Esc en cada estado de la ventana de fin", () => {
@@ -419,7 +486,7 @@ describe("R y Esc en cada estado de la ventana de fin", () => {
     // La de la partida actual, sí.
     await responder("marca-entra-con-marcas");
     await waitFor(() => expect(estadoFin()).toBe("con-puesto"));
-    expect(screen.getByText(textoDeRecord(4))).toBeTruthy();
+    expect(screen.getByText(recordDe("marca-entra-con-marcas"))).toBeTruthy();
   });
 
   test("Esc en Guardando: la respuesta que llega después no rompe nada", async () => {
@@ -449,10 +516,14 @@ describe("lo que no hace ningún POST", () => {
 
   test("abandonar con R y confirmar no guarda nada, ni con una marca que valdría", () => {
     abrir(SERPIENTE);
-    juego().marcaAlTerminar = 42;
+    // La partida terminaría con 42 a los 0,1 s, pero se abandona antes de que nadie se lo pase.
+    prepararFin({ marca: 42 });
     pulsar("r");
+    entorno.mover(1);
     pulsar("s");
     expect(JUEGOS_CREADOS).toHaveLength(2);
+    expect(JUEGOS_CREADOS[0]?.terminado).toBe(false);
+    expect(estado()).toBe("en-marcha");
     pulsar("Escape");
     pulsar("s");
     expect(ruta()).toBe("/");

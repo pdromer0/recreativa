@@ -25,13 +25,17 @@ export interface DobleDeApi {
   /** Las peticiones hechas, en orden. */
   readonly hechas: () => readonly PeticionHecha[];
   /**
-   * Responde la petición más antigua con el caso. Por defecto comprueba que la petición es la del
-   * caso (método, ruta y cuerpo); con `{ peticion: "cualquiera" }` no lo comprueba, para dar la
-   * respuesta de un caso a otra petición (un juego o una marca que el catálogo no tiene).
+   * Responde la petición más antigua (o la `cual`-ésima de las pendientes, desde 0) con el caso.
+   * Por defecto comprueba que la petición es la del caso (método, ruta y cuerpo); con
+   * `{ peticion: "cualquiera" }` no lo comprueba, para dar la respuesta de un caso a otra petición
+   * (un juego o una marca que el catálogo no tiene).
    */
-  readonly responder: (nombre: string, opciones?: { peticion?: "cualquiera" }) => void;
-  /** Hace fallar la petición más antigua, como sin red. */
-  readonly fallarRed: () => void;
+  readonly responder: (
+    nombre: string,
+    opciones?: { peticion?: "cualquiera"; cual?: number },
+  ) => void;
+  /** Hace fallar la petición más antigua (o la `cual`-ésima de las pendientes), como sin red. */
+  readonly fallarRed: (cual?: number) => void;
 }
 
 export function ponerDobleDeApi(): DobleDeApi {
@@ -59,8 +63,8 @@ export function ponerDobleDeApi(): DobleDeApi {
     });
   };
   vi.stubGlobal("fetch", doble);
-  const siguiente = (): Pendiente => {
-    const pendiente = pendientes.shift();
+  const siguiente = (cual = 0): Pendiente => {
+    const [pendiente] = pendientes.splice(cual, 1);
     if (!pendiente) {
       throw new Error("El doble de la API no tiene ninguna petición pendiente");
     }
@@ -71,7 +75,7 @@ export function ponerDobleDeApi(): DobleDeApi {
     hechas: () => hechas,
     responder(nombre, opciones) {
       const caso = casoContrato(nombre);
-      const pendiente = siguiente();
+      const pendiente = siguiente(opciones?.cual);
       if (opciones?.peticion !== "cualquiera") {
         expect(pendiente.url).toBe(caso.peticion.ruta);
         expect(pendiente.metodo).toBe(caso.peticion.metodo);
@@ -86,8 +90,8 @@ export function ponerDobleDeApi(): DobleDeApi {
         }),
       );
     },
-    fallarRed() {
-      siguiente().fallar(new TypeError("Failed to fetch"));
+    fallarRed(cual) {
+      siguiente(cual).fallar(new TypeError("Failed to fetch"));
     },
   };
 }
