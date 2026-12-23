@@ -22,6 +22,13 @@ export function formatearMarca(marca: number, formato: FormatoDeMarca): string {
   return marca === 1 ? "1 punto" : `${marca} puntos`;
 }
 
+/** La fecha de una marca, `AAAA-MM-DD`, como se enseña en «Récords»: `DD/MM/AAAA`. */
+export function formatearFecha(fecha: string): string {
+  const partes = /^(\d{4})-(\d{2})-(\d{2})$/.exec(fecha);
+  // Lo que no tiene la forma del contrato se enseña tal cual: no se inventa una fecha.
+  return partes ? `${partes[3]}/${partes[2]}/${partes[1]}` : fecha;
+}
+
 /** La puntuación del marcador de la partida: 6 cifras con ceros a la izquierda (`000042`). */
 export function formatearPuntuacion(puntos: number): string {
   return String(puntos).padStart(6, "0");

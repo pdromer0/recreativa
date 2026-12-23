@@ -445,7 +445,8 @@ describe("aviso del arranque", () => {
   describe.each(FILAS)("%s", (fila, esperado) => {
     test("se abre el menú", async () => {
       const { api, almacen, web } = await llevarA(fila);
-      await act(() => web.router.navigate("/records"));
+      // Se sale a una página que no pide nada (no a «Récords», que pide sus tablas) y se vuelve.
+      await act(() => web.router.navigate(`/juego/${CATALOGO_DE_PRUEBA[0]?.id}`));
       await act(() => web.router.navigate("/"));
       expect(api.peticiones()).toBe(esperado.pideAlAbrir ? 2 : 1);
       comprobar(almacen.estado().tipo, esperado.abrir);

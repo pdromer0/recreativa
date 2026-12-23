@@ -405,25 +405,92 @@ body {
   z-index: 1;
 }
 
-/* La página «Récords» (sus tablas llegan con T-06). */
+/*
+ * La página «Récords»: un juego por página. Las 10 marcas, el título, la cabecera y la línea de
+ * teclas caben en las 24 líneas de la pantalla (10 filas de 0,8 em × 1,6 = 12,8 líneas).
+ */
 .records {
   position: absolute;
   inset: 0;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 1.5em;
+  gap: 0.5em;
+  padding: 0.8em 1em 0;
+  line-height: 1.6;
+}
+
+.records h2,
+.records h3 {
+  margin: 0;
+  font-weight: normal;
 }
 
 .records h2 {
-  margin: 0;
   font-size: 1em;
-  font-weight: normal;
   color: #f8c64a;
+}
+
+.records h3 {
+  font-size: 0.8em;
+  color: #ffffff;
 }
 
 .records p {
   margin: 0;
   font-size: 0.7em;
+}
+
+.records .records-vacio {
+  margin-top: 4em;
+}
+
+.records-tabla {
+  border-collapse: collapse;
+  font-size: 0.8em;
+}
+
+.records-tabla th {
+  padding: 0 0.8em;
+  font-size: 0.75em;
+  font-weight: normal;
+  text-align: left;
+  color: #f8c64a;
+}
+
+.records-tabla td {
+  padding: 0 0.8em;
+}
+
+.records-tabla td:first-child {
+  text-align: right;
+}
+
+.records-reintentar {
+  font: inherit;
+  font-size: 0.8em;
+  color: #f8c64a;
+  background: #000000;
+  border: 0;
+  padding: 0.4em 0.8em;
+  cursor: pointer;
+}
+
+.records-reintentar:focus {
+  outline: 2px solid #f8c64a;
+  outline-offset: 2px;
+}
+
+.records .records-teclas {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0.2em 0;
+  font-size: 0.6em;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  background: #000000;
 }
