@@ -296,6 +296,10 @@ def _comprobar(ruta: Path) -> dict[str, Tabla] | None:
         return _leer(conexion)
     except sqlite3.Error as error:
         raise _por_codigo(error) from error
+    except UnicodeDecodeError:
+        # Con el texto del esquema roto, el mensaje de error de SQLite lleva bytes que
+        # no son UTF-8 y `sqlite3` falla al decodificarlo: la base está dañada.
+        raise _Danada from None
     finally:
         conexion.close()
 
