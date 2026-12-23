@@ -707,7 +707,7 @@ recreativa tiene dos programas en el mismo repositorio, que no comparten datos:
 - **El mueble reacciona** a las teclas: las flechas inclinan el joystick; el botón rojo es la acción
   principal (disparar, girar, descubrir), el amarillo la segunda (soltar, bandera) y el azul la
   pausa. Es solo visual.
-- **Sonido:** suena desde la primera tecla o clic (antes, el navegador no deja).
+- **Sonido:** suena desde la primera tecla o clic sin el aviso de ventana pequeña (antes, el navegador no deja).
 
 ### Lo que usa la web: resumen de las API
 
@@ -1411,7 +1411,7 @@ Solo se guardan los récords.
 | **La construcción del modo SPA ejecuta la raíz en Node**, donde no hay `window` ni Web Audio. | Media | Medio (la construcción falla) | Esas API, solo en efectos y manejadores («Lo que usa la web»); `npm run build` está en la N3. |
 | **Los tests de navegador de la plantilla no pasan por el back** (sirven la web con `vite preview`). | Segura | Bajo | En ellos la API se contesta con `page.route` y los ejemplos de `contrato/`, los mismos que recorren los tests del back («Contrato de la API»); el recorrido completo del hito prueba además la web construida contra el back real (`specs/hito-2.md`). Si `vite preview` no sirviera la construcción de React Router, se ajusta en el PR de Pedro del hito 0. |
 | **jsdom no tiene lienzo 2D ni Web Audio.** | Segura | Bajo | Dibujo con un contexto falso que apunta lo que se pinta; sonido con un doble de `AudioContext`. |
-| **El sonido no suena o da error** porque el navegador no deja sonar antes de un gesto. | Alta si no se trata | Bajo | El sonido arranca con la primera tecla o clic; antes no suena y no da error. Lo juzga Pedro en la tarea de sonido, antes de fusionarla, y lo confirma al validar el hito. |
+| **El sonido no suena o da error** porque el navegador no deja sonar antes de un gesto. | Alta si no se trata | Bajo | El sonido arranca con la primera tecla o clic sin el aviso de ventana pequeña; antes no suena y no da error. Lo juzga Pedro en la tarea de sonido, antes de fusionarla, y lo confirma al validar el hito. |
 | **Los píxeles se ven borrosos al escalar.** | Media | Medio (no se parece a sus imágenes) | Lienzo sin suavizado y escalado `pixelated`; lo juzga Pedro en cada parada. |
 | **El navegador de Windows no llega al servidor de WSL.** | Baja (comprobado el 2026-12-23 en modo NAT) | Alto (no se puede jugar) | Se usa `http://localhost:8765`; si deja de funcionar, el modo de red `mirrored` de WSL. Nunca se escucha en `0.0.0.0`. |
 | **Las sesiones automáticas usan mal React Router 8, TypeScript 7 o Starlette** (casi no tienen red). | Media | Medio | El resumen «Lo que usa la web», los dominios de documentación de `menairos.toml`, `tsc`, pyright y los tests. |

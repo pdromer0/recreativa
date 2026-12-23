@@ -10,6 +10,7 @@ tareas:
     rama: feat/h2-mueble-menu
     depende_de: []
     area: web
+    complejidad: delicada
     especificacion:
       - "hito-2.md#base-de-la-web"
       - "../diseno.md#aspecto"

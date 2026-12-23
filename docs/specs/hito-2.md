@@ -341,13 +341,17 @@ lienzo). Choques: dos objetos chocan si sus rectángulos se solapan.
   la velocidad y el intervalo de la oleada siguiente. Los disparos que estén en vuelo siguen.
 - **Fin:** sin vidas, o cuando el borde de abajo de un enemigo vivo llega a `y` = 216 (la altura de
   la nave). No se gana (`ganada` siempre falso) y la marca son los puntos.
-- **Orden de cada paso de 1/120 s:** (1) se mueven la nave, la formación y los disparos; (2) el
-  disparo propio contra los enemigos (el enemigo alcanzado muere y suma sus puntos); (3) los disparos
-  enemigos contra la nave, uno a uno; (4) fin, si no quedan vidas o si el borde de abajo de un enemigo
-  vivo llega a `y` = 216; (5) si no ha habido fin y no quedan enemigos, oleada nueva. Así, si en el
-  mismo paso muere el último enemigo y se pierde la última vida, los puntos cuentan, hay fin y no sale
-  otra oleada; y un enemigo que recibe el disparo en el paso en que llega a `y` = 216 muere y no da
-  fin.
+- **Orden de cada paso de 1/120 s:** (1) se mueven la nave, la formación y los disparos, y corre el
+  segundo sin daño: si se cumple en este paso, la nave vuelve a ser vulnerable antes de los impactos
+  de (3); (2) el disparo propio contra los enemigos (el enemigo alcanzado muere y suma sus puntos);
+  (3) los disparos enemigos contra la nave, uno a uno; (4) fin, si no quedan vidas o si el borde de
+  abajo de un enemigo vivo llega a `y` = 216; (5) si no ha habido fin y toca un disparo enemigo por
+  intervalo, dispara (si hay menos de 3 en vuelo) el enemigo vivo más bajo de una columna elegida con
+  la semilla entre las que aún tienen alguno; si no queda ninguno, ese disparo no sale; (6) si no ha
+  habido fin y no quedan enemigos, oleada nueva. Así, si en el mismo paso muere el último enemigo y se
+  pierde la última vida, los puntos cuentan, hay fin y no sale otra oleada; un enemigo que recibe el
+  disparo en el paso en que llega a `y` = 216 muere y no da fin; un impacto en el paso en que se
+  cumple el segundo sin daño quita un segmento; y un enemigo que muere en un paso ya no dispara en él.
 - **Estados de la nave** (los eventos de un mismo paso, en el orden de arriba):
 
 | Estado | Impacto de un disparo enemigo | Vence el segundo sin daño | Un enemigo vivo llega a `y` = 216 | Muere el último enemigo |
@@ -469,6 +473,16 @@ Respuestas de Pedro al especificar el hito (2026-12-23). Las de las fases 2 a 6 
   de prueba solo existen en los tests. En la parada de Víbora se ve «Víbora» y «Récords», nada más.
 - **`V` y CU-10 entran con T-15:** antes no se anuncia un sonido que todavía no existe; ni la tecla
   ni su línea en la ayuda.
+- **Cierre de la V1 (2026-12-23), por decisión de Pedro, sin revisión de Codex.** Pedro cierra los
+  cuatro hallazgos que quedaban sin resolver sin otra validación:
+  - **V1-R-36, V1-R-37 y V1-R-39:** se escribe lo ya decidido en el informe de revisión. En el orden
+    del paso de Marcianos (§ Marcianos), el segundo sin daño corre en el paso (1), antes de los
+    impactos del (3); el disparo enemigo por intervalo aparece una sola vez, en el paso nuevo (5),
+    y la oleada nueva pasa a ser el (6). La frase «Así, …» recoge los dos casos nuevos. C8 y C20 de
+    `cambios-hito-2.md` dicen que el sonido arranca con la primera tecla o clic sin el aviso de
+    ventana pequeña.
+  - **V1-R-38:** T-01 no se parte; pasa a `complejidad: delicada`.
+  - **T-03** se queda con `depende_de: [T-02]`, como salió de V1-R-19 y V1-R-25.
 
 ### V1-R-05, respuesta de Pedro
 
