@@ -8,8 +8,8 @@ Rutas (diseno.md § Contrato de la API, «Lo demás»):
   su `index.html` con `200`; otro método, `405 {"error": "metodo-no-permitido"}`.
 
 Las tres rutas son *endpoints* ASGI: una función solo admitiría `GET` y `HEAD`, y otro
-método daría el 405 en texto de Starlette. Las rutas de récords (T-04) van antes del
-comodín de `/api` y, como él, admiten cualquier método y dan su 405 ellas mismas: el
+método daría el 405 en texto de Starlette. Las rutas de récords (`records.py`) van antes
+del comodín de `/api` y, como él, admiten cualquier método y dan su 405 ellas mismas: el
 enrutado de Starlette prefiere una coincidencia completa posterior a una parcial.
 """
 
@@ -23,7 +23,9 @@ from starlette.responses import FileResponse, PlainTextResponse, Response
 from starlette.routing import Route
 from starlette.types import Receive, Scope, Send
 
+from recreativa.servidor.bd import Almacen, ruta_bd
 from recreativa.servidor.origen import ComprobacionDeOrigen
+from recreativa.servidor.records import GuardarMarca, Records
 from recreativa.servidor.respuestas import error
 
 INDICE = "index.html"
@@ -85,12 +87,21 @@ class Web:
         return camino, estado
 
 
-def crear_aplicacion(web: Path, puerto: int) -> Starlette:
-    """La aplicación que sirve la web de la carpeta `web` y comprueba el origen con
-    `puerto`."""
+def crear_aplicacion(
+    web: Path, puerto: int, almacen: Almacen | None = None
+) -> Starlette:
+    """La aplicación que sirve la web de la carpeta `web`, comprueba el origen con
+    `puerto` y guarda los récords en `almacen`.
+
+    Sin `almacen`, abre (y comprueba) la base de `ruta_bd` con el entorno del proceso.
+    """
+    if almacen is None:
+        almacen = Almacen.abrir(ruta_bd(os.environ))
     no_existe = NoExiste()
     return Starlette(
         routes=[
+            Route("/api/records", Records(almacen)),
+            Route("/api/records/{juego}", GuardarMarca(almacen)),
             Route("/api", no_existe),
             Route("/api/{resto:path}", no_existe),
             Route("/{ruta:path}", Web(web)),

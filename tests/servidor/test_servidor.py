@@ -587,7 +587,7 @@ def test_ninguna_respuesta_lleva_access_control(
     app: Starlette, metodo: str, ruta: str, cabeceras: list[tuple[str, str]]
 ) -> None:
     respuesta = pedir(app, metodo, ruta, [("Host", HOST), *cabeceras], b"{}")
-    assert respuesta.estado in {200, 403, 404, 405, 415}
+    assert respuesta.estado in {200, 400, 403, 404, 405, 415}  # 400: `{}` no es marca
     assert cabeceras_sin_acceso_ajeno(respuesta.cabeceras)
 
 
