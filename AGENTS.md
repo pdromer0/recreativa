@@ -93,3 +93,42 @@ uv run --frozen ruff format .            # formatea
 
 - El código va en `src/recreativa/` y los tests en `tests/`; los lentos llevan `@pytest.mark.slow`.
 - Las dependencias se añaden con `uv add`, que fija la versión en `uv.lock`; nunca a mano.
+
+## TypeScript (typescript-node)
+
+```bash
+npm ci --ignore-scripts                  # instala las dependencias del fichero de bloqueo
+npm run test -- web/src/x.test.ts        # los tests de un fichero
+npm run format                           # formatea
+npm run lint -- --write                  # arregla lo que se puede arreglar solo
+npm run dev                              # servidor de desarrollo
+pre-commit install                       # una vez por copia: los hooks de cada commit
+```
+
+- El código va en `web/src/`, con sus tests al lado (`x.test.ts`, sin navegador); los de navegador, en
+  `web/e2e/` (`x.spec.ts`), que solo ejecuta la N3.
+- **Los cinco scripts de `package.json` son un contrato** (`lint`, `typecheck`, `test`, `build` y
+  `test:e2e`): lo que hace cada uno se puede cambiar, pero la N3 falla si falta uno o está vacío.
+- Los tests de navegador necesitan el de Playwright:
+  `node_modules/.bin/playwright install chromium-headless-shell`. Sin él, la N3 sale en rojo y da esa
+  orden (la que propone Playwright, con `npx`, está denegada).
+- **Los tests de navegador son de humo:** como mucho cinco flujos clave, de principio a fin. Lo demás se
+  prueba sin navegador. Si `test:e2e` tarda más de 60 s, la N3 avisa, sin fallar.
+- **Capturas del cierre:** en un flujo clave, `await captura(page, "nombre")` (de `web/e2e/captura.ts`)
+  guarda lo que se ve. Solo las hace `menairos informe N --capturas`, al cerrar el hito; van al informe
+  y al repo, que puede ser público. Por eso:
+  - los tests usan solo datos de prueba: los del repo o los que siembra el propio test, nunca reales;
+  - el navegador de los tests solo llega al servidor local (el *proxy* de `playwright.config.ts`): no
+    amplíes su `bypass`;
+  - como mucho 10 capturas, en PNG, de 1 MiB y 1920×4320 píxeles cada una: con `deviceScaleFactor: 2`,
+    una pantalla de 1280 px de ancho ya no cabe.
+- Los valores locales y las claves van en `web/.env.local`, que git ignora (como `.env`, `.env.*` y
+  `.envrc`); `web/.env.example` dice qué variables hay, sin valores. Vite mete en la página todo lo que
+  empieza por `VITE_`, así que ahí nunca va un secreto: las claves del back, en su entorno, nunca en `web/`.
+- `politica` retiene, hasta que Pedro lo aprueba, el PR que añade una dependencia (también solo en
+  `package-lock.json`), que cambia (o quita) los `scripts` de `package.json` o la configuración de npm o de
+  Node (`.npmrc`, `.node-version`, `overrides`, `engines`…), o que no deja leer esos ficheros.
+- Las dependencias se añaden con `npm install --save-exact`, que fija la versión en
+  `package-lock.json`; nunca a mano. No borres ese fichero para rehacerlo: con `node_modules/` al lado,
+  npm lo escribe sin las huellas, y la instalación lo rechaza. Añadir una pide permiso, y la sesión automática no puede: se
+  pide. Nunca `npx` ni otro gestor de paquetes: ejecutan paquetes que no están en el fichero de bloqueo.
