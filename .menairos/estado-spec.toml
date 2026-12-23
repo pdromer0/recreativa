@@ -1,6 +1,6 @@
 # Lo escribe «menairos spec»: no se edita a mano.
 version = 1
-fase_actual = 4
+fase_actual = 5
 hito_actual = 2
 diff_desde = 2
 
@@ -17,9 +17,8 @@ estado = "cerrada"
 resumen = "Entran web local con mueble de recreativa, Víbora, Desminado y Derrumbe (reglas del hito 1) y Marcianos, ratón en Desminado y sonido que se quita con V; la terminal del hito 1 queda congelada con sus récords; fuera dificultad, iniciales, perfiles, cambio de teclas, estadísticas, móvil, música, ratón fuera de Desminado, juego en línea y publicación; Chrome y Edge de escritorio, ventana de 640×540 como mínimo, sin internet y solo en local; éxito: 3 teclas hasta jugar, récords tras reiniciar el servidor, base ausente o dañada tratada, aviso sin poder guardar y juicio de Pedro en las paradas; ratón y sonido salen de abiertas.md"
 
 [fase.4]
-estado = "pendiente"
-resumen_previo = "Python 3.14 + uv + Textual (>=8.2.8,<9) en la terminal; reglas en Python puro sin Textual y pantalla aparte (reversibilidad media); plantillas base y python-uv; dev pytest-asyncio (>=1.5.0,<2) con asyncio_mode=auto, sin snapshots; dependencias en uv.lock instaladas al preparar el entorno; coste cero; teclas mantenidas a revisar antes de marcianos (ADR 0001)"
-motivo = "Hito 2 web: se añade la plantilla typescript-node a base y python-uv; front React 19 con React Router 8 en modo SPA y back de récords en Python con SQLite, cuyo framework se compara"
+estado = "cerrada"
+resumen = "Plantillas base, python-uv y typescript-node; front React 19.3.1 con React Router 8.5.4 en modo SPA y fuente Press Start 2P de npm; back Starlette 1.10.0 con uvicorn 0.57.0 y SQLite de la biblioteca estándar; lista exacta de dependencias de npm y PyPI con versión, licencia y fecha (consultadas el 2026-12-23, al menos 7 días publicadas), instaladas en el PR de Pedro del hito 0, sin tareas que añadan dependencias; coste cero (ADR 0002)"
 
 [fase.5]
 estado = "pendiente"
