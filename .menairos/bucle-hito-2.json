@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "hito": 2,
+  "validacion": 1,
+  "estado": "vuelta-1",
+  "paso": "revisar",
+  "vueltas": [
+    {
+      "estado": "vuelta-1",
+      "inicio": null,
+      "revision": null,
+      "cuentan": null,
+      "evento": null,
+      "aplicar": [],
+      "paro": false
+    }
+  ]
+}
