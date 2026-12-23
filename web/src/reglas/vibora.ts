@@ -1,3 +1,4 @@
+import { crearAzar } from "./azar";
 import type {
   Accion,
   Casilla,
@@ -60,18 +61,6 @@ const OPUESTAS: Readonly<Record<Direccion, Direccion>> = {
 
 function esDireccion(accion: Accion): accion is Direccion {
   return Object.hasOwn(MOVIMIENTOS, accion);
-}
-
-/** Un generador de números en [0, 1) que depende solo de la semilla (mulberry32). */
-function crearAzar(semilla: number): () => number {
-  let estado = semilla >>> 0;
-  return () => {
-    estado = (estado + 0x6d2b79f5) >>> 0;
-    let t = estado;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
 }
 
 /** Víbora: cumple `Juego`. La marca son los puntos (las comidas); cuantos más, mejor. */
