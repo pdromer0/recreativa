@@ -104,3 +104,24 @@ decisiones:
     reversibilidad: reversible
     decidido_por: agente
     por_que_no_escalo: "Los criterios de T-05 nombran solo los tests cliente y fin; el recorrido completo llega con T-07 y T-16."
+
+  - id: T-05-D11
+    decision: "Se quita el test de puestos fuera de 1 a 10 (0, 11, -1, 2,5 y \"3\") de cliente.test.ts, que escribía a mano las respuestas. El cliente sigue rechazando un puesto que no sea un entero de 1 a 10, pero esa comprobación queda sin test propio: el contrato no tiene ningún ejemplo con un puesto así. La respuesta sin «puesto» sí se prueba, con un caso del contrato."
+    motivo: "El criterio de T-05 y «Contrato de la API» (diseno.md) piden que los dobles de la API en Vitest salgan solo de contrato/records.json, nunca escritos aparte. La revisión del PR (ronda 1) lo marcó como incumplimiento."
+    alternativas:
+      - "Añadir al contrato un caso con un puesto fuera de rango: cambia el contrato (y los tests del back, que lo recorren), que no es de esta tarea."
+      - "Quitar también la comprobación del cliente: el contrato no dice qué puesto puede llegar fuera de 1 a 10, y aceptarlo pintaría «puesto 11»."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Se sigue literalmente el criterio de aceptación; la comprobación del cliente no cambia lo que se ve con respuestas del contrato."
+
+  - id: T-05-D12
+    decision: "Las celdas «Se ignora» de Con puesto, Sin puesto y No guardada se prueban con la respuesta de una partida abandonada con R que llega cuando la nueva ya está en ese estado (3 estados × 5 respuestas). La condición «la ventana sigue en Guardando» de `llega` (motor.ts) queda como segunda guarda: con el contador de partidas no se puede llegar a ella sola, y quitarla no hace fallar ningún test."
+    motivo: "En una misma partida solo hay una petición, así que una respuesta fuera de Guardando solo puede ser de una partida anterior; el contador de partidas (T-05-D4) la descarta y la condición de estado repite esa guarda. Se deja por seguir la tabla al pie de la letra."
+    alternativas:
+      - "Quitar la condición redundante: el comportamiento no cambia, pero se aparta de la tabla sin que nadie lo pida."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "No cambia el comportamiento ni lo que ve el usuario; es solo cómo se prueba y qué guarda se deja."
