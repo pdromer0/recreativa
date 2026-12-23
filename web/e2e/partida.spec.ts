@@ -24,9 +24,13 @@ test("el menú enseña los juegos del catálogo real y cada uno abre su partida"
   const opciones = page.getByRole("list", { name: "Menú" }).getByRole("button");
   await expect(opciones).toHaveText([...CATALOGO.map((juego) => juego.nombre), "Récords"]);
 
-  // Los juegos de prueba no van en la web construida: su ruta lleva al menú, como una desconocida.
+  // Abrir una ruta directamente devuelve la web, no un 404 del servidor. Los juegos de prueba no van
+  // en la web construida: su ruta lleva al menú, como una desconocida.
   for (const juego of CATALOGO_DE_PRUEBA) {
-    await page.goto(`/juego/${juego.id}`);
+    const respuesta = await page.goto(`/juego/${juego.id}`);
+    expect(respuesta?.status(), juego.id).toBe(200);
+    expect(respuesta?.headers()["content-type"], juego.id).toContain("text/html");
+    await expect(page).toHaveTitle("Recreativa");
     await expect(page).toHaveURL(/\/$/);
     await expect(opciones).toHaveText([...CATALOGO.map((otro) => otro.nombre), "Récords"]);
   }
