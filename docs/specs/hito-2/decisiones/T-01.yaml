@@ -35,7 +35,7 @@ decisiones:
     por_que_no_escalo: "La spec solo pide que Tab y Mayús+Tab recorran las mismas opciones con el foco visible; es la opción con menos comportamiento propio."
 
   - id: T-01-D4
-    decision: "Con la ventana pequeña, un oyente de keydown en la captura de window corta la propagación de toda tecla, también con Ctrl, Alt o Meta y F1–F12, y además su efecto por defecto salvo en esos atajos del navegador; mira el tamaño de la ventana al pulsar. Encoger suelta el joystick."
+    decision: "Con la ventana pequeña, un oyente de keydown en la captura de window corta la propagación de toda tecla, también con Ctrl, Alt o Meta y F1–F12, y además su efecto por defecto salvo en los atajos del navegador: F1–F12 y las teclas con Ctrl, Alt o Meta que no sean Enter, Espacio, Tab ni flechas (esas actúan sobre la página: pulsan un botón, mueven el foco o vuelven atrás con Alt+←). Mira el tamaño de la ventana al pulsar. Encoger suelta el joystick."
     motivo: "«Ninguna tecla hace nada» en cualquier página: ninguna llega al menú, al joystick, a «Récords» ni a la página de juego de T-02, y Tab, Enter o Espacio no mueven el foco ni pulsan un botón. La revisión del PR (ronda 1) vio que la primera versión dejaba llegar a la página las teclas con modificador (Ctrl+← inclinaba el joystick y Ctrl+Esc salía de «Récords»). Los atajos del propio navegador (recargar, cerrar la pestaña) siguen, porque no son de la página."
     alternativas:
       - "Que cada página mire si la ventana es pequeña."

@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { CATALOGO } from "../src/catalogo";
 import { casoContrato } from "../src/pruebas/contrato";
 import { captura } from "./captura";
@@ -46,9 +46,13 @@ function contraste(uno: string, otro: string): number {
   return ((claro ?? 0) + 0.05) / ((oscuro ?? 0) + 0.05);
 }
 
-/** Cada texto de la pantalla (la capa del juego) contrasta 4,5:1 o más con su fondo. */
-async function comprobarContrastes(page: Page, donde: string): Promise<string[]> {
-  const textos = await page.getByTestId("capa").evaluate((capa) => {
+/**
+ * Cada texto de `ambito` (por defecto, la capa del juego) contrasta 4,5:1 o más con el primer fondo
+ * pintado de sus antepasados. Ese fondo y el texto tienen que ser opacos: con transparencia, el
+ * color que se ve depende de lo de debajo y esta cuenta no valdría.
+ */
+async function comprobarContrastes(page: Page, donde: string, ambito?: Locator) {
+  const textos = await (ambito ?? page.getByTestId("capa")).evaluate((raiz) => {
     const fondoDe = (inicio: Element) => {
       for (let el: Element | null = inicio; el; el = el.parentElement) {
         const fondo = getComputedStyle(el).backgroundColor;
@@ -58,7 +62,7 @@ async function comprobarContrastes(page: Page, donde: string): Promise<string[]>
       }
       return "rgb(0, 0, 0)";
     };
-    return [...capa.querySelectorAll("*")]
+    return [raiz, ...raiz.querySelectorAll("*")]
       .filter((el) =>
         [...el.childNodes].some(
           (nodo) => nodo.nodeType === Node.TEXT_NODE && nodo.textContent?.trim(),
@@ -72,7 +76,10 @@ async function comprobarContrastes(page: Page, donde: string): Promise<string[]>
   });
   expect(textos.length, donde).toBeGreaterThan(0);
   for (const { texto, color, fondo } of textos) {
-    expect(contraste(color, fondo), `${donde}: «${texto}»`).toBeGreaterThanOrEqual(4.5);
+    const cual = `${donde}: «${texto}»`;
+    expect(color, cual).toMatch(/^rgb\(/);
+    expect(fondo, cual).toMatch(/^rgb\(/);
+    expect(contraste(color, fondo), cual).toBeGreaterThanOrEqual(4.5);
   }
   return textos.map((texto) => texto.color);
 }
@@ -196,7 +203,11 @@ test("el menú se usa con teclado, con el foco visible, buen contraste, joystick
   }
   // Tras la última, Tab sale del menú y Mayús+Tab vuelve a ella y sube hasta la primera.
   await page.keyboard.press("Tab");
-  await expect(opciones.last()).not.toBeFocused();
+  const focoEnElMenu = () =>
+    page
+      .getByRole("list", { name: "Menú" })
+      .evaluate((menu) => menu.contains(document.activeElement));
+  expect(await focoEnElMenu()).toBe(false);
   for (let i = esperadas.length - 1; i >= 0; i--) {
     await page.keyboard.press("Shift+Tab");
     await recuadroDelFoco(i);
@@ -223,8 +234,9 @@ test("el menú se usa con teclado, con el foco visible, buen contraste, joystick
 
   await captura(page, "menu");
 
-  // Lo demás que hay en la pantalla también contrasta: la ayuda del primer juego del catálogo (si
-  // ya hay uno), «Récords» y el aviso «Agranda la ventana».
+  // Lo demás que hay en la pantalla también contrasta: «Récords», el aviso «Agranda la ventana» y
+  // la ayuda del primer juego del catálogo. Mientras el catálogo real esté vacío (hasta Víbora), la
+  // ayuda no se puede abrir en la web construida y su contraste no se mide aquí.
   await expect(opciones.first()).toBeFocused();
   for (const juego of CATALOGO.slice(0, 1)) {
     await page.keyboard.press("?");
@@ -242,7 +254,7 @@ test("el menú se usa con teclado, con el foco visible, buen contraste, joystick
   await comprobarContrastes(page, "Récords");
   await page.setViewportSize({ width: 600, height: 500 });
   await expect(page.getByRole("alert")).toHaveText("Agranda la ventana");
-  await comprobarContrastes(page, "Agranda la ventana");
+  await comprobarContrastes(page, "Agranda la ventana", page.getByRole("alert"));
   await page.setViewportSize({ width: 1280, height: 720 });
   await expect(page.getByRole("alert")).toHaveCount(0);
 

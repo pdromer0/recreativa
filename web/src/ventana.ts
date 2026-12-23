@@ -27,16 +27,35 @@ export function useVentanaPequena(): boolean {
   return useSyncExternalStore(suscribir, pequenaAhora, pequenaAlConstruir);
 }
 
+/**
+ * Las teclas cuyo efecto por defecto actúa sobre la página, lleven o no modificador: pulsar el botón
+ * con foco (`Enter`, `Espacio`), mover el foco (`Tab`) o ir atrás y adelante (`Alt+←`, `Alt+→`).
+ */
+const TECLAS_DE_LA_PAGINA = new Set([
+  "Enter",
+  " ",
+  "Tab",
+  "ArrowLeft",
+  "ArrowRight",
+  "ArrowUp",
+  "ArrowDown",
+]);
+
 /** Las teclas cuyo efecto por defecto se deja al navegador aunque la ventana sea pequeña. */
 function esAtajoDelNavegador(evento: KeyboardEvent): boolean {
-  return evento.ctrlKey || evento.metaKey || evento.altKey || /^F\d{1,2}$/.test(evento.key);
+  if (/^F\d{1,2}$/.test(evento.key)) {
+    return true;
+  }
+  const conModificador = evento.ctrlKey || evento.metaKey || evento.altKey;
+  return conModificador && !TECLAS_DE_LA_PAGINA.has(evento.key);
 }
 
 /**
  * Con la ventana pequeña no responde ninguna tecla: todo `keydown` se para en la captura de
  * `window`, antes de llegar a React o a cualquier otro oyente de la página, también con Ctrl, Alt o
- * Meta. Salvo en los atajos del navegador (recargar, cerrar…), se quita además su efecto por
- * defecto: `Tab` no mueve el foco y `Enter` o `Espacio` no pulsan un botón.
+ * Meta. Salvo en los atajos del navegador (recargar, cerrar, el zoom…), se quita además su efecto
+ * por defecto: `Tab` no mueve el foco, `Enter` o `Espacio` no pulsan un botón (tampoco con Ctrl) y
+ * `Alt+←` no vuelve atrás.
  */
 export function useBloqueoDeTeclas(): void {
   useEffect(() => {

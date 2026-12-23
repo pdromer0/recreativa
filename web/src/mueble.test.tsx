@@ -179,15 +179,33 @@ describe("ventana pequeña", () => {
     }
   });
 
-  test("a los atajos del navegador les deja su efecto; a las demás teclas, no", () => {
+  test("a los atajos del navegador les deja su efecto; a las teclas de la página, no", () => {
     montarWeb({ catalogo: CATALOGO_DE_PRUEBA });
     act(() => ponerVentana(600, 500));
     // `fireEvent` devuelve false si alguien quitó el efecto por defecto.
-    expect(fireEvent.keyDown(document.body, { key: "r", ctrlKey: true })).toBe(true);
-    expect(fireEvent.keyDown(document.body, { key: "ArrowLeft", altKey: true })).toBe(true);
-    expect(fireEvent.keyDown(document.body, { key: "F5" })).toBe(true);
-    expect(fireEvent.keyDown(document.body, { key: "Tab" })).toBe(false);
-    expect(fireEvent.keyDown(document.body, { key: "Enter" })).toBe(false);
+    const conEfecto = (init: KeyboardEventInit) => fireEvent.keyDown(document.body, init);
+    for (const atajo of [
+      { key: "r", ctrlKey: true },
+      { key: "w", metaKey: true },
+      { key: "-", ctrlKey: true },
+      { key: "F5" },
+      { key: "F11" },
+    ]) {
+      expect(conEfecto(atajo), JSON.stringify(atajo)).toBe(true);
+    }
+    // Las que actúan sobre la página, también con modificador: pulsar, mover el foco, ir atrás.
+    for (const tecla of [
+      { key: "Tab" },
+      { key: "Enter" },
+      { key: " " },
+      { key: "Enter", ctrlKey: true },
+      { key: " ", metaKey: true },
+      { key: "ArrowLeft", altKey: true },
+      { key: "ArrowRight", altKey: true },
+      { key: "r" },
+    ]) {
+      expect(conEfecto(tecla), JSON.stringify(tecla)).toBe(false);
+    }
   });
 
   test("encoger con una flecha pulsada deja el joystick en reposo", async () => {
