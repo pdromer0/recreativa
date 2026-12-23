@@ -63,34 +63,19 @@ export default function Records() {
       transicionRecords(actual, evento, catalogo.length),
     RECORDS_INICIAL,
   );
-  // Cada petición lleva un número: solo cuenta la respuesta de la última, y al cerrar la página no
-  // cuenta ninguna (la de una visita anterior no pisa la nueva).
-  const ultima = useRef(0);
   const boton = useRef<HTMLButtonElement | null>(null);
 
+  // Una respuesta que sobra no hace daño: la tabla de estados la ignora fuera de Cargando, y la de
+  // una visita ya cerrada llega a una página que ya no existe (cada visita tiene su estado).
   const pedir = useCallback(() => {
-    const mia = ++ultima.current;
     leerRecords().then(
-      (records) => {
-        if (ultima.current === mia) {
-          despachar({ tipo: "llegan", tablas: records.juegos });
-        }
-      },
-      () => {
-        if (ultima.current === mia) {
-          despachar({ tipo: "falla" });
-        }
-      },
+      (records) => despachar({ tipo: "llegan", tablas: records.juegos }),
+      () => despachar({ tipo: "falla" }),
     );
   }, []);
 
-  // Abrir la página pide los datos; cerrarla descarta lo que llegue después.
-  useEffect(() => {
-    pedir();
-    return () => {
-      ultima.current++;
-    };
-  }, [pedir]);
+  // Abrir la página pide los datos.
+  useEffect(pedir, [pedir]);
 
   const reintentar = () => {
     if (actual.current.estado.tipo === "con-error") {
