@@ -1,14 +1,287 @@
 # Tareas del hito 2. Formato: tareas.schema.json; lo comprueba `menairos spec validar`.
+# Cada criterio de una tarea automática se comprueba con un test o una orden, en una sesión sin red.
+# Los de las paradas los juzga Pedro, no un agente, a propósito (hito-2.md#paradas).
+# Ninguna tarea añade dependencias: entran antes, en el PR de Pedro del hito 0.
 hito: 2
-titulo: "Siguiente hito"
-tareas: []
-# Tarea de ejemplo: cambia «tareas: []» por «tareas:» y añade cada tarea con esta forma.
-# Opcionales: critica (con motivo_critica), complejidad, donde, quien y modo.
-#  - id: T-01
-#    titulo: "Primera tarea del hito"
-#    rama: feat/h2-primera-tarea
-#    depende_de: []
-#    area: general
-#    especificacion: ["hito-2.md#objetivo"]
-#    criterios_aceptacion:
-#      - "Un criterio que se pueda comprobar"
+titulo: "Web y Marcianos"
+tareas:
+  - id: T-01
+    titulo: "Web: mueble, menú y lienzo"
+    rama: feat/h2-mueble-menu
+    depende_de: []
+    area: web
+    especificacion:
+      - "hito-2.md#base-de-la-web"
+      - "../diseno.md#aspecto"
+      - "../diseno.md#web--páginas-y-mueble"
+    criterios_aceptacion:
+      - "Con la ventana a 1280 × 720 y a 800 × 600, la capa del juego queda entera dentro del hueco de la pantalla del mueble (20,1 %–79,7 % del ancho y 28,4 %–74,0 % del alto, con 1 px de tolerancia), su proporción es 4:3 (±1 %) y el mueble cabe entero en la ventana (test de navegador `mueble`)."
+      - "El lienzo mide 320 × 240 internos, se pinta sin suavizado y se escala con `image-rendering: pixelated`; a 640 × 540, la capa del juego mide al menos 320 × 240 píxeles de CSS (test de navegador `mueble`)."
+      - "Menú: lista los juegos del catálogo en su orden y «Récords», con el primero señalado; `↑` y `↓` se paran en los extremos; `Enter` lleva a `/juego/NOMBRE` o a `/records`; una ruta desconocida lleva al menú; con el catálogo real todavía vacío, el menú enseña solo «Récords» (test de componentes `menu` con un catálogo de prueba de dos juegos; los recuentos salen del catálogo)."
+      - "`Tab` y `Mayús+Tab` recorren las opciones del menú con el foco visible: un recuadro de 2 px o más con contraste de 3:1 o más sobre el fondo (test de navegador `mueble` que lee el estilo calculado)."
+      - "`?` sobre un juego abre su ayuda con las teclas comunes (flechas, `P`, `R`, `Esc` y `?`; sin `V`, que llega con T-15) y las propias, cada una con su descripción en español y sin la común sustituida; `?` o `Esc` la cierran (test `menu` con un juego de prueba que sustituye `↑`)."
+      - "El menú recorre su tabla de estados de hito-2.md#base-de-la-web con un doble de la API que responde con los ejemplos de `contrato/` (sin aviso, con aviso) y con un fallo de red (test `menu` parametrizado por fila)."
+      - "Con menos de 640 de ancho o de 540 de alto se ve «Agranda la ventana» y ninguna tecla hace nada; al agrandar desaparece. La marquesina dice «Recreativa» en el menú; las flechas inclinan el joystick mientras se mantienen y vuelve a reposo al soltarlas (tests `mueble`)."
+      - "Con `prefers-reduced-motion: reduce`, el efecto CRT no tiene animación; el texto de las páginas y el dorado `#F8C64A` contrastan 4,5:1 o más con su fondo, calculado con la fórmula de WCAG en el test (tests `mueble`)."
+
+  - id: T-02
+    titulo: "Web: motor de partida y tabla de estados"
+    rama: feat/h2-motor-partida
+    depende_de: [T-01]
+    area: web
+    complejidad: delicada
+    especificacion:
+      - "hito-2.md#partida"
+      - "hito-2.md#estados-de-la-partida"
+      - "../diseno.md#web--reglas-de-los-juegos"
+      - "../diseno.md#web--motor-de-partida"
+    criterios_aceptacion:
+      - "La interfaz común de las reglas está escrita y un juego de prueba la cumple (`npm run typecheck` pasa); `/juego/NOMBRE` abre la partida de ese juego del catálogo con una semilla, y con el reloj manual movido 0,3 s y un fotograma provocado, el juego recibe 0,3 s; el juego de prueba solo existe en los tests, y el menú de la web construida enseña exactamente los juegos del catálogo real y «Récords» (test `motor` y test de navegador `partida`)."
+      - "Cada fila de la tabla de hito-2.md#estados-de-la-partida, con el juego de prueba y el reloj manual, da lo que dice («Qué hace» y «Lleva a») (test `motor` parametrizado por fila)."
+      - "Si al poner al día el juego termina, la tecla, el clic o el evento que lo provocó no llega al juego ni abre nada; encoger es la excepción y su aviso sale igual (test `motor` con `P`, `?`, `R`, `Esc`, una flecha, perder el foco y encoger)."
+      - "Perder el foco (`blur`) u ocultarse la pestaña (`visibilitychange`) pausa la partida; recuperarlo no la reanuda; el tiempo que pasa detenida no llega al juego al reanudar con `P` (test `motor`)."
+      - "El motor pasa al juego que lo pide las flechas mantenidas; detener las vacía; en un juego que ignora la autorrepetición, un `keydown` con `repeat` no llega (test `motor`)."
+      - "Durante la partida, las flechas, `Espacio` y `Tab` llevan `preventDefault()` y la página no se desplaza ni mueve el foco (test de navegador `partida`)."
+      - "Detenida, el lienzo no dibuja nada del juego (el contexto falso no recibe ninguna orden de su escena); `S` tras `R` empieza otra partida con la semilla siguiente y `S` tras `Esc` lleva al menú (test `motor`)."
+      - "En el navegador, a 1280 × 720, encoger a 600 × 500 a mitad de partida enseña «Agranda la ventana» sobre la pausa, y volver a 1280 × 720 deja la pausa hasta pulsar `P` (test de navegador `partida`)."
+
+  - id: T-03
+    titulo: "Back: servidor de la web y comprobación de origen"
+    rama: feat/h2-servidor
+    depende_de: []
+    area: back
+    especificacion:
+      - "hito-2.md#back"
+      - "../diseno.md#contrato-de-la-api"
+      - "../diseno.md#back--servidor-y-almacén-de-récords"
+    criterios_aceptacion:
+      - "`uv run recreativa-web` arranca en `127.0.0.1` y el puerto 8765, o el de `RECREATIVA_PUERTO`; sin la web construida o con el puerto ocupado sale con código 1 y un mensaje en español que dice qué pasa y qué hacer (tests en `tests/servidor/test_servidor.py`)."
+      - "Con `RECREATIVA_WEB` en una carpeta de prueba, un `GET` de un fichero que existe lo devuelve, y `GET` de `/`, `/juego/serpiente`, `/records` y `/otra/cosa` devuelve el `index.html` con `200` y tipo HTML (test)."
+      - "`/api`, `/api/x` y `/api/records/x/y`, con `GET` y con `POST`, dan `404 {\"error\": \"no-existe\"}` en JSON, nunca el `index.html`; otro método fuera de `/api/` da `405` (test)."
+      - "`Host` distinto de `localhost:PUERTO` o `127.0.0.1:PUERTO`, o sin `Host`, da `403 {\"error\": \"origen-no-permitido\"}` en cualquier ruta (test parametrizado)."
+      - "Un `GET` sin `Origin` se admite; con `Origin` local se admite; con otra, `403`. Un `POST` sin `Origin` o con otra da `403`. Sin `Sec-Fetch-Site` se admite; con `same-origin` o `none`, también; con `cross-site` o `same-site`, `403` (test parametrizado, en el orden de comprobación del contrato)."
+      - "Un `POST` con `Origin` local y otro `Content-Type` da `415 {\"error\": \"tipo-no-valido\"}`; ninguna respuesta lleva `Access-Control-Allow-Origin`, tampoco a un `OPTIONS` (test)."
+      - "`contrato/` tiene el fichero de ejemplos con un caso por cada respuesta de cabeceras y rutas de esta tarea, y `tests/servidor/test_contrato.py` los recorre todos contra el servidor y compara estado y cuerpo enteros (test)."
+      - "Ningún fichero de la terminal cambia, y `uv run --frozen pytest`, `uv run --frozen pyright` y `uv run --frozen ruff check .` pasan."
+
+  - id: T-04
+    titulo: "Back: récords en SQLite y API de récords"
+    rama: feat/h2-records-back
+    depende_de: [T-03]
+    area: back
+    critica: true
+    motivo_critica: "Guarda los únicos datos del jugador: una base dañada o una escritura a medias pierden récords, y la API abre el servidor a peticiones que hay que rechazar."
+    especificacion:
+      - "hito-2.md#back"
+      - "../diseno.md#contrato-de-la-api"
+      - "../diseno.md#datos"
+    criterios_aceptacion:
+      - "La base está en `$XDG_DATA_HOME/recreativa/records.sqlite3`, o en `~/.local/share/recreativa/records.sqlite3` sin esa variable, o donde diga `RECREATIVA_BD`; sin marcas guardadas no existe, y la primera crea la carpeta y el fichero con `user_version` 1 (tests en `tests/servidor/test_bd_web.py`)."
+      - "`GET /api/records` da los cuatro juegos en el orden del contrato, con sus marcas de mejor a peor y `aviso`; `POST /api/records/{juego}` da `200` con el puesto o `null`, con la fecha inyectada (tests en `tests/servidor/test_api_records.py`)."
+      - "El cuerpo de un `POST` se rechaza con `400 {\"error\": \"marca-no-valida\"}` si no es JSON, no es un objeto, trae otra clave o la marca es `0`, `1000000`, `-1`, `3.0`, `true` o texto; un juego desconocido da `404 {\"error\": \"juego-desconocido\"}` (test parametrizado)."
+      - "Tabla: 10 por juego, mejor primero (Desminado, menor), empates por orden de llegada, igualar la décima da `null` sin escribir nada, y la que sale se borra en la misma transacción (en la base nunca hay más de 10 de un juego conocido) (test)."
+      - "Base dañada (no es SQLite, falla `integrity_check`, `user_version` distinto de 1, tabla con otra forma, una fila que no cumple el formato, más de 10 de un juego conocido): se renombra a `records.sqlite3.danado-AAAAMMDD-HHMMSS` (o con `-2`, `-3`… si existe), la copia queda byte a byte igual, `aviso` la nombra y las tablas empiezan vacías; las marcas de juegos desconocidos se conservan (test parametrizado por causa)."
+      - "Base que no se puede leer o apartar: no se toca, `aviso` dice «Las marcas de esta sesión no se guardarán» y cada `POST` válido que entraría da `503 no-guardado` con ese mensaje, con el fichero intacto (test)."
+      - "Si la escritura falla, la transacción se deshace, la base queda como estaba y la respuesta es `503 no-guardado` «No se ha podido guardar la marca»; el siguiente `POST` se intenta igual (test que provoca el fallo)."
+      - "El fichero de `contrato/` tiene un caso por cada respuesta de récords del contrato y `test_contrato.py` los pasa todos; ningún test toca la base real (test que comprueba la ruta usada en toda la sesión de pytest)."
+
+  - id: T-05
+    titulo: "Web: fin de partida y cliente de la API"
+    rama: feat/h2-fin-partida
+    depende_de: [T-02, T-04]
+    area: web
+    especificacion:
+      - "hito-2.md#fin-de-partida-y-récords"
+      - "hito-2.md#estados-de-la-partida"
+      - "../diseno.md#contrato-de-la-api"
+    criterios_aceptacion:
+      - "El cliente de la API pide y lee lo del contrato y da por fallida una petición a los 5 s; sus tests usan solo los ejemplos de `contrato/` (test `cliente`)."
+      - "Al terminar, la ventana de fin dice «Partida ganada» o «Fin de la partida» y la marca con su formato, o «Sin marca»; nace en Guardando si la marca es 1 o más y en Sin puesto si no (test `fin` con el juego de prueba)."
+      - "Cada celda de la tabla de la ventana de fin de hito-2.md#fin-de-partida-y-récords da lo que dice, con respuestas sacadas de `contrato/` y un fallo de red (test `fin` parametrizado)."
+      - "Formatos: «1 punto», «N puntos» y «0 puntos» en los juegos de puntos, «73,4 s» con 734 décimas en Desminado, y `000042` en el marcador (test `fin`)."
+      - "Una partida abandonada (confirmación de `R` o `Esc`, o salir de la página) y una marca de 0 no hacen ningún `POST` (test `fin` con un espía del cliente)."
+
+  - id: T-06
+    titulo: "Web: página de récords"
+    rama: feat/h2-pagina-records
+    depende_de: [T-05]
+    area: web
+    especificacion:
+      - "hito-2.md#fin-de-partida-y-récords"
+      - "../diseno.md#contrato-de-la-api"
+    criterios_aceptacion:
+      - "La página «Récords» recorre su tabla de estados (Cargando, Con datos, Vacía y Con error, con «Reintentar»), con respuestas sacadas de `contrato/` y un fallo de red (test `records` parametrizado)."
+      - "«Récords» enseña un juego por página en el orden del catálogo, con puesto, marca con su formato y fecha `DD/MM/AAAA`, o «Sin marcas»; `←` y `→` se paran en los extremos y `Esc` vuelve al menú (test `records`)."
+      - "Con 10 marcas, la página «Récords» se ve entera dentro de la pantalla del mueble a 640 × 540 (test de navegador `mueble`)."
+
+  - id: T-07
+    titulo: "Víbora"
+    rama: feat/h2-vibora
+    depende_de: [T-06]
+    area: juegos
+    especificacion:
+      - "hito-2.md#juegos"
+      - "hito-2.md#víbora"
+      - "hito-1.md#decisiones-de-pedro"
+    criterios_aceptacion:
+      - "Cada criterio de reglas de T-05 de `hito-1.tareas.yaml` (tablero, salida, avance cada 0,125 s, comida con la semilla, comer, choques, flechas pendientes, tablero lleno y nada tras terminar) tiene su test en Vitest y pasa (tests `vibora`)."
+      - "El catálogo de la web incluye `serpiente`, «Víbora», mayor es mejor, sin teclas propias y sin botones del mueble, después de los juegos que ya había (test que sale del catálogo)."
+      - "El tablero de 30 × 18 casillas de 8 px y el marcador quedan dentro del lienzo de 320 × 240 sin solaparse (test con el contexto falso)."
+      - "Cada sprite de Víbora tiene su tamaño y solo usa colores de su paleta (test)."
+      - "Los ojos de la cabeza miran hacia cada una de las cuatro direcciones en que avanza (test que lee los píxeles dibujados)."
+      - "La lengua aparece y desaparece cada 0,5 s de partida y no cambia con la partida detenida (test con el reloj manual)."
+      - "La autorrepetición de las flechas no llega a Víbora; comer y el fin dan sus sucesos (test)."
+      - "El marcador dice «PUNTOS» y la puntuación con 6 cifras en `#F8C64A` (test)."
+
+  - id: T-08
+    titulo: "Parada: Víbora"
+    rama: chore/h2-parada-vibora
+    depende_de: [T-07]
+    area: paradas
+    modo: manual
+    especificacion:
+      - "hito-2.md#paradas"
+      - "hito-2.md#víbora"
+    criterios_aceptacion:
+      - "Pedro juega a Víbora en su navegador contra el servidor real y la ve como sus imágenes."
+      - "Pedro comprueba que responde bien a los controles."
+      - "Pedro la juega con gusto."
+      - "Si Pedro pide cambios, están fusionados en un PR de ajustes de esta rama antes de cerrar la parada."
+
+  - id: T-09
+    titulo: "Desminado, con ratón"
+    rama: feat/h2-desminado
+    depende_de: [T-08]
+    area: juegos
+    especificacion:
+      - "hito-2.md#juegos"
+      - "hito-2.md#desminado"
+      - "hito-2.md#estados-de-la-partida"
+      - "hito-1.md#decisiones-de-pedro"
+    criterios_aceptacion:
+      - "Cada criterio de reglas de T-06 de `hito-1.tareas.yaml` (tablero y cursor, minas en el primer descubrimiento con la semilla, cascada, banderas, marcador, cronómetro, bandera antes de empezar, ganar, perder, tablero al acabar y nada tras terminar) tiene su test en Vitest y pasa (tests `desminado`)."
+      - "El catálogo incluye `buscaminas`, «Desminado», menor es mejor, `Espacio` descubre y `M` marca (botón rojo y amarillo); la ayuda dice también el clic izquierdo y el derecho (test)."
+      - "Clic izquierdo descubre y clic derecho pone o quita la bandera en la casilla pulsada, llevando el cursor a ella; el clic derecho no abre el menú del navegador; un clic fuera del tablero, con la partida detenida o terminada, no hace nada; el primer clic queda protegido como la primera tecla (test de componentes y test de navegador `desminado`)."
+      - "El tablero de 16 × 16 casillas de 12 px y el marcador quedan dentro del lienzo sin solaparse; cada sprite tiene su tamaño y solo usa colores de su paleta (test)."
+      - "Los números del 1 al 8 usan los colores de hito-2.md#desminado y cada uno contrasta 4,5:1 o más con `#DCEBE2` (test con la fórmula de WCAG)."
+      - "Al acabar se ven todas las minas, también al ganar, y al perder la destapada va sobre casilla roja; la ventana de fin no tapa el tablero (test)."
+      - "El marcador da el tiempo («0,0 s») y las minas que faltan; descubrir, bandera, mina y ganar dan sus sucesos (test)."
+
+  - id: T-10
+    titulo: "Parada: Desminado"
+    rama: chore/h2-parada-desminado
+    depende_de: [T-09]
+    area: paradas
+    modo: manual
+    especificacion:
+      - "hito-2.md#paradas"
+      - "hito-2.md#desminado"
+    criterios_aceptacion:
+      - "Pedro juega a Desminado en su navegador contra el servidor real, con teclado y con ratón, y lo ve como sus imágenes."
+      - "Pedro comprueba que responde bien a los controles, también al ratón."
+      - "Pedro lo juega con gusto."
+      - "Si Pedro pide cambios, están fusionados en un PR de ajustes de esta rama antes de cerrar la parada."
+
+  - id: T-11
+    titulo: "Derrumbe"
+    rama: feat/h2-derrumbe
+    depende_de: [T-10]
+    area: juegos
+    especificacion:
+      - "hito-2.md#juegos"
+      - "hito-2.md#derrumbe"
+      - "hito-1.md#decisiones-de-pedro"
+    criterios_aceptacion:
+      - "Cada criterio de reglas de T-07 de `hito-1.tareas.yaml` (pozo y salida, bolsa de 7, matrices de V1 R-22, giro con desplazamientos, movimientos, periodo, fijar, tiempo al cambiar de pieza, avanzar largo, `ABAJO` sin fijar, líneas y puntos, fin y nada tras terminar) tiene su test en Vitest y pasa (tests `derrumbe`)."
+      - "El catálogo incluye `bloques`, «Derrumbe», mayor es mejor, `↑` gira (sustituye a la flecha, botón rojo) y `Espacio` deja caer (botón amarillo) (test)."
+      - "El pozo de 10 × 20 casillas de 8 px y el marco cian con la pieza siguiente (al menos 4 × 4 casillas), la puntuación con 6 cifras y las líneas quedan dentro del lienzo sin solaparse (test con el contexto falso)."
+      - "Las 7 formas usan los 7 colores de hito-2.md#derrumbe, distintos entre sí, igual en el pozo, en la pieza que cae y en la siguiente (test)."
+      - "Cada sprite tiene su tamaño, bisel y faceta en X, y solo usa colores de su paleta (test)."
+      - "Con la partida detenida, la pieza siguiente no se dibuja; al reanudar vuelve (test)."
+      - "Girar, fijar, línea completa (con su número) y fin dan sus sucesos (test)."
+
+  - id: T-12
+    titulo: "Parada: Derrumbe"
+    rama: chore/h2-parada-derrumbe
+    depende_de: [T-11]
+    area: paradas
+    modo: manual
+    especificacion:
+      - "hito-2.md#paradas"
+      - "hito-2.md#derrumbe"
+    criterios_aceptacion:
+      - "Pedro juega a Derrumbe en su navegador contra el servidor real y lo ve como sus imágenes."
+      - "Pedro comprueba que responde bien a los controles."
+      - "Pedro lo juega con gusto."
+      - "Si Pedro pide cambios, están fusionados en un PR de ajustes de esta rama antes de cerrar la parada."
+
+  - id: T-13
+    titulo: "Marcianos"
+    rama: feat/h2-marcianos
+    depende_de: [T-12]
+    area: juegos
+    complejidad: delicada
+    especificacion:
+      - "hito-2.md#juegos"
+      - "hito-2.md#marcianos"
+      - "hito-2.md#partida"
+    criterios_aceptacion:
+      - "El catálogo incluye `marcianos`, «Marcianos», mayor es mejor, `Espacio` dispara (botón rojo) y pide las flechas mantenidas; `↑` y `↓` no hacen nada (test `marcianos`)."
+      - "Pasos fijos de 1/120 s: con la misma semilla y las mismas teclas, `avanzar(1)` deja el mismo estado que 120 de 1/120 s y que una mezcla de pasos que sumen 1 s (test)."
+      - "Formación de salida: 3 filas de 7 con los tamaños, los puntos y las posiciones de hito-2.md#marcianos; cada enemigo alterna sus dos dibujos cada 0,5 s (test)."
+      - "La formación va a 16 × 1,1^(n − 1) px/s en la oleada n, con tope de 48 px/s (comprobado en la 1, la 2 y la 13), y a 8 px del borde baja 8 px y cambia de sentido (test)."
+      - "La nave va a 96 px/s con una flecha mantenida, no se mueve con las dos y se para a 8 px de cada borde; `Espacio` dispara solo si no hay otro disparo propio, que sube a 192 px/s y al dar a un enemigo lo mata y suma sus puntos (test)."
+      - "Como mucho 3 disparos enemigos a la vez, cada max(0,4; 1,0 × 0,9^(n − 1)) s, desde el enemigo vivo más bajo de una columna elegida con la semilla (misma semilla, mismos disparos), a 96 px/s (test)."
+      - "Cada impacto quita un segmento del escudo; a 0 se pierde una vida, el escudo vuelve a 5 y durante 1 s los impactos se ignoran; sin vidas, o con un enemigo vivo a la altura de la nave, termina con `ganada` falso y la marca en puntos; al vaciar la formación llega la oleada siguiente (test)."
+      - "Cada sprite tiene su tamaño y solo usa colores de su paleta; el marcador enseña las vidas, la puntuación con 6 cifras y los 5 segmentos del escudo, dentro del lienzo y sin solaparse con el juego (test con el contexto falso)."
+
+  - id: T-14
+    titulo: "Parada: Marcianos"
+    rama: chore/h2-parada-marcianos
+    depende_de: [T-13]
+    area: paradas
+    modo: manual
+    especificacion:
+      - "hito-2.md#paradas"
+      - "hito-2.md#marcianos"
+    criterios_aceptacion:
+      - "Pedro juega a Marcianos en su navegador contra el servidor real, moviéndose con las flechas mantenidas, y lo ve como sus imágenes."
+      - "Pedro comprueba que responde bien a los controles."
+      - "Pedro lo juega con gusto; las velocidades, el tope y el ritmo de disparo se pueden ajustar en el PR de ajustes."
+      - "Si Pedro pide cambios, están fusionados en un PR de ajustes de esta rama antes de cerrar la parada."
+
+  - id: T-15
+    titulo: "Sonido"
+    rama: feat/h2-sonido
+    depende_de: [T-14]
+    area: sonido
+    modo: manual
+    especificacion:
+      - "hito-2.md#sonido"
+      - "../diseno.md#web--sonido"
+      - "../producto.md#casos-de-uso"
+    criterios_aceptacion:
+      - "Cada suceso de hito-2.md#sonido lanza su efecto en el mismo fotograma, comprobado con un doble de Web Audio que apunta qué se toca (test `sonido` parametrizado por suceso)."
+      - "La ventana de fin toca «nuevo récord» al pasar a Con puesto y «fin de partida» al abrirse (test `sonido`)."
+      - "`V` entra en las teclas comunes, con la línea «V: quitar o devolver el sonido» en la ayuda de cada juego y del menú; quita y devuelve el sonido en el menú, en la partida y en «Récords»; se ve si está quitado y se recuerda al volver a abrir la web; con el aviso de ventana pequeña, `V` no responde (test `sonido`)."
+      - "Antes de la primera tecla o clic no se toca nada ni hay errores en la consola; con la primera, el sonido arranca (test `sonido` y test de navegador)."
+      - "No hay ficheros de audio en `web/` ni en `build/client` (test)."
+
+  - id: T-16
+    titulo: "Recorrido completo y capturas"
+    rama: feat/h2-recorrido
+    depende_de: [T-15]
+    area: recorrido
+    complejidad: delicada
+    especificacion:
+      - "hito-2.md#recorrido-completo"
+      - "hito-2.md#decisiones-de-pedro"
+      - "hito-2.md#pruebas"
+      - "../diseno.md#contrato-de-la-api"
+    criterios_aceptacion:
+      - "En el navegador, con la API de `contrato/`: desde el menú se entra en cada juego del catálogo, se pausa, se abre la ayuda, se confirma la salida, y con semillas fijas se acaba una partida con marca que se ve en la ventana de fin y en «Récords» (test de navegador `recorrido`)."
+      - "En el navegador, contra el back real arrancado por el test con la web construida: se juega, se guarda una marca, se para el servidor, se arranca otra vez y la marca sigue en «Récords». Con las condiciones de hito-2.md#decisiones-de-pedro: solo ese fichero deja pasar al navegador `127.0.0.1` con el puerto del back de pruebas (la configuración de la plantilla no cambia), `RECREATIVA_BD` apunta a una carpeta temporal y el servidor se para siempre al acabar, también si el test falla (test de navegador `recorrido`)."
+      - "Desde el menú, con `Enter`, se está jugando al primer juego del catálogo en 3 teclas o menos (test de navegador `recorrido`)."
+      - "Ninguna petición del navegador sale de `127.0.0.1` o `localhost` durante el recorrido (test que apunta cada petición)."
+      - "Las capturas del menú y de cada juego se hacen con `captura(page, nombre)`, con datos de prueba (test de navegador `recorrido`)."
+      - "`npm run lint`, `npm run typecheck`, `npm run test`, `npm run build`, `npm run test:e2e` y `uv run --frozen pytest` pasan enteros."

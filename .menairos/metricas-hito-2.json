@@ -6,6 +6,12 @@
       "bloque": "reabiertas",
       "presentado": "2026-12-23T11:41:39Z",
       "respondido": "2026-12-23T11:47:44Z"
+    },
+    {
+      "origen": "crear-spec",
+      "bloque": "tecnico-b",
+      "presentado": "2026-12-23T11:56:48Z",
+      "respondido": "2026-12-23T12:09:38Z"
     }
   ],
   "revocados": []
