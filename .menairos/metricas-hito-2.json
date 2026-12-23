@@ -14,5 +14,11 @@
       "respondido": "2026-12-23T12:09:38Z"
     }
   ],
-  "revocados": []
+  "revocados": [],
+  "preguntas": [
+    "V1-R-13",
+    "V1-R-14",
+    "V1-R-15",
+    "V1-R-16"
+  ]
 }
