@@ -88,7 +88,8 @@ async function estaDestapada(page: Page, fila: number, columna: number) {
 
 /**
  * Las primeras `cuantas` casillas que el lienzo muestra tapadas, de abajo arriba y de derecha a
- * izquierda (siempre quedan al menos las 40 minas). Sin bandera ni cursor encima.
+ * izquierda (siempre quedan al menos las 40 minas). Se llama sin banderas puestas y con el cursor en
+ * una casilla destapada; `estaDestapada` lee un píxel que el recuadro del cursor (2 px) no toca.
  */
 async function casillasTapadas(page: Page, cuantas: number) {
   const halladas: [number, number][] = [];

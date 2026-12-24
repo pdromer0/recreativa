@@ -19,7 +19,8 @@ export interface TeclaPropia {
    * Si la autorrepetición del teclado (`repeat`) de esta tecla llega al juego como pulsación (por
    * defecto, sí). `false` en la tecla propia cuya pulsación debe contar una sola vez: `M` de
    * Desminado (la bandera alterna) y `Espacio` de Derrumbe (una sola pieza); hito-2.md, «Flechas
-   * mantenidas».
+   * mantenidas». No se usa en una tecla que también sea una flecha: el motor no seguiría la flecha
+   * mantenida.
    */
   readonly repite?: boolean;
 }
