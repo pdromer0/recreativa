@@ -1,0 +1,87 @@
+tarea: T-11
+decisiones:
+  - id: T-11-D1
+    decision: "La escena de Derrumbe es una cuadrícula de 20 filas × 10 columnas con las celdas vacia y forma-i, forma-o, forma-t, forma-s, forma-z, forma-j y forma-l (la pieza que cae y lo ya fijado llevan la misma celda de su forma, también tras borrar filas), sin cursor, y `siguiente` es la matriz de la caja de la pieza siguiente (4 × 4 la I, 2 × 2 la O, 3 × 3 el resto) con vacia en las casillas libres. El marcador es { puntos, lineas }; la marca son los puntos al terminar (también 0) y null mientras se juega; `ganado` es siempre falso. Con la partida terminada no se pinta la pieza nueva que no cupo."
+    motivo: "La interfaz común deja a cada juego el nombre de sus celdas y de los números del marcador. Las reglas de T-07 del hito 1 piden exactamente esto (FORMA_X en pozo y vista previa, marcador de puntos y líneas, marca igual a los puntos) y la escena de cuadrícula ya tenía el campo `siguiente` previsto para este juego."
+    alternativas:
+      - "Distinguir en la escena la pieza que cae de lo fijado con celdas distintas (obliga al dibujo a tratar dos nombres por forma y la especificación pide que se vean igual)."
+      - "Dar la pieza siguiente recortada a las casillas que ocupa (el criterio pide una caja de al menos 4 × 4 casillas y la matriz de V1 R-22)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es organización interna del front que sigue lo que piden las reglas del hito 1; no cambia la interfaz común ni lo que ve el usuario."
+
+  - id: T-11-D2
+    decision: "Sucesos de Derrumbe: `girar` solo cuando el giro se hace de verdad (también la O, que queda igual, porque la regla es común); `fijar` en cada pieza que se fija; `linea` con `cantidad` igual al número de filas borradas a la vez, cuando hay alguna; y `fin` una sola vez al terminar. En un mismo fijado salen en el orden fijar, linea, fin. Mover, bajar y un giro que no cabe no dan ninguno."
+    motivo: "hito-2.md dice «girar, fijar, línea completa (con el número de líneas) y fin», y el sonido (T-15) solo debe sonar con un cambio real. El suceso de línea lleva el número en `cantidad`, que la interfaz común ya reserva para este caso."
+    alternativas:
+      - "Un `linea` por cada fila borrada (varios sucesos en el mismo paso para un solo efecto)."
+      - "Dar `girar` también cuando el giro no cabe (sonaría una acción que no ha pasado)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Sigue la lista de hito-2.md; los detalles son de implementación y se cambian con una línea."
+
+  - id: T-11-D3
+    decision: "La bolsa de 7 es una clase `Bolsa` exportada de `reglas/derrumbe.ts`: cada vez que se vacía, baraja las siete formas con un Fisher–Yates sobre el generador de la partida (`crearAzar`, el de `reglas/azar.ts`) y saca de una en una. No se busca la misma partida que en Python con la misma semilla."
+    motivo: "Las reglas no pueden usar el azar del navegador (lo vigila `capas`) y hito-2.md dice que no hace falta que una semilla dé la misma partida que en Python. Exportar la bolsa deja probar 70 piezas seguidas sin que la partida termine por llenarse el pozo."
+    alternativas:
+      - "Dejar la bolsa privada y probar el orden jugando con `soltar` (el pozo se llena mucho antes de 70 piezas)."
+      - "Portar el barajado de Python (Mersenne Twister) sin ningún criterio que lo pida."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es un detalle interno que ningún criterio fija y que se prueba entero: cada grupo de 7 tiene las siete formas."
+
+  - id: T-11-D4
+    decision: "El constructor de `Derrumbe` acepta, solo para las pruebas, `{ pozo, lineas }`: `pozo` son las filas de abajo (una cadena de 10 letras por fila, `.` el hueco y una letra I, O, T, S, Z, J o L en mayúscula el bloque de esa forma; ninguna fila puede estar completa) y `lineas` son las líneas ya hechas, que fijan el periodo. Lanza `RangeError` si algo no cuadra. Si la primera pieza no cabe en el pozo preparado, la partida empieza terminada. Además, `pieza`, `formaSiguiente` y `fijadas` dan, solo lectura, lo que los tests necesitan."
+    motivo: "Los criterios piden tableros preparados (filas completas, pozo con huecos, 9 líneas hechas, el fin al no caber la pieza) y comprobar cuántas piezas se han fijado. Es la misma idea que Desminado con las minas dadas (T-09-D3): un parámetro opcional que ninguna página usa."
+    alternativas:
+      - "Buscar semillas y jugar hasta llegar al tablero que hace falta (frágil y lento; las filas completas casi no salen jugando al azar)."
+      - "Un acceso al estado privado solo para pruebas fuera del constructor."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Un parámetro opcional y unos getters de solo lectura; no cambian el juego ni la interfaz común."
+
+  - id: T-11-D5
+    decision: "Disposición en el lienzo de 320 × 240: el pozo de 80 × 160 en (80, 40), con un filete cian de 1 px por fuera, y a su derecha el panel en un marco cian de 2 px en (168, 40) de 72 × 160: «PROXIMA», la caja de la pieza siguiente de 4 × 4 casillas (32 × 32) en (188, 60) con la pieza centrada por las casillas que ocupa, «PUNTOS» con la puntuación de 6 cifras en dorado #F8C64A y «LINEAS» con su valor, también en dorado. Los textos van sin tilde. El pozo acaba en y = 200, por encima de la línea de teclas de la partida (y ≈ 231); la ventana de fin no cambia."
+    motivo: "La especificación da el tamaño del pozo y qué lleva el panel, no sus coordenadas. El hueco oscuro del fondo mide unos 140 px de ancho en el centro: pozo y panel suman 160 px y cubren algo del borde decorado, como Desminado. Sin tilde porque no se puede comprobar el glifo de la fuente en una prueba; el dorado se calcula contra el peor fondo tras el panel, como en Desminado."
+    alternativas:
+      - "El panel a la izquierda o debajo del pozo (no cabe debajo: el pozo ya ocupa hasta y = 200)."
+      - "Una banda de marcador arriba, como Víbora y Desminado (la especificación pide el marcador al lado del pozo, en el marco cian)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Son coordenadas y textos de dibujo que Pedro ve y puede ajustar en la parada; ningún criterio los fija y los tests miden que nada se solapa ni sale del lienzo."
+
+  - id: T-11-D6
+    decision: "Sprites de bloque de 8 × 8, uno por forma, con el mismo dibujo y la paleta de cuatro tonos: M es el color de hito-2.md y L (luz), F (faceta) y S (sombra) salen de mezclarlo con blanco al 50 %, con blanco al 25 % y con negro al 40 %, escritos como literales. El bisel lleva la luz en el borde de arriba y el de la izquierda y la sombra en el de abajo y el de la derecha; la faceta en X son las dos diagonales del interior de 6 × 6, en un tono más claro que el medio. El filete cian del pozo y el marco usan #4DE1F2, distinto del cian de la I (#3FD8EF)."
+    motivo: "hito-2.md fija los siete colores y pide «bisel y una faceta en X, como un cristal», pero no los tonos de luz y sombra ni el de la faceta. Derivarlos de un color con la misma mezcla da bloques coherentes entre sí y los siete tonos de cada forma son distintos de los de todas las demás (lo comprueba un test). El marco con un cian propio evita confundirlo con la I en el test de colores."
+    alternativas:
+      - "Elegir a mano los tonos de cada forma (28 colores sin una regla común)."
+      - "Una faceta con una sola diagonal o con un rombo (la especificación dice X)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Son colores de dibujo que Pedro ve en la parada; los siete del hito se respetan tal cual y el test los comprueba contra una copia escrita a mano."
+
+  - id: T-11-D7
+    decision: "La ventana de fin de Derrumbe va en el centro, como la de Víbora; no lleva `finAlLado` (que es de Desminado, para dejar ver las minas)."
+    motivo: "Al terminar, lo que importa es la marca y el récord; el pozo lleno no hace falta verlo. Con `finAlLado` la ventana quedaría sobre el panel con la puntuación y las líneas, justo lo que la ventana repite."
+    alternativas:
+      - "La ventana a un lado, sobre el panel (tapa la puntuación) o a la izquierda del pozo (no hay sitio: el hueco mide unos 80 px)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Ningún criterio lo fija; es una línea del catálogo que se cambia sin tocar nada más."
+
+  - id: T-11-D8
+    decision: "T-11 no añade ningún test de navegador: sus criterios se prueban con Vitest (reglas, dibujo con el contexto falso y la página con el reloj manual, incluido que mantener `Espacio` deja caer una sola pieza y que la pieza siguiente no se dibuja con la partida detenida)."
+    motivo: "AGENTS.md admite como mucho cinco flujos de navegador y `main` ya tiene ocho; los criterios de T-11 piden Vitest y nada de navegador. La autorrepetición real del teclado y el tapado se cubren en la página con `fireEvent` y el lienzo falso, como en T-09."
+    alternativas:
+      - "Un flujo de navegador de Derrumbe (el noveno, por encima del límite)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es no añadir código por encima del límite de AGENTS.md; añadirlo después es posible si Pedro lo quiere."

@@ -1,6 +1,8 @@
 import { createContext, useContext } from "react";
+import { dibujarDerrumbe } from "./dibujo/derrumbe";
 import { casillaEn, dibujarDesminado } from "./dibujo/desminado";
 import { dibujarVibora } from "./dibujo/vibora";
+import { crearDerrumbe } from "./reglas/derrumbe";
 import { crearDesminado } from "./reglas/desminado";
 import type { Accion, Casilla, CrearJuego, Juego } from "./reglas/juego";
 import { crearVibora } from "./reglas/vibora";
@@ -111,10 +113,37 @@ const DESMINADO: JuegoDelCatalogo = {
 };
 
 /**
+ * Derrumbe: `↑` gira (sustituye a la flecha; botón rojo) y `Espacio` deja caer la pieza (botón
+ * amarillo). Mayor es mejor, en puntos. Mantener `Espacio` deja caer una sola pieza: su
+ * autorrepetición no llega al juego (`repite: false`); la de las flechas sí.
+ */
+const DERRUMBE: JuegoDelCatalogo = {
+  id: "bloques",
+  nombre: "Derrumbe",
+  sentido: "mayor",
+  formato: "puntos",
+  teclas: [
+    { tecla: "ArrowUp", nombre: "↑", accion: "girar", descripcion: "Girar la pieza" },
+    {
+      tecla: " ",
+      nombre: "Espacio",
+      accion: "soltar",
+      descripcion: "Dejar caer la pieza",
+      repite: false,
+    },
+  ],
+  botones: { rojo: "girar", amarillo: "soltar" },
+  crear: crearDerrumbe,
+  dibujar: dibujarDerrumbe,
+  fondo: "/imagenes/derrumbe-hielo.png",
+  ignoraRepeticion: false,
+};
+
+/**
  * Los juegos hechos, en el orden del menú. Cada tarea de juego añade el suyo; al final del hito:
  * Víbora, Desminado, Derrumbe y Marcianos. Los juegos de prueba solo existen en los tests.
  */
-export const CATALOGO: readonly JuegoDelCatalogo[] = [VIBORA, DESMINADO];
+export const CATALOGO: readonly JuegoDelCatalogo[] = [VIBORA, DESMINADO, DERRUMBE];
 
 /** El catálogo que usan las páginas: el real, salvo que un test ponga otro con su proveedor. */
 export const ContextoCatalogo = createContext<readonly JuegoDelCatalogo[]>(CATALOGO);
