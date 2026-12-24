@@ -78,16 +78,16 @@ decisiones:
     por_que_no_escalo: "Cumple el criterio («la ayuda dice también el clic izquierdo y el derecho») sin cambiar la ayuda común."
 
   - id: T-09-D8
-    decision: "La autorrepetición de `M` llega como pulsación, como la de cualquier tecla de cualquier juego salvo Víbora (hito-2.md, «Flechas mantenidas»): `M` mantenida pone y quita la bandera en cada repetición. No hay `repite` en `TeclaPropia` ni cambio en `motor.ts`: la ronda 1 de revisión retiró el campo que añadió la primera versión."
-    motivo: "La primera versión puso `repite: false` en `M` para que mantenerla no hiciera parpadear la bandera, pero eso se aparta de una regla escrita de la especificación y la revisión pidió que lo decidiera Pedro. Lo conservador es cumplir lo escrito; el parpadeo al mantener `M` es un defecto de uso menor que Pedro verá en la parada."
+    decision: "Opción A de Pedro, acotada a estas teclas: `TeclaPropia` tiene un campo opcional `repite` (por defecto, sí) que el motor respeta, y `M` de Desminado lo pone a `false`: mantenerla no hace parpadear la bandera, y soltarla y pulsarla otra vez es una pulsación nueva. `Espacio` de Desminado y las flechas siguen repitiéndose. hito-2.md («Flechas mantenidas», «Derrumbe» y «Decisiones de Pedro») ya lo dice: solo piden `repite: false` `M` de Desminado y `Espacio` de Derrumbe (T-11 lo cumple con su test); `Espacio` de Marcianos sigue recibiendo la autorrepetición."
+    motivo: "Respuesta de Pedro al escalado"
     alternativas:
-      - "Un campo `repite: false` en `TeclaPropia` que el motor respeta (la primera versión): quita el parpadeo, pero cambia la regla de «Flechas mantenidas» y se propondría también para `Espacio` de Derrumbe (T-11). Si Pedro lo quiere, es un cambio de la especificación aparte."
+      - "B) Quitar `repite` y dejar que la autorrepetición llegue siempre (salvo en Víbora): `M` mantenida pone y quita la bandera sin parar y llena de sucesos `bandera` (la primera corrección de la ronda 1 lo hizo así, antes de la respuesta)."
+      - "C) `repite: false` solo para `M` de Desminado, con una excepción escrita en hito-2.md, y que Derrumbe no lo use."
       - "Que `Desminado.marcar` ignore las repeticiones (el juego no sabe qué es una repetición: la interfaz solo recibe acciones)."
-      - "`ignoraRepeticion` de todo el juego (quitaría la repetición de las flechas: el cursor dejaría de correr al mantenerlas)."
     impacto: bajo
     reversibilidad: reversible
-    decidido_por: agente
-    por_que_no_escalo: "Cumple la especificación tal como está escrita y no añade nada nuevo: no hace falta que decida Pedro. Cambiar la regla, si lo quiere, es cosa suya y se pide aparte."
+    decidido_por: pedro
+    respuesta: https://github.com/pdromer0/recreativa/issues/34#issuecomment-8026318528
 
   - id: T-09-D9
     decision: "El test de navegador es uno, `web/e2e/desminado.spec.ts`: clic derecho (bandera y sin menú), clic izquierdo (con la primera apertura protegida), clics fuera del tablero, perder descubriendo en orden hasta pisar una mina (las minas del azar del navegador no se conocen), la ventana de fin al lado sin tapar ninguna casilla (cada centro de casilla comprobado con `elementFromPoint`), el tablero quieto tras terminar y la ayuda dentro de la pantalla con cada descripción en una línea. Dos capturas (`desminado` y `desminado-fin`). Ganar por clics se prueba en Vitest con minas conocidas (`desminado.test.tsx`)."
@@ -98,4 +98,4 @@ decisiones:
     impacto: bajo
     reversibilidad: reversible
     decidido_por: agente
-    por_que_no_escalo: "Cumple el criterio de navegador con un solo flujo, dentro del límite de AGENTS.md."
+    por_que_no_escalo: "Cumple el criterio de navegador con un solo flujo, lo pide el criterio de la tarea. AGENTS.md admite como mucho cinco flujos de navegador y `main` ya tiene siete (2 en `humo`, 3 en `mueble` y 2 en `partida`): con este, ocho. Pedro lo sabe por el PR y decide si quiere recortar flujos."
