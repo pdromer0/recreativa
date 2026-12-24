@@ -135,7 +135,9 @@ export class Desminado implements Juego {
       }
       const dadas = new Set(minasDadas.map(indice));
       if (dadas.size !== MINAS || minasDadas.length !== MINAS) {
-        throw new RangeError(`hacen falta ${MINAS} minas distintas, y hay ${dadas.size}`);
+        throw new RangeError(
+          `hacen falta ${MINAS} minas distintas, y hay ${dadas.size} distintas entre ${minasDadas.length}`,
+        );
       }
       this.fijarMinas(dadas);
     }

@@ -174,19 +174,17 @@ describe("desminado: en la página de juego", () => {
     expect(estado()).toBe("en-marcha");
   });
 
-  test("mantener M no hace parpadear la bandera: la autorrepetición no la alterna, y las flechas sí se repiten", () => {
+  test("la autorrepetición llega como pulsación, como en todos los juegos menos Víbora: la de M alterna la bandera y la de las flechas mueve el cursor", () => {
     abrir();
     pulsar("m");
-    for (let i = 0; i < 5; i++) {
-      fireEvent.keyDown(document.body, { key: "m", repeat: true });
-    }
+    expect(celda(7, 7)).toBe("bandera");
+    // Cada repetición de `M` mantenida es otra alternancia (hito-2.md, «Flechas mantenidas»).
+    fireEvent.keyDown(document.body, { key: "m", repeat: true });
+    expect(celda(7, 7)).toBe("oculta");
+    fireEvent.keyDown(document.body, { key: "m", repeat: true });
     expect(celda(7, 7)).toBe("bandera");
     expect(marcador()[1]).toBe("39");
-    // Soltar y pulsar otra vez es una pulsación nueva: quita la bandera.
-    soltar("m");
-    pulsar("m");
-    expect(celda(7, 7)).toBe("oculta");
-    // Una flecha mantenida sí mueve el cursor con cada repetición.
+    // Una flecha mantenida mueve el cursor con cada repetición.
     for (let i = 0; i < 3; i++) {
       fireEvent.keyDown(document.body, { key: "ArrowRight", repeat: true });
     }

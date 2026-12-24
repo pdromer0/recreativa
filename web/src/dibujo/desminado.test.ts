@@ -5,7 +5,7 @@ import { JuegoDePrueba } from "../pruebas/juego";
 import { LienzoDePixeles } from "../pruebas/lienzo";
 import { Desminado } from "../reglas/desminado";
 import type { Accion, Casilla } from "../reglas/juego";
-import { filasDeAyuda } from "../teclas";
+import { filasDeAyuda, TECLAS_COMUNES } from "../teclas";
 import {
   BANDA,
   CASILLA,
@@ -145,8 +145,6 @@ describe("desminado: el catálogo", () => {
       ],
     );
     expect(entrada?.botones).toEqual({ rojo: "descubrir", amarillo: "marcar" });
-    // La bandera alterna: su autorrepetición no llega. Espacio, que no alterna, no lo pide.
-    expect(entrada?.teclas.map((tecla) => tecla.repite)).toEqual([undefined, false]);
   });
 
   test("la ayuda dice también el clic izquierdo y el derecho, junto a sus teclas", () => {
@@ -155,17 +153,10 @@ describe("desminado: el catálogo", () => {
       { teclas: ["Espacio"], descripcion: "Descubrir o clic izquierdo" },
       { teclas: ["M"], descripcion: "Bandera o clic derecho" },
     ]);
-    // Las comunes siguen: no sustituye ninguna.
-    expect(comunes.flatMap((fila) => fila.teclas)).toEqual([
-      "←",
-      "→",
-      "↑",
-      "↓",
-      "P",
-      "R",
-      "Esc",
-      "?",
-    ]);
+    // Las comunes siguen: no sustituye ninguna (todas las de `TECLAS_COMUNES`, agrupadas en filas).
+    expect(comunes.flatMap((fila) => fila.teclas).sort()).toEqual(
+      TECLAS_COMUNES.map((comun) => comun.nombre).sort(),
+    );
     // Cada descripción cabe en una línea de la ayuda: 28 columnas de 8 px entre el margen y la tecla.
     for (const fila of propias) {
       expect(fila.descripcion.length).toBeLessThanOrEqual(28);

@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { CASILLA, TABLERO } from "../src/dibujo/desminado";
 import { casoContrato } from "../src/pruebas/contrato";
+import { TECLAS_COMUNES } from "../src/teclas";
 import { captura } from "./captura";
 
 // Desminado con el ratón en la web construida, con la API respondida desde contrato/records.json. El
@@ -184,6 +185,8 @@ test("Desminado: el ratón descubre y marca sin menú del navegador, y al perder
   await captura(page, "desminado");
 
   // Para perder: descubrir en orden hasta pisar una mina (la primera de arriba abajo que quede).
+  // Ganar antes exigiría abrir en cascada todas las casillas sin mina que quedan tras la primera mina
+  // sin bandera: no pasa con 40 minas al azar, y si pasara el test fallaría en `data-fin`, no en falso.
   buscar: for (let fila = 0; fila < 16; fila++) {
     for (let columna = 0; columna < 16; columna++) {
       if ((await partida.getAttribute("data-estado")) === "terminada") {
@@ -258,8 +261,10 @@ test("Desminado: el ratón descubre y marca sin menú del navegador, y al perder
   await expect(ayuda).toContainText("Descubrir o clic izquierdo");
   await expect(ayuda).toContainText("Bandera o clic derecho");
   const elementos = await ayuda.locator(".ayuda-fila, .ayuda-pie").all();
-  // Las 5 filas comunes (las flechas, en una), las 2 propias y el pie.
-  expect(elementos).toHaveLength(8);
+  // Las filas comunes (las de `TECLAS_COMUNES` que Desminado no sustituye, agrupadas por descripción),
+  // las 2 propias y el pie.
+  const filasComunes = new Set(TECLAS_COMUNES.map((comun) => comun.descripcion)).size;
+  expect(elementos).toHaveLength(filasComunes + 2 + 1);
   for (const [i, elemento] of elementos.entries()) {
     const m = await elemento.boundingBox();
     if (!m) {
