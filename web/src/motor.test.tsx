@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, expectTypeOf, test, vi } from "vitest";
-import { CATALOGO } from "./catalogo";
+import { CATALOGO, type JuegoDelCatalogo } from "./catalogo";
 import { crearSemillas } from "./motor";
 import { ALTO_LIENZO, ANCHO_LIENZO, NEGRO_LIENZO } from "./mueble";
 import { CATALOGO_DE_PRUEBA } from "./pruebas/catalogo";
@@ -801,6 +801,33 @@ describe("flechas mantenidas y autorrepetición", () => {
     pulsar("ArrowLeft", { repeat: true });
     pulsar(" ", { repeat: true });
     expect(juego().acciones).toEqual(["izquierda", "izquierda", "soltar"]);
+  });
+
+  test("una tecla propia con `repite: false` no recibe la autorrepetición, y la pulsación sí", () => {
+    const base = CATALOGO_DE_PRUEBA[1] as JuegoDelCatalogo;
+    const catalogo: readonly JuegoDelCatalogo[] = [
+      {
+        ...base,
+        teclas: [
+          { tecla: "m", nombre: "M", accion: "marcar", descripcion: "Marcar", repite: false },
+          { tecla: " ", nombre: "Espacio", accion: "soltar", descripcion: "Soltar" },
+        ],
+      },
+    ];
+    entorno = crearEntornoManual({ semilla: SEMILLA });
+    web = montarWeb({ catalogo, ruta: "/juego/prueba-dos", entorno });
+    pulsar("m");
+    pulsar("m", { repeat: true });
+    pulsar("m", { repeat: true });
+    expect(juego().acciones).toEqual(["marcar"]);
+    // Las demás teclas del juego, sin ese campo, siguen recibiéndola.
+    pulsar(" ", { repeat: true });
+    pulsar("ArrowLeft", { repeat: true });
+    expect(juego().acciones).toEqual(["marcar", "soltar", "izquierda"]);
+    // Y soltarla y pulsarla otra vez es una pulsación nueva.
+    soltar("m");
+    pulsar("m");
+    expect(juego().acciones).toEqual(["marcar", "soltar", "izquierda", "marcar"]);
   });
 });
 

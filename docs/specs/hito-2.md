@@ -104,7 +104,10 @@ acción, ganando o no y con la marca que se le diga (un número o ninguna).
 - **Flechas mantenidas:** el motor sabe qué flechas están pulsadas (`keydown` sin soltar) y se lo dice
   al juego que lo pide (Marcianos). Detener la partida vacía las flechas mantenidas: al reanudar hay
   que volver a pulsarlas. La autorrepetición del teclado (`repeat`) llega como pulsación en todos los
-  juegos salvo en Víbora, donde se ignora.
+  juegos salvo en Víbora, donde se ignora, y salvo en las teclas propias cuya pulsación debe contar
+  una sola vez, que lo piden con `repite: false`. Son dos: `M` de Desminado (bandera) y `Espacio` de
+  Derrumbe (dejar caer la pieza). `Espacio` de Marcianos sigue recibiendo la autorrepetición, y las
+  flechas no cambian en ningún juego.
 - **Teclas del navegador:** las teclas que usa la página no hacen lo suyo en el navegador (las
   flechas y `Espacio` no desplazan la página; `Tab` no mueve el foco durante la partida). Salir de la
   página de juego por otra vía (atrás del navegador, recargar o cerrar) abandona la partida, que no
@@ -305,7 +308,8 @@ sus tests. Lo común:
   `#C49BFF`. Igual en el pozo, en la pieza que cae y en la siguiente.
 - Al lado del pozo, en un marco cian, la caja de la pieza siguiente (al menos 4 × 4 casillas), la
   puntuación en dorado (6 cifras) y las líneas.
-- Teclas propias: `↑` gira y `Espacio` deja caer la pieza.
+- Teclas propias: `↑` gira y `Espacio` deja caer la pieza. Mantener `Espacio` deja caer una sola
+  pieza: su autorrepetición no llega al juego (`repite: false`).
 - Sucesos: girar, fijar, línea completa (con el número de líneas) y fin.
 
 ### Marcianos
@@ -494,6 +498,12 @@ Respuestas de Pedro al especificar el hito (2026-12-23). Las de las fases 2 a 6 
   `web/react-router.config.ts` (`appDirectory: "src"`, `buildDirectory: "dist"`) y `root: "web"` en
   `vite.config.ts`. En `cambios-hito-2.md` y en `../.menairos/estado-spec.toml` se lee todavía
   `build/client`: manda `web/dist/client`.
+
+- **Autorrepetición de las teclas propias que alternan o cuentan una vez (2026-12-24, T-09).**
+  Respuesta de Pedro al escalado de T-09: opción A, acotada a estas teclas. «Flechas mantenidas»
+  admite que una tecla propia pida `repite: false` y solo lo piden dos: `M` de Desminado y `Espacio`
+  de Derrumbe (T-11 lo cumple con su test: mantener `Espacio` deja caer una sola pieza). `Espacio` de
+  Marcianos y las flechas no cambian. Pedro autoriza editar este documento solo en eso.
 
 ### V1-R-05, respuesta de Pedro
 
