@@ -1,0 +1,87 @@
+tarea: T-13
+decisiones:
+  - id: T-13-D1
+    decision: "La escena de Marcianos es de objetos: los enemigos vivos (`rombo`, `alado` y `acorazado`, por filas de arriba abajo y de izquierda a derecha, con `dibujo` 0 o 1, el mismo para todos, que cambia cada 60 pasos), `disparo` (el propio), `disparo-enemigo` y `nave`. El `dibujo` de la nave es la fase de la estela (0 o 1, cada 6 pasos) o 2 cuando el parpadeo del segundo sin daño la apaga (cada 12 pasos); con la partida terminada no se apaga. El marcador es { puntos, vidas, escudo, oleada }; la marca son los puntos al terminar (también 0) y null mientras se juega; `ganado` es siempre falso."
+    motivo: "La interfaz común deja a cada juego el nombre de sus objetos y de los números de su marcador. El parpadeo y la estela que pide hito-2.md dependen del tiempo de la partida, que solo tienen las reglas: así el dibujo no lleva reloj y no parpadea con la partida detenida."
+    alternativas:
+      - "Quitar la nave de la escena mientras está apagada (la escena dejaría de decir dónde está la nave)."
+      - "Que el dibujo calcule el parpadeo con su propio reloj (parpadearía también en la pausa y no se podría probar con el reloj manual)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es organización interna del front dentro de la interfaz común; no cambia nada de lo que fija hito-2.md."
+
+  - id: T-13-D2
+    decision: "Formación y choques: la formación se mueve como un bloque; en el paso en que el enemigo vivo más a un lado pasaría de 8 px del borde (x ≥ 312 o x ≤ 8), se queda justo a 8 px, baja 8 px y cambia de sentido, y lo que sobraba de ese paso no se mueve. Dos objetos chocan si sus rectángulos se solapan estrictamente: tocarse por un borde no es chocar. Si el disparo propio solapa a la vez a dos enemigos (no puede pasar con estas medidas), muere el primero por filas."
+    motivo: "hito-2.md dice «llega a 8 px del borde» y «chocan si sus rectángulos se solapan». Quedarse justo en el borde hace que el giro no dependa de cuánto avanza un paso (la velocidad cambia por oleada), y el solapamiento estricto es la lectura literal de «solaparse»."
+    alternativas:
+      - "Girar cuando ya ha pasado de los 8 px, sin ajustar (el borde exacto dependería de la velocidad de la oleada)."
+      - "Contar como choque tocarse por un borde."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Son lecturas literales de la especificación en casos que no precisa; afectan a fracciones de píxel y se cambian en una línea."
+
+  - id: T-13-D3
+    decision: "Disparos: el propio sale al pulsar, centrado en la nave y con su borde de abajo en el de arriba de la nave (x = nave + 7, y = 210), y desaparece cuando sale entero por arriba (y + 6 ≤ 0). El enemigo sale centrado en el enemigo, con su borde de arriba en el de abajo del enemigo, y desaparece cuando su borde de arriba llega a y = 240. El intervalo enemigo es un contador que suma 1/120 por paso y, al llegar al intervalo, resta el intervalo: con 3 en vuelo ese disparo se pierde (no se aplaza) y no gasta azar. La columna es la `floor(azar() × k)`-ésima de las k que tienen algún vivo, de izquierda a derecha. El contador vuelve a 0 con cada oleada, como al empezar."
+    motivo: "hito-2.md da el tamaño, la velocidad y de qué enemigo sale cada disparo, pero no el punto exacto de salida ni cuándo se da por salido. «Cada intervalo, si hay menos de 3, dispara» se lee como que el intervalo con 3 en vuelo no dispara; y «la velocidad y el intervalo de la oleada siguiente» como que cada formación empieza igual que la primera."
+    alternativas:
+      - "Aplazar el disparo hasta que haya sitio (dispararía en cuanto un disparo sale por abajo, fuera de su intervalo)."
+      - "Conservar el contador del intervalo entre oleadas (la primera ráfaga de una oleada dependería de la anterior)."
+      - "Dar por salido el disparo propio en cuanto su borde de arriba pasa de y = 0."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Son detalles que la especificación no fija y que se comprueban con sus tests; ninguno cambia una regla escrita."
+
+  - id: T-13-D4
+    decision: "Sucesos: `disparo` solo con el disparo propio (los enemigos no dan suceso); `explosion` uno por enemigo que muere; `impacto` uno por impacto que quita un segmento (el que llega en el segundo sin daño se ignora y no da suceso); `vida` uno por vida perdida, justo después de su `impacto`; `oleada` al llegar la formación nueva; y `fin` una sola vez. En la última vida salen `impacto`, `vida` y `fin`, por ese orden, y los disparos que llegan después en el mismo paso no hacen nada (la nave ya está en Terminada)."
+    motivo: "hito-2.md lista «disparo, explosión (enemigo), impacto (nave), vida perdida, oleada nueva y fin» y los sonidos de Marcianos son disparo y explosión: que suene cada disparo enemigo (uno por segundo o más) no se pide. Un impacto ignorado no hace nada en la nave, así que no da el suceso de un hecho que no pasa."
+    alternativas:
+      - "Dar `disparo` también con cada disparo enemigo (T-15 sonaría cada vez que dispara la formación)."
+      - "Dar `impacto` también en el segundo sin daño."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Sigue la lista de hito-2.md; qué hecho da cada suceso se cambia en una línea y T-15 aún no existe."
+
+  - id: T-13-D5
+    decision: "El constructor de `Marcianos` acepta, solo para las pruebas, `{ oleada, formacion, desplazamiento, sentido, naveX, vidas, escudo, puntos, disparo, disparosEnemigos }` (la formación son 3 cadenas de 7 letras, `#` vivo y `.` muerto, con alguno vivo) y lanza `RangeError` si algo no cuadra. Además, getters de solo lectura (`nave`, `disparo`, `disparosEnemigos`, `enemigosVivos`, `desplazamiento`, `sentido`, `oleada`, `vidas`, `escudo`, `invulnerable`, `pasos`) y las funciones `velocidad`, `intervalo` y `chocan`."
+    motivo: "Los criterios piden cada fila de la tabla de la nave y cada caso del orden del paso, que jugando con la semilla tardarían minutos o no saldrían nunca a propósito. Es la misma idea que el pozo preparado de Derrumbe (T-11-D4)."
+    alternativas:
+      - "Llegar a cada estado jugando con semillas y tiempos buscados (frágil y lento)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Un parámetro opcional y unos getters que ninguna página usa; no cambian el juego ni la interfaz común."
+
+  - id: T-13-D6
+    decision: "Disposición: la banda del marcador ocupa y = 0 a 24 (negro al 70 %), con las vidas como naves de 8 × 5 desde x = 8 cada 12 px, la puntuación dorada de 6 cifras centrada en x = 160 y los 5 segmentos de 6 × 6 del escudo desde x = 274 cada 8 px (acaban en x = 312), llenos en cian y los perdidos con un contorno cian oscuro. El campo de juego es y = 24 a 240 y cada objeto se recorta a él (el disparo propio que sale por arriba no pisa el marcador) y se redondea al píxel. Sprites: rombo 8 × 8, alado 12 × 8 y acorazado 16 × 16 con dos dibujos (dorado #F8C64A, núcleo #FF5A1F, luz #FFE9A8 y sombra #B07A1E); nave 16 × 8 (cian #2FD6C8, luz #A8F5EE, sombra #177A72 y núcleo naranja #FF8A1F) con una estela de 4 × 4 debajo, que acaba en y = 228; disparo propio 2 × 6 cian y enemigo 2 × 6 naranja. La ventana de fin va en el centro."
+    motivo: "hito-2.md fija dónde va cada cosa del marcador, los colores principales y los tamaños de los objetos, no las coordenadas ni los tonos de luz y sombra. El marcador cabe en los 32 px de encima de la formación y la nave con su estela queda por encima de la línea de teclas (y ≈ 231), como en Derrumbe."
+    alternativas:
+      - "Marcador sin banda, sobre el cielo (el contraste dependería del fondo)."
+      - "La estela dentro de los 16 × 8 de la nave (la nave quedaría más pequeña que su rectángulo de choque)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Son coordenadas, tonos y dibujos que Pedro ve y puede ajustar en la parada (T-14); los tests miden que nada sale del lienzo ni se solapa."
+
+  - id: T-13-D7
+    decision: "En el catálogo, Marcianos es el cuarto: `Espacio` → `disparar` («Disparar»), sin `repite: false`, y enciende el botón rojo; no hay botón amarillo. La ayuda sigue la regla común: las cuatro flechas siguen como «Moverse», aunque `↑` y `↓` no hagan nada en este juego."
+    motivo: "hito-2.md dice que `Espacio` de Marcianos sigue recibiendo la autorrepetición y que la ayuda lista las comunes sin la que sustituya una propia; `↑` y `↓` no las sustituye ninguna. Cambiar la regla común de la ayuda tocaría a los cuatro juegos."
+    alternativas:
+      - "Quitar `↑` y `↓` de la ayuda de Marcianos con un campo nuevo en el catálogo (cambia la regla común de hito-2.md)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es lo que dice la regla común de la ayuda; si Pedro lo quiere distinto en la parada, es un campo del catálogo."
+
+  - id: T-13-D8
+    decision: "T-13 no añade ningún test de navegador: las flechas mantenidas, la autorrepetición de `Espacio`, el tapado y el fin se prueban en la página con `fireEvent`, el reloj manual y el lienzo falso."
+    motivo: "AGENTS.md admite como mucho cinco flujos de navegador y `main` ya tiene más; los criterios de T-13 piden tests de Vitest. Es lo mismo que T-11-D8."
+    alternativas:
+      - "Un flujo de navegador de Marcianos (por encima del límite)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es no añadir código por encima del límite de AGENTS.md; se puede añadir después si Pedro lo quiere."
