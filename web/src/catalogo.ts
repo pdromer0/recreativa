@@ -15,6 +15,13 @@ export interface TeclaPropia {
   readonly accion: Accion;
   /** Qué hace, en español, para la ayuda. */
   readonly descripcion: string;
+  /**
+   * Si la autorrepetición del teclado (`repeat`) de esta tecla llega al juego como pulsación (por
+   * defecto, sí). `false` en la tecla propia cuya pulsación debe contar una sola vez: `M` de
+   * Desminado (la bandera alterna) y `Espacio` de Derrumbe (una sola pieza); hito-2.md, «Flechas
+   * mantenidas».
+   */
+  readonly repite?: boolean;
 }
 
 /** Un juego hecho, tal como lo usa la web: menú, ayuda, página de juego y «Récords». */
@@ -90,6 +97,7 @@ const DESMINADO: JuegoDelCatalogo = {
       nombre: "M",
       accion: "marcar",
       descripcion: "Bandera o clic derecho",
+      repite: false,
     },
   ],
   botones: { rojo: "descubrir", amarillo: "marcar" },
