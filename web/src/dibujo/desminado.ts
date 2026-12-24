@@ -29,7 +29,10 @@ export const BANDA = { x: 16, y: 4, ancho: 288, alto: 24 } as const;
 export const FUENTE = '8px "Press Start 2P"';
 export const TEXTO_TIEMPO = "TIEMPO";
 export const TEXTO_MINAS = "MINAS";
-/** El dorado de los valores del marcador, que contrasta 4,5:1 o más con la banda negra. */
+/**
+ * El dorado de los valores del marcador. Contrasta 4,5:1 o más con la banda aun sobre lo más claro
+ * que pueda haber detrás de ella (blanco visto a través de su 70 % de negro: unos 5,4:1).
+ */
 export const DORADO = "#F8C64A";
 export const COLOR_ETIQUETA = "#FFFFFF";
 /** El fondo de la banda: translúcido, para que se vea el jardín. */

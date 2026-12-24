@@ -9,6 +9,7 @@ import { filasDeAyuda, TECLAS_COMUNES } from "../teclas";
 import {
   BANDA,
   CASILLA,
+  COLOR_BANDA,
   COLORES_NUMERO,
   casillaEn,
   DORADO,
@@ -235,7 +236,20 @@ describe("desminado: la disposición en el lienzo", () => {
       ["40", DORADO],
     ]);
     expect(DORADO).toBe("#F8C64A");
-    expect(contraste(DORADO, NEGRO)).toBeGreaterThanOrEqual(4.5);
+    // La banda es negra translúcida: lo más claro que puede quedar detrás del texto es el fondo del
+    // jardín blanco visto a través de ella. Con ese peor caso, el dorado y las etiquetas contrastan
+    // 4,5:1 o más (docs/diseno.md pide AA para el texto de Desminado).
+    const alfa = Number.parseFloat(
+      /rgba\(0,\s*0,\s*0,\s*([\d.]+)\)/.exec(COLOR_BANDA)?.[1] ?? "NaN",
+    );
+    expect(alfa).toBeGreaterThan(0);
+    expect(alfa).toBeLessThanOrEqual(1);
+    const canal = Math.round(255 * (1 - alfa))
+      .toString(16)
+      .padStart(2, "0");
+    const peorFondo = `#${canal}${canal}${canal}`.toUpperCase();
+    expect(contraste(DORADO, peorFondo)).toBeGreaterThanOrEqual(4.5);
+    expect(contraste(BLANCO, peorFondo)).toBeGreaterThanOrEqual(4.5);
     for (const texto of lienzo.textos) {
       expect(texto.fuente).toBe('8px "Press Start 2P"');
       expect(texto.x).toBeGreaterThanOrEqual(BANDA.x);
