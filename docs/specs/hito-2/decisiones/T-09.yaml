@@ -78,15 +78,16 @@ decisiones:
     por_que_no_escalo: "Cumple el criterio («la ayuda dice también el clic izquierdo y el derecho») sin cambiar la ayuda común."
 
   - id: T-09-D8
-    decision: "Una tecla propia del catálogo puede pedir que su autorrepetición no llegue al juego (`repite: false` en `TeclaPropia`; por defecto sí llega). Desminado lo pide para `M`: mantenida, la bandera no se pone y se quita cada pocos milisegundos. `Espacio` y las flechas siguen repitiéndose. El motor la aplica en `pulsar` (`motor.ts`)."
-    motivo: "Lo encontró la revisión propia: hito-2.md dice que la autorrepetición llega como pulsación en todos los juegos salvo Víbora, y `marcar` alterna, así que M mantenida parpadeaba la bandera (y llenaba de sucesos `bandera`). La regla general se queda; solo las teclas que lo piden dejan de recibirla."
+    decision: "La autorrepetición de `M` llega como pulsación, como la de cualquier tecla de cualquier juego salvo Víbora (hito-2.md, «Flechas mantenidas»): `M` mantenida pone y quita la bandera en cada repetición. No hay `repite` en `TeclaPropia` ni cambio en `motor.ts`: la ronda 1 de revisión retiró el campo que añadió la primera versión."
+    motivo: "La primera versión puso `repite: false` en `M` para que mantenerla no hiciera parpadear la bandera, pero eso se aparta de una regla escrita de la especificación y la revisión pidió que lo decidiera Pedro. Lo conservador es cumplir lo escrito; el parpadeo al mantener `M` es un defecto de uso menor que Pedro verá en la parada."
     alternativas:
+      - "Un campo `repite: false` en `TeclaPropia` que el motor respeta (la primera versión): quita el parpadeo, pero cambia la regla de «Flechas mantenidas» y se propondría también para `Espacio` de Derrumbe (T-11). Si Pedro lo quiere, es un cambio de la especificación aparte."
       - "Que `Desminado.marcar` ignore las repeticiones (el juego no sabe qué es una repetición: la interfaz solo recibe acciones)."
       - "`ignoraRepeticion` de todo el juego (quitaría la repetición de las flechas: el cursor dejaría de correr al mantenerlas)."
     impacto: bajo
     reversibilidad: reversible
     decidido_por: agente
-    por_que_no_escalo: "Es un campo opcional que no cambia a ningún otro juego; la regla de la especificación se mantiene y se prueba en el motor con un juego de prueba y con el Desminado real."
+    por_que_no_escalo: "Cumple la especificación tal como está escrita y no añade nada nuevo: no hace falta que decida Pedro. Cambiar la regla, si lo quiere, es cosa suya y se pide aparte."
 
   - id: T-09-D9
     decision: "El test de navegador es uno, `web/e2e/desminado.spec.ts`: clic derecho (bandera y sin menú), clic izquierdo (con la primera apertura protegida), clics fuera del tablero, perder descubriendo en orden hasta pisar una mina (las minas del azar del navegador no se conocen), la ventana de fin al lado sin tapar ninguna casilla (cada centro de casilla comprobado con `elementFromPoint`), el tablero quieto tras terminar y la ayuda dentro de la pantalla con cada descripción en una línea. Dos capturas (`desminado` y `desminado-fin`). Ganar por clics se prueba en Vitest con minas conocidas (`desminado.test.tsx`)."
