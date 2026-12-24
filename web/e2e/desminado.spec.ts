@@ -86,6 +86,22 @@ async function estaDestapada(page: Page, fila: number, columna: number) {
   return (await contar(page, FONDO_DESTAPADA, x, y, 1, 1)) === 1;
 }
 
+/**
+ * Las primeras `cuantas` casillas que el lienzo muestra tapadas, de abajo arriba y de derecha a
+ * izquierda (siempre quedan al menos las 40 minas). Sin bandera ni cursor encima.
+ */
+async function casillasTapadas(page: Page, cuantas: number) {
+  const halladas: [number, number][] = [];
+  for (let fila = 15; fila >= 0 && halladas.length < cuantas; fila--) {
+    for (let columna = 15; columna >= 0 && halladas.length < cuantas; columna--) {
+      if (!(await estaDestapada(page, fila, columna))) {
+        halladas.push([fila, columna]);
+      }
+    }
+  }
+  return halladas;
+}
+
 /** Una huella de todo el tablero: cambia si cambia cualquier píxel. */
 function huellaDelTablero(page: Page) {
   return page.getByTestId("lienzo").evaluate(
@@ -178,10 +194,17 @@ test("Desminado: el ratón descubre y marca sin menú del navegador, y al perder
   expect(await menusVistos()).toHaveLength(5);
   await expect(partida).toHaveAttribute("data-estado", "en-marcha");
 
-  // Dos banderas y una captura de la partida en marcha.
-  await pulsarCasilla(page, 12, 12, "right");
-  await pulsarCasilla(page, 13, 3, "right");
-  expect(await enCasilla(page, BANDERA, 12, 12)).toBeGreaterThan(10);
+  // Dos banderas y una captura de la partida en marcha. La cascada de la primera apertura es de
+  // tamaño imprevisible (la semilla es del navegador), así que las banderas van en casillas que el
+  // lienzo muestra tapadas: siempre quedan las 40 minas.
+  const paraBanderas = await casillasTapadas(page, 2);
+  expect(paraBanderas, "casillas tapadas para las banderas").toHaveLength(2);
+  for (const [fila, columna] of paraBanderas) {
+    await pulsarCasilla(page, fila, columna, "right");
+    expect(await enCasilla(page, BANDERA, fila, columna), `(${fila}, ${columna})`).toBeGreaterThan(
+      10,
+    );
+  }
   await captura(page, "desminado");
 
   // Para perder: descubrir en orden hasta pisar una mina (la primera de arriba abajo que quede).
