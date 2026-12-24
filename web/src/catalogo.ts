@@ -1,10 +1,12 @@
 import { createContext, useContext } from "react";
 import { dibujarDerrumbe } from "./dibujo/derrumbe";
 import { casillaEn, dibujarDesminado } from "./dibujo/desminado";
+import { dibujarMarcianos } from "./dibujo/marcianos";
 import { dibujarVibora } from "./dibujo/vibora";
 import { crearDerrumbe } from "./reglas/derrumbe";
 import { crearDesminado } from "./reglas/desminado";
 import type { Accion, Casilla, CrearJuego, Juego } from "./reglas/juego";
+import { crearMarcianos } from "./reglas/marcianos";
 import { crearVibora } from "./reglas/vibora";
 
 /** Una tecla propia de un juego: la tecla (`KeyboardEvent.key`), cómo se ve y qué hace. */
@@ -140,10 +142,29 @@ const DERRUMBE: JuegoDelCatalogo = {
 };
 
 /**
- * Los juegos hechos, en el orden del menú. Cada tarea de juego añade el suyo; al final del hito:
- * Víbora, Desminado, Derrumbe y Marcianos. Los juegos de prueba solo existen en los tests.
+ * Marcianos: `Espacio` dispara (botón rojo) y su autorrepetición sí llega (mantenerlo vuelve a
+ * disparar en cuanto no hay otro disparo en vuelo). Las reglas piden las flechas mantenidas
+ * (implementan `mantener`): `←` y `→` mueven la nave mientras se mantienen; `↑` y `↓` no hacen nada.
+ * Mayor es mejor, en puntos; la ventana de fin, en el centro.
  */
-export const CATALOGO: readonly JuegoDelCatalogo[] = [VIBORA, DESMINADO, DERRUMBE];
+const MARCIANOS: JuegoDelCatalogo = {
+  id: "marcianos",
+  nombre: "Marcianos",
+  sentido: "mayor",
+  formato: "puntos",
+  teclas: [{ tecla: " ", nombre: "Espacio", accion: "disparar", descripcion: "Disparar" }],
+  botones: { rojo: "disparar" },
+  crear: crearMarcianos,
+  dibujar: dibujarMarcianos,
+  fondo: "/imagenes/marcianos-planeta-rojo.png",
+  ignoraRepeticion: false,
+};
+
+/**
+ * Los juegos hechos, en el orden del menú: Víbora, Desminado, Derrumbe y Marcianos. Los juegos de
+ * prueba solo existen en los tests.
+ */
+export const CATALOGO: readonly JuegoDelCatalogo[] = [VIBORA, DESMINADO, DERRUMBE, MARCIANOS];
 
 /** El catálogo que usan las páginas: el real, salvo que un test ponga otro con su proveedor. */
 export const ContextoCatalogo = createContext<readonly JuegoDelCatalogo[]>(CATALOGO);
