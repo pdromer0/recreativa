@@ -140,7 +140,8 @@ function casillasDe(pieza: Pieza): Casilla[] {
 /**
  * El pozo y las líneas con que se puede empezar una partida, para las pruebas (igual que Desminado
  * acepta las minas): `pozo` son las filas de abajo (las últimas del pozo), una cadena de 10 letras
- * por fila, con `.` para el hueco y `I`, `O`, `T`, `S`, `Z`, `J` o `L` para un bloque de esa forma;
+ * por fila, con `.` para el hueco y `I`, `O`, `T`, `S`, `Z`, `J` o `L` (siempre en mayúscula, aunque el
+ * `id` de la forma sea una minúscula) para un bloque de esa forma;
  * ninguna puede estar completa. `lineas` son las líneas ya hechas, que fijan el periodo.
  */
 export interface PreparacionDeDerrumbe {
