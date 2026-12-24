@@ -263,7 +263,9 @@ export class Marcianos implements Juego {
     }
     const disparos = preparacion.disparosEnemigos ?? [];
     if (disparos.length > MAXIMO_DE_DISPAROS_ENEMIGOS) {
-      throw new RangeError(`hay ${disparos.length} disparos enemigos y caben 3`);
+      throw new RangeError(
+        `hay ${disparos.length} disparos enemigos y caben ${MAXIMO_DE_DISPAROS_ENEMIGOS}`,
+      );
     }
     this.enemigos = disparos.map(({ x, y }) => ({
       x: finito("la x de un disparo", x),
