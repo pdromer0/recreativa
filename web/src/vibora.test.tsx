@@ -77,6 +77,7 @@ describe("vibora: en la página de juego", () => {
       "R",
       "Esc",
       "?",
+      "V",
     ]);
   });
 

@@ -6,6 +6,7 @@ import { useEntorno } from "../entorno";
 import { VentanaFin } from "../fin";
 import { crearMotor, type EstadoPartida } from "../motor";
 import { ALTO_LIENZO, ANCHO_LIENZO, type Botones, NEGRO_LIENZO, useMueble } from "../mueble";
+import { efectoDeSuceso, useSonido } from "../sonido";
 import { mismaTecla } from "../teclas";
 import { esVentanaPequena } from "../ventana";
 
@@ -73,6 +74,9 @@ function Partida({ entrada }: { entrada: JuegoDelCatalogo }) {
   // Lo último de la página, para el motor, que se crea una vez por partida.
   const salir = useRef(() => {});
   salir.current = () => navegar("/");
+  const sonidoDeLaPagina = useSonido();
+  const sonido = useRef(sonidoDeLaPagina);
+  sonido.current = sonidoDeLaPagina;
   const [motor] = useState(() =>
     crearMotor({
       entrada,
@@ -81,6 +85,14 @@ function Partida({ entrada }: { entrada: JuegoDelCatalogo }) {
       pequena: esVentanaPequena(innerWidth, innerHeight),
       alSalir: () => salir.current(),
       guardarMarca: (marca) => guardarMarca(entrada.id, marca),
+      // El sonido: el efecto de cada suceso, en el mismo fotograma, y los de la ventana de fin.
+      alSuceso: (suceso) => {
+        const efecto = efectoDeSuceso(suceso);
+        if (efecto) {
+          sonido.current.tocar(efecto);
+        }
+      },
+      alVentanaDeFin: (cambio) => sonido.current.tocar(cambio === "abierta" ? "fin" : "record"),
     }),
   );
   const estado = useSyncExternalStore(motor.suscribir, motor.estado, motor.estado);

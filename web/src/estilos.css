@@ -50,6 +50,17 @@ body {
   color: #212122;
 }
 
+/* El estado del sonido: un icono pequeño en la marquesina, del color de su texto. */
+.sonido {
+  position: absolute;
+  left: 67%;
+  top: 6%;
+  width: 3.4%;
+  aspect-ratio: 1;
+  color: #212122;
+  shape-rendering: crispEdges;
+}
+
 /*
  * El joystick: una copia de la palanca de la imagen (x 370–430, y 722–786) que se inclina sobre un
  * parche de la misma imagen sacado de más a la derecha (x 450–510), con las mismas franjas. En

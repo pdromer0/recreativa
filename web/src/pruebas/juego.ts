@@ -77,6 +77,11 @@ export class JuegoDePrueba implements Juego {
     this.sucesos.push({ tipo: "fin" });
   }
 
+  /** Hace que el juego dé un suceso (para el sonido) en el próximo `tomarSucesos`. */
+  emitir(suceso: Suceso): void {
+    this.sucesos.push(suceso);
+  }
+
   accion(accion: Accion): void {
     this.comprobarQueSigue(`accion ${accion}`);
     this.acciones.push(accion);

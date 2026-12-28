@@ -10,8 +10,9 @@ import {
 } from "react";
 import { matchPath, useLocation } from "react-router";
 import { buscarJuego, useCatalogo } from "./catalogo";
-import { esFlecha, type Flecha } from "./teclas";
-import { useBloqueoDeTeclas, useVentanaPequena } from "./ventana";
+import { useEstadoDeSonido, useSonido } from "./sonido";
+import { esFlecha, type Flecha, mismaTecla } from "./teclas";
+import { esVentanaPequena, useBloqueoDeTeclas, useVentanaPequena } from "./ventana";
 
 /** El lienzo del juego: 320 × 240 píxeles internos, escalado a la capa del juego. */
 export const ANCHO_LIENZO = 320;
@@ -20,6 +21,8 @@ export const ALTO_LIENZO = 240;
 export const NEGRO_LIENZO = "#000000";
 
 export const TEXTO_VENTANA_PEQUENA = "Agranda la ventana";
+export const TEXTO_SONIDO_ACTIVO = "Sonido activado";
+export const TEXTO_SONIDO_QUITADO = "Sonido quitado";
 
 /** Hacia dónde se inclina el joystick con cada flecha. */
 const INCLINACION: Record<Flecha, string> = {
@@ -91,6 +94,64 @@ function useFlechasPulsadas(pequena: boolean): Flecha | null {
   return pulsadas.at(-1) ?? null;
 }
 
+/**
+ * El sonido en todas las páginas («Sonido» de hito-2.md): cualquier tecla o clic lo arranca y `V` lo
+ * quita o lo devuelve. Va en la captura de `window`, después del bloqueo de la ventana pequeña (que
+ * para las teclas antes de llegar aquí; el clic lo compruebo yo) y antes que cualquier página, para
+ * que el primer gesto arranque el sonido antes de que la página procese esa misma tecla.
+ */
+function useGestosDelSonido(): void {
+  const sonido = useSonido();
+  useEffect(() => {
+    const bajar = (evento: KeyboardEvent) => {
+      const atajo = evento.ctrlKey || evento.altKey || evento.metaKey;
+      if (mismaTecla(evento.key, "v") && !atajo && !evento.repeat) {
+        sonido.alternar();
+      } else {
+        sonido.gesto();
+      }
+    };
+    const pulsar = () => {
+      if (!esVentanaPequena(innerWidth, innerHeight)) {
+        sonido.gesto();
+      }
+    };
+    window.addEventListener("keydown", bajar, { capture: true });
+    window.addEventListener("mousedown", pulsar, { capture: true });
+    return () => {
+      window.removeEventListener("keydown", bajar, { capture: true });
+      window.removeEventListener("mousedown", pulsar, { capture: true });
+    };
+  }, [sonido]);
+}
+
+/** El icono del estado del sonido, junto a la marquesina: un altavoz, con ondas o con una cruz. */
+function IconoDeSonido() {
+  const { silenciado } = useEstadoDeSonido();
+  return (
+    <svg
+      className="sonido"
+      data-testid="sonido"
+      data-sonido={silenciado ? "silenciado" : "activo"}
+      role="img"
+      aria-label={silenciado ? TEXTO_SONIDO_QUITADO : TEXTO_SONIDO_ACTIVO}
+      viewBox="0 0 16 16"
+    >
+      <polygon points="1,6 4,6 8,3 8,13 4,10 1,10" fill="currentColor" />
+      {silenciado ? (
+        <path d="M10 6 L15 10 M15 6 L10 10" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      ) : (
+        <path
+          d="M10.5 6 Q12 8 10.5 10 M12.5 4.5 Q15.5 8 12.5 11.5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.3"
+        />
+      )}
+    </svg>
+  );
+}
+
 /** El texto de la marquesina: el nombre del juego en su página; «Recreativa» en las demás. */
 function useMarquesina(): string {
   const { pathname } = useLocation();
@@ -107,6 +168,7 @@ function useMarquesina(): string {
 export function Mueble({ children }: { children: ReactNode }) {
   const pequena = useVentanaPequena();
   useBloqueoDeTeclas();
+  useGestosDelSonido();
   const flecha = useFlechasPulsadas(pequena);
   const marquesina = useMarquesina();
   const lienzo = useRef<HTMLCanvasElement | null>(null);
@@ -127,6 +189,7 @@ export function Mueble({ children }: { children: ReactNode }) {
     <div className="sala">
       <div className="mueble" data-testid="mueble">
         <h1 className="marquesina">{marquesina}</h1>
+        <IconoDeSonido />
         <div
           className="joystick"
           data-testid="joystick"

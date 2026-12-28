@@ -1,66 +1,14 @@
+import { readdirSync } from "node:fs";
+import { dirname, extname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
+import { EFECTOS, ESPERADO, PICO_DEL_EFECTO } from "./pruebas/efectos";
 import { type ContextoDeAudioFalso, crearSonidoDePrueba, type Voz } from "./pruebas/sonido";
-import { type Efecto, efectoDeSuceso } from "./sonido";
+import { efectoDeSuceso } from "./sonido";
 
 // El sonido sin React: qué se toca con el doble de Web Audio, cuándo, con qué envolvente, y los
 // estados de «Sonido» de hito-2.md. Los valores esperados están escritos a mano (la afinación
 // temperada, La 4 = 440 Hz), sin importar las recetas del código que se prueba.
-
-interface VozEsperada {
-  readonly tipo: "oscilador" | "ruido";
-  readonly onda: string | null;
-  /** Frecuencias del oscilador (o cortes del filtro, en el ruido): inicial y, si hay barrido, final. */
-  readonly hz: readonly number[];
-  readonly inicio: number;
-  readonly duracion: number;
-  readonly pico: number;
-}
-
-function osc(onda: string, hz: readonly number[], inicio: number, duracion: number, pico: number) {
-  return { tipo: "oscilador", onda, hz, inicio, duracion, pico } satisfies VozEsperada;
-}
-function ruido(hz: readonly number[], duracion: number, pico: number) {
-  return { tipo: "ruido", onda: null, hz, inicio: 0, duracion, pico } satisfies VozEsperada;
-}
-
-const ESPERADO: Record<Efecto, readonly VozEsperada[]> = {
-  comer: [osc("triangle", [523.25, 880], 0, 0.09, 0.5)],
-  girar: [osc("square", [440, 520], 0, 0.04, 0.3)],
-  linea: [
-    osc("square", [523.25], 0, 0.07, 0.5),
-    osc("square", [659.26], 0.07, 0.07, 0.5),
-    osc("square", [783.99], 0.14, 0.07, 0.5),
-  ],
-  disparo: [osc("square", [880, 220], 0, 0.08, 0.25)],
-  explosion: [ruido([1800, 200], 0.3, 0.35), osc("sawtooth", [110, 40], 0, 0.3, 0.25)],
-  mina: [ruido([1200, 100], 0.6, 0.45), osc("sine", [90, 30], 0, 0.6, 0.25)],
-  bandera: [osc("square", [660], 0, 0.03, 0.3), osc("square", [880], 0.03, 0.04, 0.3)],
-  fin: [
-    osc("triangle", [392], 0, 0.1, 0.5),
-    osc("triangle", [329.63], 0.1, 0.1, 0.5),
-    osc("triangle", [261.63], 0.2, 0.1, 0.5),
-  ],
-  record: [
-    osc("square", [523.25], 0.3, 0.09, 0.5),
-    osc("square", [659.26], 0.39, 0.09, 0.5),
-    osc("square", [783.99], 0.48, 0.09, 0.5),
-    osc("square", [1046.5], 0.57, 0.09, 0.5),
-  ],
-};
-const EFECTOS = Object.keys(ESPERADO) as Efecto[];
-
-/** El pico del efecto entero, con las capas que suenan a la vez sumadas (el plan, apartado 4). */
-const PICO_DEL_EFECTO: Record<Efecto, number> = {
-  comer: 0.5,
-  girar: 0.3,
-  linea: 0.5,
-  disparo: 0.25,
-  explosion: 0.6,
-  mina: 0.7,
-  bandera: 0.3,
-  fin: 0.5,
-  record: 0.5,
-};
 
 /** Las frecuencias de una voz: las del oscilador o, en el ruido, las del corte del filtro. */
 function frecuenciasDe(voz: Voz): number[] {
@@ -425,5 +373,43 @@ describe("sonido: V calla al instante lo que suena o está programado", () => {
     audio.avanzar(1);
     sonido.alternar();
     expect(audio.voces()[0]?.efecto).toEqual([]);
+  });
+});
+
+describe("sonido: sin ficheros de audio", () => {
+  const WEB = join(dirname(fileURLToPath(import.meta.url)), "..");
+  const AUDIO = new Set([
+    ".mp3",
+    ".wav",
+    ".ogg",
+    ".oga",
+    ".opus",
+    ".flac",
+    ".aac",
+    ".m4a",
+    ".weba",
+    ".mid",
+    ".midi",
+    ".aif",
+    ".aiff",
+    ".wma",
+    ".amr",
+  ]);
+
+  /** Los ficheros de audio bajo una carpeta (por la extensión), sin entrar en `node_modules`. */
+  function audiosEn(carpeta: string): string[] {
+    return readdirSync(carpeta, { recursive: true, withFileTypes: true })
+      .filter((entrada) => entrada.isFile() && AUDIO.has(extname(entrada.name).toLowerCase()))
+      .map((entrada) => join(entrada.parentPath, entrada.name))
+      .filter((ruta) => !ruta.split("/").includes("node_modules"));
+  }
+
+  test("no hay ninguno en web/ (con su carpeta construida web/dist/client, si existe)", () => {
+    expect(audiosEn(WEB)).toEqual([]);
+  });
+
+  test("el detector reconoce un fichero de audio por su extensión", () => {
+    expect(AUDIO.has(extname("explosion.WAV").toLowerCase())).toBe(true);
+    expect(AUDIO.has(extname("mueble.png").toLowerCase())).toBe(false);
   });
 });
