@@ -66,7 +66,10 @@ function comprobarPeticionesLocales(urls: readonly string[]) {
   expect(ajenas, "peticiones fuera de 127.0.0.1 o localhost").toEqual([]);
 }
 
-/** La primera partida de cada carga de la página usa `semilla`. */
+/**
+ * Toda llamada a `crypto.getRandomValues` con un `Uint32Array` de 1 da `semilla`; la web solo la hace
+ * para la primera partida de cada carga de la página (las siguientes usan la anterior + 1).
+ */
 async function fijarSemilla(contexto: BrowserContext, semilla: number) {
   await contexto.addInitScript((valor) => {
     const original = crypto.getRandomValues.bind(crypto);
@@ -193,10 +196,10 @@ test.describe("recorrido con la API de contrato/", () => {
       await expect(page).toHaveURL(new RegExp(`/juego/${juego.id}$`));
       const partida = page.getByTestId("partida");
       await expect(partida).toHaveAttribute("data-estado", "en-marcha");
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText(juego.nombre);
-      await captura(page, nombreDeCaptura(juego.nombre));
+      // La pausa enseguida: sin teclas, Víbora acaba en menos de 2 s.
       await page.keyboard.press("p");
       await expect(partida).toHaveAttribute("data-encima", "pausa");
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(juego.nombre);
       await page.keyboard.press("?");
       await expect(page.getByRole("dialog", { name: `Ayuda: ${juego.nombre}` })).toBeVisible();
       await page.keyboard.press("?");
@@ -207,6 +210,19 @@ test.describe("recorrido con la API de contrato/", () => {
       await page.keyboard.press("s");
       await expect(page).toHaveURL(/\/$/);
       await expect(opciones).toHaveText([...CATALOGO.map((otro) => otro.nombre), "Récords"]);
+    }
+
+    // Una captura de cada juego en marcha, aparte: después de la captura no se comprueba nada, así
+    // que da igual si Víbora ya ha chocado mientras se hacía.
+    for (const [indice, juego] of CATALOGO.entries()) {
+      await page.goto("/");
+      await expect(opciones.first()).toBeFocused();
+      for (let i = 0; i < indice; i++) {
+        await page.keyboard.press("ArrowDown");
+      }
+      await page.keyboard.press("Enter");
+      await expect(page.getByTestId("partida")).toHaveAttribute("data-estado", "en-marcha");
+      await captura(page, nombreDeCaptura(juego.nombre));
     }
 
     comprobarPeticionesLocales(urls);
@@ -291,22 +307,41 @@ function vivo(proceso: ChildProcess): boolean {
   return proceso.exitCode === null && proceso.signalCode === null;
 }
 
-/** Para el back: Ctrl+C (SIGINT) a su grupo y, si en 10 s no ha salido, SIGKILL. */
+/** Manda la señal a todo el grupo del proceso; si el grupo ya no existe, no hace nada. */
+function senalAlGrupo(pid: number, senal: NodeJS.Signals | 0): boolean {
+  try {
+    process.kill(-pid, senal);
+    return true;
+  } catch (fallo) {
+    if ((fallo as NodeJS.ErrnoException).code === "ESRCH") {
+      return false;
+    }
+    throw fallo;
+  }
+}
+
+/**
+ * Para el back: Ctrl+C (SIGINT) a su grupo y, si en 10 s sigue algo vivo en él, SIGKILL. La señal va
+ * al grupo aunque `uv` ya haya salido, por si el servidor de Python siguiera vivo.
+ */
 async function pararBack(proceso: ChildProcess): Promise<void> {
-  if (proceso.pid === undefined || !vivo(proceso)) {
+  const pid = proceso.pid;
+  if (pid === undefined) {
     return;
   }
-  const salido = new Promise<void>((resolver) => {
-    proceso.once("exit", () => resolver());
-  });
-  process.kill(-proceso.pid, "SIGINT");
-  const aTiempo = await Promise.race([
-    salido.then(() => true),
-    new Promise<boolean>((resolver) => setTimeout(() => resolver(false), 10_000)),
-  ]);
-  if (!aTiempo && vivo(proceso)) {
-    process.kill(-proceso.pid, "SIGKILL");
-    await salido;
+  if (!senalAlGrupo(pid, "SIGINT")) {
+    return;
+  }
+  for (let espera = 0; espera < 100; espera++) {
+    // La señal 0 solo pregunta si queda algún proceso en el grupo.
+    if (!senalAlGrupo(pid, 0) && !vivo(proceso)) {
+      return;
+    }
+    await new Promise((resolver) => setTimeout(resolver, 100));
+  }
+  senalAlGrupo(pid, "SIGKILL");
+  if (vivo(proceso)) {
+    await new Promise((resolver) => proceso.once("exit", resolver));
   }
 }
 
@@ -323,7 +358,10 @@ async function contextoDelBack(browser: Browser, puerto: number): Promise<Browse
   const contexto = await browser.newContext({
     baseURL: `http://127.0.0.1:${puerto}`,
     viewport: { width: 1280, height: 720 },
-    proxy: { ...proxy, bypass: `${proxy.bypass},127.0.0.1:${puerto}` },
+    proxy: {
+      ...proxy,
+      bypass: [proxy.bypass, `127.0.0.1:${puerto}`].filter(Boolean).join(","),
+    },
   });
   await fijarSemilla(contexto, SEMILLA);
   return contexto;

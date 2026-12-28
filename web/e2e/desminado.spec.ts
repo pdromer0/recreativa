@@ -195,8 +195,8 @@ test("Desminado: el ratón descubre y marca sin menú del navegador, y al perder
   expect(await menusVistos()).toHaveLength(5);
   await expect(partida).toHaveAttribute("data-estado", "en-marcha");
 
-  // Dos banderas (la captura de la partida en marcha la hace el recorrido). La cascada de la primera apertura es de
-  // tamaño imprevisible (la semilla es del navegador), así que las banderas van en casillas que el
+  // Dos banderas (la captura de la partida en marcha la hace el recorrido). La cascada de la
+  // primera apertura es de tamaño imprevisible (la semilla es del navegador), así que las banderas van en casillas que el
   // lienzo muestra tapadas: siempre quedan las 40 minas.
   const paraBanderas = await casillasTapadas(page, 2);
   expect(paraBanderas, "casillas tapadas para las banderas").toHaveLength(2);
