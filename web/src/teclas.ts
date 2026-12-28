@@ -11,7 +11,7 @@ export interface Tecla {
 
 /**
  * Las teclas comunes de la partida, una por tecla para poder quitar la que sustituya un juego. `V`
- * no está: llega con el sonido (T-15).
+ * (quitar o devolver el sonido) la atiende el mueble en todas las páginas, no la partida.
  */
 export const TECLAS_COMUNES: readonly Tecla[] = [
   { tecla: "ArrowLeft", nombre: "←", descripcion: "Moverse" },
@@ -22,6 +22,7 @@ export const TECLAS_COMUNES: readonly Tecla[] = [
   { tecla: "r", nombre: "R", descripcion: "Reiniciar la partida" },
   { tecla: "Escape", nombre: "Esc", descripcion: "Salir al menú" },
   { tecla: "?", nombre: "?", descripcion: "Abrir y cerrar la ayuda" },
+  { tecla: "v", nombre: "V", descripcion: "Quitar o devolver el sonido" },
 ];
 
 /** Las flechas, en el orden de `KeyboardEvent.key`. */

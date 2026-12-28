@@ -8,7 +8,9 @@ import Desconocida from "../routes/desconocida";
 import Juego from "../routes/juego";
 import Menu from "../routes/menu";
 import Records from "../routes/records";
+import { ContextoSonido, type Sonido } from "../sonido";
 import { crearEntornoManual } from "./entorno";
+import { crearSonidoDePrueba } from "./sonido";
 
 // Monta la web como la raíz (el mueble con las rutas de routes.ts) en un router de memoria, con el
 // catálogo, el almacén del aviso y el entorno de la partida que diga el test. Solo para los tests.
@@ -41,12 +43,15 @@ export function montarWeb({
   catalogo,
   almacen = crearAlmacenAviso(() => new Promise(() => {})),
   entorno = crearEntornoManual(),
+  sonido = crearSonidoDePrueba().sonido,
 }: {
   ruta?: string;
   catalogo: readonly JuegoDelCatalogo[];
   almacen?: AlmacenAviso;
   /** El reloj, los fotogramas y las semillas de la partida; por defecto, manuales. */
   entorno?: EntornoDePartida;
+  /** El sonido; por defecto, uno con el doble de Web Audio que nadie mira. */
+  sonido?: Sonido;
 }): Montada {
   const router = createMemoryRouter(
     [
@@ -67,7 +72,9 @@ export function montarWeb({
     <ContextoCatalogo.Provider value={catalogo}>
       <ContextoAviso.Provider value={almacen}>
         <ContextoEntorno.Provider value={entorno}>
-          <RouterProvider router={router} />
+          <ContextoSonido.Provider value={sonido}>
+            <RouterProvider router={router} />
+          </ContextoSonido.Provider>
         </ContextoEntorno.Provider>
       </ContextoAviso.Provider>
     </ContextoCatalogo.Provider>,

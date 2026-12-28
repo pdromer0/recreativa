@@ -159,7 +159,7 @@ describe("opciones", () => {
 });
 
 describe("ayuda", () => {
-  test("? sobre un juego sin teclas propias abre sus teclas comunes, sin V", async () => {
+  test("? sobre un juego sin teclas propias abre sus teclas comunes, con V", async () => {
     const usuario = userEvent.setup();
     montarWeb({ catalogo: CATALOGO_DE_PRUEBA });
     await usuario.keyboard("?");
@@ -171,9 +171,9 @@ describe("ayuda", () => {
       ["R", "Reiniciar la partida"],
       ["Esc", "Salir al menú"],
       ["?", "Abrir y cerrar la ayuda"],
+      ["V", "Quitar o devolver el sonido"],
     ]);
     expect(within(ayuda).queryByRole("heading", { name: /^Teclas de/ })).toBeNull();
-    expect(ayuda.textContent).not.toMatch(/\bV\b/);
   });
 
   test("? sobre un juego que sustituye ↑ da sus propias y quita ↑ de las comunes", async () => {
@@ -188,6 +188,7 @@ describe("ayuda", () => {
       ["R", "Reiniciar la partida"],
       ["Esc", "Salir al menú"],
       ["?", "Abrir y cerrar la ayuda"],
+      ["V", "Quitar o devolver el sonido"],
     ]);
     expect(filasDe(`Teclas de ${juego?.nombre}`)).toEqual([
       ["↑", "Girar la pieza"],

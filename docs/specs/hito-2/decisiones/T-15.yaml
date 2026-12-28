@@ -1,0 +1,81 @@
+tarea: T-15
+decisiones:
+  - id: T-15-D1
+    decision: "T-15 se hace en local, en el equipo de Pedro, y no en la nube de Claude Code. Se corrige lo que decían `docs/diseno.md`, `docs/hitos.md` y `docs/specs/hito-2.md` («Sonido») y se anota en «Decisiones de Pedro». T-15 sigue en `modo: manual`."
+    motivo: "Nota de Pedro (2026-12-28): no montar el entorno de la nube de Claude Code para esta tarea."
+    alternativas:
+      - "Dejar la tarea en la nube, como decían los documentos (hacía falta montar ese entorno con Node y las dependencias de npm)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: pedro
+
+  - id: T-15-D2
+    decision: "Los efectos son nueve recetas declarativas de `web/src/sonido.ts` (`RECETAS`): osciladores con barrido de frecuencia y ruido con paso bajo generado en el navegador (un `AudioBuffer` de ruido determinista), sin ficheros ni dependencias. Cada capa lleva su envolvente 0 → pico en 5 ms → 0; la ganancia maestra es 0,3; el pico de cada receta es el del efecto entero, con sus capas sumadas. Tonos, duraciones y picos son los del plan aprobado y los juzga Pedro de oído."
+    motivo: "hito-2.md pide efectos cortos, generados en el navegador, sin ficheros y sin música; la nota 4 de Pedro pide volumen moderado y sin chasquidos al empezar o acabar. Declarativas, un cambio de tono o de volumen es una constante."
+    alternativas:
+      - "Ficheros de audio (prohibidos: criterio 5 y nota 5 de Pedro)."
+      - "Solo osciladores, sin ruido (la explosión y la mina sonarían a pitido, no a golpe)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: pedro
+
+  - id: T-15-D3
+    decision: "Solo suenan los sucesos listados en hito-2.md: `comer`, `girar`, `linea`, `disparo`, `explosion`, `mina` y `bandera`. No suenan `fin` (de ningún juego), `fijar`, `descubrir`, `ganar`, `impacto`, `vida` ni `oleada`. «Fin de partida» lo da el motor al pasar a Terminada y «nuevo récord» al pasar la ventana a Con puesto, con un parámetro nuevo y opcional del motor, `alVentanaDeFin(\"abierta\" | \"con-puesto\")`; así suena una sola vez por partida aunque el juego dé también su suceso `fin`. Al pisar una mina suenan `mina` y «fin» a la vez; Pedro lo juzga al escucharlo."
+    motivo: "Nota 3 de Pedro: suenan solo los efectos que lista hito-2.md y el de fin no se repite. `fin()` del motor solo actúa desde En marcha y `llega` ya ignora las respuestas de partidas abandonadas, así que cada aviso sale una sola vez."
+    alternativas:
+      - "Tocar «fin» con el suceso `fin` del juego (sonaría dos veces con la ventana, o no sonaría en Desminado, que no lo da)."
+      - "Mirar el estado de la partida desde un `useEffect` de la página (fuera del fotograma y con riesgo de doble disparo en desarrollo)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: pedro
+
+  - id: T-15-D4
+    decision: "Estados del sonido en `crearSonido`: Activo/Silenciado, con o sin arrancar, como la tabla de hito-2.md. Una tecla o un `mousedown` cualquiera arranca (crea el `AudioContext`, y mientras siga suspendido cada gesto vuelve a pedir `resume()`); `V` sin Ctrl, Alt ni Meta y sin autorrepetición arranca si hace falta, alterna y lo guarda en `localStorage[\"recreativa.sonido\"]` (`silenciado` o `activo`). Los oyentes van en `Mueble`, en la captura de `window` y después del bloqueo de la ventana pequeña: así el primer gesto arranca antes que la página procese esa misma tecla, y con el aviso las teclas no llegan (el clic lo comprueba con `esVentanaPequena`). Cualquier fallo de Web Audio o del almacenamiento se traga, sin error en consola."
+    motivo: "Respuestas de Pedro a P2 (arrancar en la captura) y hito-2.md «Sonido». `Esc` no cuenta como gesto de activación en Chrome; reintentar `resume()` en cada gesto evita un contexto suspendido para siempre."
+    alternativas:
+      - "Oyentes en fase de burbuja: el primer disparo de Marcianos, al cargar `/juego/marcianos` directo, no sonaría."
+      - "Que la autorrepetición de `V` alterne (mantener `V` parpadearía el sonido)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: pedro
+
+  - id: T-15-D5
+    decision: "Para no molestar: el mismo efecto no se repite antes de 0,1 s (mantener `↑` en Derrumbe llega a 30 giros por segundo), como mucho suenan 6 efectos a la vez y el séptimo corriente se descarta (con el contexto de audio sin correr, el reloj no avanza y solo queda uno corriente pendiente), y «fin de partida» y «nuevo récord» no se descartan nunca. El tope cuenta efectos, no osciladores ni notas. «Nuevo récord» empieza 0,30 s después de abrirse para no pisar a «fin». `V` calla al instante lo que suena o está programado (bajada lineal de 20 ms de la ganancia de cada efecto y parada de sus fuentes); lo cortado no vuelve al devolver el sonido, que solo vale para los efectos nuevos."
+    motivo: "Nota 4 de Pedro y las precisiones A y B de la aprobación del plan."
+    alternativas:
+      - "Callar bajando la ganancia maestra: al devolver el sonido en menos de 30 ms volvería lo que se quería cortar."
+      - "Contar voces en el tope: «fin» y «nuevo récord», con varias notas, se quedarían cortos."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: pedro
+
+  - id: T-15-D6
+    decision: "El icono de estado es un SVG (`role=\"img\"`, `data-testid=\"sonido\"`, `data-sonido`, `aria-label` «Sonido activado» o «Sonido quitado») fuera del `<h1>` de la marquesina, a su derecha, en la franja crema. `V` entra en `TECLAS_COMUNES` como `V` · «Quitar o devolver el sonido», la última fila de la ayuda."
+    motivo: "Los tests y el e2e comprueban el texto del `<h1>`; la ayuda enseña las comunes por `TECLAS_COMUNES`, así que una fila nueva sale en la de cada juego, abierta desde el menú o desde la pausa."
+    alternativas:
+      - "El icono dentro del `<h1>` (cambia su texto accesible)."
+      - "Un texto «Sonido: sí/no» en vez de un icono (ocupa la marquesina)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es la presentación de un estado que hito-2.md manda ver («un icono en la marquesina o en el marcador») y se cambia con CSS y un componente."
+
+  - id: T-15-D7
+    decision: "Un solo test de navegador nuevo, `web/e2e/sonido.spec.ts`, con el escaneo de audio de `web/dist/client`; el criterio 4 lo pide y no se recorta ninguno de los que había."
+    motivo: "Respuesta de Pedro a P1. `AGENTS.md` dice «como mucho cinco flujos clave» y ya había ocho; este suma uno, necesario para un criterio."
+    alternativas:
+      - "Colgar esas comprobaciones de un test existente (mezcla flujos y rompe el nombre de cada fichero)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: pedro
+
+  - id: T-15-D8
+    decision: "El test de `desminado.test.ts` «siempre 40 minas distintas… (200 semillas)» pasa a tener un tiempo máximo de 20 s, solo él, en su propio commit. No cambia lo que comprueba ni el tiempo máximo general de Vitest."
+    motivo: "Dura unos 2 s solo y más de 5 s cuando `vitest run` corre todos los ficheros a la vez en el equipo de Pedro; falla igual en `origin/main` y dejaba la N3 de T-15 en rojo sin tener que ver con el sonido. Pedro lo aprobó al fallar la primera N3."
+    alternativas:
+      - "Parar sin push y arreglarlo en otro PR."
+      - "Subir el tiempo máximo general de Vitest (lo esconde para todos los tests)."
+      - "Repetir la N3 tal cual (volvía a fallar)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: pedro

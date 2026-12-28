@@ -726,10 +726,8 @@ declaran Python 3.14 en PyPI.
     `sesion.dominios_documentacion` de `menairos.toml` (React, React Router, Testing Library,
     Starlette, uvicorn y la de Python). Los tests usan `RECREATIVA_BD` y `RECREATIVA_RECORDS` para no
     tocar ningún récord real.
-  - Nube de Claude Code: la tarea de sonido (modo manual) se hace ahí, el entorno por defecto del
-    modo manual. El PR de Pedro del hito 0 pone al día el script del entorno de la nube
-    (`scripts/entorno-nube.sh`, que genera `menairos entorno`) para que instale también Node y las
-    dependencias de npm.
+  - Tarea de sonido (T-15, modo manual): se hace en local, en el equipo de Pedro, y no en la nube de
+    Claude Code (decisión de Pedro, 2026-12-28, para no montar ese entorno).
 - **Ejecución:** tras cada cambio, `npm run build`; después, `uv run recreativa-web` en la terminal de
   WSL, y en el navegador de Windows, `http://localhost:8765`. La base de récords vive fuera del
   repositorio (`~/.local/share/recreativa/`). La terminal sigue con `uv run recreativa`.

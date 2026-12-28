@@ -5,6 +5,7 @@ import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
 import { leerAvisoDelArranque } from "./api";
 import { ContextoAviso, crearAlmacenAviso } from "./aviso";
 import { Mueble } from "./mueble";
+import { ContextoSonido, crearSonido, ENTORNO_DE_SONIDO_DEL_NAVEGADOR } from "./sonido";
 
 // La raíz se pinta al construir, en Node: nada de `window`, `document` ni `localStorage` aquí.
 
@@ -34,11 +35,15 @@ export function Layout({ children }: { children: ReactNode }) {
 export default function Raiz() {
   // El aviso del arranque dura lo que la web abierta: al volver al menú no se pierde su estado.
   const [almacenAviso] = useState(() => crearAlmacenAviso(leerAvisoDelArranque));
+  // Igual el sonido (arrancado o no, quitado o no): crearlo no toca el navegador, que se usa al arrancar.
+  const [sonido] = useState(() => crearSonido(ENTORNO_DE_SONIDO_DEL_NAVEGADOR));
   return (
     <ContextoAviso.Provider value={almacenAviso}>
-      <Mueble>
-        <Outlet />
-      </Mueble>
+      <ContextoSonido.Provider value={sonido}>
+        <Mueble>
+          <Outlet />
+        </Mueble>
+      </ContextoSonido.Provider>
     </ContextoAviso.Provider>
   );
 }
