@@ -1,0 +1,53 @@
+tarea: T-16
+decisiones:
+  - id: T-16-D1
+    decision: "La partida con marca del recorrido es Víbora con una semilla fija y sin pulsar nada: el test busca en Node, con `Vibora` y `avanzar(PERIODO)`, la primera semilla con la que la serpiente come y después choca (marca 1). La semilla se fija con un `addInitScript` que da ese valor a `crypto.getRandomValues` sobre un `Uint32Array` de 1 (la única llamada de la web); el tiempo es el real del navegador, sin `page.clock`."
+    motivo: "El intento 1 (Desminado ganado con `page.clock` y 73 clics calculados) se cortó sin acabar; el reintento pide otro enfoque. Sin teclas, la marca no depende del ritmo de los fotogramas, y la web construida no lleva ganchos de prueba."
+    alternativas:
+      - "Desminado ganado con el reloj de Playwright parado y las minas calculadas (el plan del intento 1)."
+      - "Un gancho de prueba en la web para fijar la semilla (cambia el código de la web por un test)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es cómo prueba el test lo que pide el criterio («con semillas fijas»); no cambia la web ni la especificación."
+
+  - id: T-16-D2
+    decision: "Dos casos nuevos en `contrato/records.json`: `marca-vibora-sin-base` (`POST /api/records/serpiente` con `{\"marca\": 1}` sin base → `{\"puesto\": 1}`) y `records-vibora-una-marca` (las tablas con esa marca del 2026-12-24). El doble de la API del recorrido tiene estado: `records-sin-aviso` hasta el `POST` y `records-vibora-una-marca` después; apunta método, ruta y cuerpo del `POST` y los compara con el caso."
+    motivo: "El criterio pide que los casos que falten se añadan a `contrato/` y que los datos de prueba del front salgan solo de allí; ningún caso tenía la marca 1 ni las tablas tras guardarla."
+    alternativas:
+      - "Reutilizar `marca-entra-sin-base` (marca 42): no es la marca que da la partida."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Añade ejemplos sin cambiar el contrato; `test_contrato.py` los comprueba contra el back."
+
+  - id: T-16-D3
+    decision: "El back real es un *fixture* del fichero del recorrido: `uv run --frozen recreativa-web` en su grupo de procesos (`detached`), con un puerto libre que da el sistema, `RECREATIVA_BD` en una carpeta de `mkdtemp` y `RECREATIVA_WEB` en `web/dist/client`; espera la línea «recreativa: http://localhost:PUERTO». Su final para todo lo que lanzó (SIGINT al grupo, SIGKILL a los 10 s) y borra la carpeta, también si el test falla o se pasa de tiempo. El contexto del navegador lo crea el test con el proxy del proyecto y su `bypass` más `127.0.0.1:PUERTO`; `playwright.config.ts` no cambia."
+    motivo: "Las condiciones de «Decisiones de Pedro», bloque técnico B, P1. El final de un *fixture* corre aunque el cuerpo del test se cuelgue; un `finally` en el test, no siempre."
+    alternativas:
+      - "Un `webServer` más en `playwright.config.ts` (cambia la configuración de la plantilla y abriría el puerto a todos los tests)."
+      - "`try`/`finally` dentro del test."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Cumple la excepción ya decidida por Pedro, sin ampliarla."
+
+  - id: T-16-D4
+    decision: "Las capturas del menú y de cada juego (`menu`, `vibora`, `desminado`, `derrumbe`, `marcianos`) se hacen en el recorrido; se quitan `menu` de `mueble.spec.ts`, `vibora` de `partida.spec.ts` y `desminado` de `desminado.spec.ts`. Quedan 8 (con `inicio`, `records-vibora` y `desminado-fin`)."
+    motivo: "Dos tests no deben escribir el mismo nombre (la última gana, en un orden que no se fija) y el informe tiene un máximo de 10."
+    alternativas:
+      - "Nombres nuevos en el recorrido sin quitar los otros (11 capturas, más del máximo)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Solo mueve dónde se hacen capturas que ya existían; no cambia ninguna comprobación."
+
+  - id: T-16-D5
+    decision: "Una petición es local si es `http:` a `127.0.0.1` o `localhost`; el test apunta toda petición de cada contexto (`context.on(\"request\")`, también las que responde `page.route`) y falla con la lista de las demás. La prueba de las 3 teclas se hace tras una carga nueva de `/`: `Enter` con el foco en la primera opción (1 tecla)."
+    motivo: "Lectura literal del criterio; el foco inicial del menú está en el primer juego (T-05)."
+    alternativas:
+      - "Comprobar solo las peticiones de la página (las de otros orígenes del contexto no se verían)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Es la lectura directa del criterio, sin alternativa razonable distinta."
