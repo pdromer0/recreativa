@@ -313,6 +313,18 @@ describe("sonido: efectos cortos y sin molestar", () => {
     ]);
   });
 
+  test("con el contexto sin correr (el reloj parado) no se acumulan efectos que suenen todos juntos al reanudar", () => {
+    const { sonido, audio } = arrancado({ corre: false });
+    expect(audio.state).toBe("suspended");
+    sonido.tocar("comer");
+    sonido.tocar("disparo");
+    sonido.tocar("explosion");
+    expect(audio.toques()).toHaveLength(1);
+    // «Fin de partida» y «nuevo récord» no se descartan nunca.
+    sonido.tocar("fin");
+    expect(audio.toques()).toHaveLength(2);
+  });
+
   test("al acabar un efecto deja sitio: con los seis acabados, vuelve a sonar otro", () => {
     const { sonido, audio } = arrancado();
     for (const efecto of ["comer", "girar", "linea", "disparo", "explosion", "bandera"] as const) {
@@ -363,6 +375,22 @@ describe("sonido: V calla al instante lo que suena o está programado", () => {
     sonido.alternar();
     for (const voz of audio.voces()) {
       expect(voz.efecto.at(-1)).toMatchObject({ orden: "lineal", valor: 0 });
+      expect(voz.parada).toBeCloseTo(0.03, 9);
+    }
+  });
+
+  test("si una fuente falla al pararla, las demás del efecto se paran igual", () => {
+    const { sonido, audio } = arrancado();
+    sonido.tocar("record");
+    const primera = audio.osciladores[0];
+    if (!primera) {
+      throw new Error("«nuevo récord» tiene que crear osciladores");
+    }
+    primera.stop = () => {
+      throw new Error("ya parada");
+    };
+    sonido.alternar();
+    for (const voz of audio.voces().slice(1)) {
       expect(voz.parada).toBeCloseTo(0.03, 9);
     }
   });

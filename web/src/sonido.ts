@@ -392,11 +392,16 @@ export function crearSonido(entorno: EntornoDeSonido): Sonido {
         toque.efecto.gain.cancelScheduledValues(ahora);
         toque.efecto.gain.setValueAtTime(1, ahora);
         toque.efecto.gain.linearRampToValueAtTime(0, ahora + BAJADA);
-        for (const fuente of toque.fuentes) {
-          fuente.stop(ahora + BAJADA + MARGEN);
-        }
       } catch {
-        // Una fuente que ya acabó: no hay nada que cortar.
+        // Un nodo que ya acabó: no hay nada que bajar.
+      }
+      // Cada fuente aparte: que una falle no deja las demás sonando hasta su parada original.
+      for (const fuente of toque.fuentes) {
+        try {
+          fuente.stop(ahora + BAJADA + MARGEN);
+        } catch {
+          // Una fuente que ya acabó: no hay nada que cortar.
+        }
       }
     }
     activos = [];
@@ -480,8 +485,8 @@ export function crearSonido(entorno: EntornoDeSonido): Sonido {
     },
 
     tocar(efecto) {
-      const ahora_ = actual();
-      if (!ahora_.arrancado || ahora_.silenciado || !contexto || !maestra) {
+      const estadoActual = actual();
+      if (!estadoActual.arrancado || estadoActual.silenciado || !contexto || !maestra) {
         return;
       }
       const receta = RECETAS[efecto];
@@ -493,6 +498,11 @@ export function crearSonido(entorno: EntornoDeSonido): Sonido {
           return;
         }
         if (activos.length >= MAXIMO_DE_EFECTOS) {
+          return;
+        }
+        // Con el contexto sin correr, el reloj no avanza y lo planificado esperaría a que se
+        // reanude para sonar todo junto: solo se deja uno (el del gesto que lo arranca).
+        if (contexto.state !== "running" && activos.length > 0) {
           return;
         }
       }
