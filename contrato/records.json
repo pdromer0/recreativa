@@ -335,6 +335,66 @@
       }
     },
     {
+      "nombre": "marca-vibora-sin-base",
+      "descripcion": "La marca mínima, 1 punto de Víbora, sin base: entra la primera (la del recorrido del navegador).",
+      "condiciones": {
+        "base": "sin-base"
+      },
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/api/records/serpiente",
+        "cabeceras": {
+          "Host": "127.0.0.1:8765",
+          "Origin": "http://127.0.0.1:8765",
+          "Content-Type": "application/json"
+        },
+        "cuerpo": {
+          "marca": 1
+        }
+      },
+      "respuesta": {
+        "estado": 200,
+        "cuerpo": {
+          "puesto": 1
+        }
+      }
+    },
+    {
+      "nombre": "records-vibora-una-marca",
+      "descripcion": "Las tablas tras guardar la marca de marca-vibora-sin-base: Víbora con 1 punto, los demás vacíos.",
+      "condiciones": {
+        "base": "con-marcas",
+        "marcas": {
+          "serpiente": [
+            {
+              "marca": 1,
+              "fecha": "2026-12-24"
+            }
+          ]
+        }
+      },
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/api/records",
+        "cabeceras": {
+          "Host": "127.0.0.1:8765"
+        },
+        "cuerpo": null
+      },
+      "respuesta": {
+        "estado": 200,
+        "cuerpo": {
+          "juegos": [
+            { "id": "serpiente", "marcas": [{ "marca": 1, "fecha": "2026-12-24" }] },
+            { "id": "buscaminas", "marcas": [] },
+            { "id": "bloques", "marcas": [] },
+            { "id": "marcianos", "marcas": [] }
+          ],
+          "aviso": null
+        }
+      }
+    },
+    {
       "nombre": "marca-entra-con-marcas",
       "descripcion": "Una marca igual a otras entra detrás de ellas.",
       "condiciones": {
