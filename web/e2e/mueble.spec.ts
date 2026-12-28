@@ -232,8 +232,6 @@ test("el menú se usa con teclado, con el foco visible, buen contraste, joystick
   await expect(joystick).toHaveAttribute("data-inclinacion", "reposo");
   await expect(palanca).toBeHidden();
 
-  await captura(page, "menu");
-
   // Lo demás que hay en la pantalla también contrasta: «Récords», el aviso «Agranda la ventana» y
   // la ayuda del primer juego del catálogo.
   await expect(opciones.first()).toBeFocused();

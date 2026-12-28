@@ -195,7 +195,7 @@ test("Desminado: el ratón descubre y marca sin menú del navegador, y al perder
   expect(await menusVistos()).toHaveLength(5);
   await expect(partida).toHaveAttribute("data-estado", "en-marcha");
 
-  // Dos banderas y una captura de la partida en marcha. La cascada de la primera apertura es de
+  // Dos banderas (la captura de la partida en marcha la hace el recorrido). La cascada de la primera apertura es de
   // tamaño imprevisible (la semilla es del navegador), así que las banderas van en casillas que el
   // lienzo muestra tapadas: siempre quedan las 40 minas.
   const paraBanderas = await casillasTapadas(page, 2);
@@ -206,7 +206,6 @@ test("Desminado: el ratón descubre y marca sin menú del navegador, y al perder
       10,
     );
   }
-  await captura(page, "desminado");
 
   // Para perder: descubrir en orden hasta pisar una mina (la primera de arriba abajo que quede).
   // Ganar antes exigiría abrir en cascada todas las casillas sin mina que quedan tras la primera mina
