@@ -201,7 +201,9 @@ describe("desminado: las minas del primer descubrimiento", () => {
         expect(celda(juego, donde.fila, donde.columna)).not.toBe(CELDAS.oculta);
       }
     }
-  });
+    // 20 s solo para este test: 200 semillas tardan ~2 s solo, pero más de 5 s cuando Vitest corre todos
+    // los ficheros a la vez en un equipo cargado.
+  }, 20_000);
 
   test("misma semilla y misma casilla, mismas minas; otra semilla u otra casilla, otras", () => {
     const base = empezada(7, { fila: 3, columna: 4 }).minas();
