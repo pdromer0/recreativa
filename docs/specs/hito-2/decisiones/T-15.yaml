@@ -40,7 +40,7 @@ decisiones:
     decidido_por: pedro
 
   - id: T-15-D5
-    decision: "Para no molestar: el mismo efecto no se repite antes de 0,1 s (mantener `↑` en Derrumbe llega a 30 giros por segundo), como mucho suenan 6 efectos a la vez y el séptimo corriente se descarta, y «fin de partida» y «nuevo récord» no se descartan nunca. El tope cuenta efectos, no osciladores ni notas. «Nuevo récord» empieza 0,30 s después de abrirse para no pisar a «fin». `V` calla al instante lo que suena o está programado (bajada lineal de 20 ms de la ganancia de cada efecto y parada de sus fuentes); lo cortado no vuelve al devolver el sonido, que solo vale para los efectos nuevos."
+    decision: "Para no molestar: el mismo efecto no se repite antes de 0,1 s (mantener `↑` en Derrumbe llega a 30 giros por segundo), como mucho suenan 6 efectos a la vez y el séptimo corriente se descarta (con el contexto de audio sin correr, el reloj no avanza y solo queda uno corriente pendiente), y «fin de partida» y «nuevo récord» no se descartan nunca. El tope cuenta efectos, no osciladores ni notas. «Nuevo récord» empieza 0,30 s después de abrirse para no pisar a «fin». `V` calla al instante lo que suena o está programado (bajada lineal de 20 ms de la ganancia de cada efecto y parada de sus fuentes); lo cortado no vuelve al devolver el sonido, que solo vale para los efectos nuevos."
     motivo: "Nota 4 de Pedro y las precisiones A y B de la aprobación del plan."
     alternativas:
       - "Callar bajando la ganancia maestra: al devolver el sonido en menos de 30 ms volvería lo que se quería cortar."
