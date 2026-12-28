@@ -375,7 +375,7 @@ lienzo). Choques: dos objetos chocan si sus rectángulos se solapan.
 
 ## Sonido
 
-T-15, con `modo: manual` en la nube de Claude Code («Web · Sonido» de `../diseno.md`).
+T-15, con `modo: manual`, en local, en el equipo de Pedro («Web · Sonido» de `../diseno.md`).
 
 - **Efectos:** comer (Víbora), girar (Derrumbe), línea completa (Derrumbe), disparo y explosión
   (Marcianos), mina y bandera (Desminado), nuevo récord y fin de partida (ventana de fin). Cortos,
@@ -481,6 +481,9 @@ Respuestas de Pedro al especificar el hito (2026-12-23). Las de las fases 2 a 6 
   un incumplimiento de «No amplíes `bypass`»: es esta excepción, decidida por Pedro.
 - **El menú solo enseña juegos hechos:** el catálogo de la web solo lleva los juegos ya hechos, y los
   de prueba solo existen en los tests. En la parada de Víbora se ve «Víbora» y «Récords», nada más.
+- **T-15 en local, no en la nube de Claude Code (2026-12-28).** Decisión de Pedro, para no montar ese
+  entorno. T-15 sigue en `modo: manual`; se corrige lo que decían «Sonido» (este documento),
+  `../hitos.md` y `../diseno.md`.
 - **`V` y CU-10 entran con T-15:** antes no se anuncia un sonido que todavía no existe; ni la tecla
   ni su línea en la ayuda.
 - **Cierre de la V1 (2026-12-23), por decisión de Pedro, sin revisión de Codex.** Pedro cierra los

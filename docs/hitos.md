@@ -106,7 +106,7 @@ Doce tareas de desarrollo y dos paradas, en este orden (el detalle, en `specs/hi
 4. **Víbora** (T-07) → **parada** de Pedro (T-08).
 5. **Desminado, con ratón** (T-09), **Derrumbe** (T-11) y **Marcianos** (T-13), seguidos → **parada**
    de Pedro para los tres a la vez (T-14).
-6. **Sonido** (T-15, en manual, en la nube de Claude Code).
+6. **Sonido** (T-15, en manual, en local).
 7. **Recorrido completo y capturas** (T-16).
 
 Las paradas y el sonido van en `modo: manual`; el resto, en automático. Con una parada abierta no
