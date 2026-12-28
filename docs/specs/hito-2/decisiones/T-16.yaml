@@ -51,3 +51,15 @@ decisiones:
     reversibilidad: reversible
     decidido_por: agente
     por_que_no_escalo: "Es la lectura directa del criterio, sin alternativa razonable distinta."
+
+  - id: T-16-D6
+    decision: "Antes de la primera tecla de una partida, el recorrido y `partida.spec.ts` esperan a que el lienzo tenga su fondo (`background-image` con `url(`): la página de juego pone sus oyentes de teclas en el mismo efecto que ese fondo, después de pintar «en marcha». La web no cambia."
+    motivo: "La primera N3 falló en `partida.spec.ts` (sin cambios de lógica en este PR): la `p` llegó antes que los oyentes, con dos workers y el back real en paralelo. Con la espera, la suite entera pasó 3 veces seguidas (`--repeat-each 3`)."
+    alternativas:
+      - "Reintentar la tecla hasta que cambie el estado (una `p` lenta y otra repetida quitarían la pausa)."
+      - "Un atributo de «lista» en la página de juego (cambia la web por un test)."
+      - "Un solo worker en `playwright.config.ts` (cambia la configuración de la plantilla)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: agente
+    por_que_no_escalo: "Solo hace esperar a los tests a una señal que la web ya da; no cambia la web ni la configuración."

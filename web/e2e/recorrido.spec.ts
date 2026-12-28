@@ -84,6 +84,15 @@ async function fijarSemilla(contexto: BrowserContext, semilla: number) {
   }, semilla);
 }
 
+/**
+ * Espera a que la página de juego atienda las teclas. Sus oyentes se ponen en un efecto, después de
+ * pintar la partida «en marcha», en el mismo paso que el fondo del lienzo: con el fondo puesto, ya
+ * están. Sin esperar, una tecla pulsada justo después puede perderse.
+ */
+async function esperarTeclasDeLaPartida(page: Page) {
+  await expect(page.getByTestId("lienzo")).toHaveCSS("background-image", /url\(/);
+}
+
 /** Con el menú recién cargado, `Enter` abre Víbora en marcha: devuelve las teclas pulsadas. */
 async function jugarAVibora(page: Page): Promise<number> {
   const opciones = page.getByRole("list", { name: "Menú" }).getByRole("button");
@@ -196,6 +205,7 @@ test.describe("recorrido con la API de contrato/", () => {
       await expect(page).toHaveURL(new RegExp(`/juego/${juego.id}$`));
       const partida = page.getByTestId("partida");
       await expect(partida).toHaveAttribute("data-estado", "en-marcha");
+      await esperarTeclasDeLaPartida(page);
       // La pausa enseguida: sin teclas, Víbora acaba en menos de 2 s.
       await page.keyboard.press("p");
       await expect(partida).toHaveAttribute("data-encima", "pausa");
