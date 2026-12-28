@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, expectTypeOf, test, vi } from "vitest";
 import { CATALOGO, type JuegoDelCatalogo } from "./catalogo";
-import { crearSemillas } from "./motor";
+import { crearMotor, crearSemillas } from "./motor";
 import { ALTO_LIENZO, ANCHO_LIENZO, NEGRO_LIENZO } from "./mueble";
 import { CATALOGO_DE_PRUEBA } from "./pruebas/catalogo";
 import { crearContextoFalso, crearEntornoManual, type EntornoManual } from "./pruebas/entorno";
@@ -1029,5 +1029,134 @@ describe("página de juego", () => {
     expectTypeOf(juego).returns.toExtend<Juego>();
     const ids = CATALOGO_DE_PRUEBA.map((otro) => otro.id);
     expect(CATALOGO.filter((otro) => ids.includes(otro.id))).toEqual([]);
+  });
+});
+
+describe("la ventana de fin avisa (para el sonido)", () => {
+  /** Un motor con el juego de prueba, el reloj a mano y lo que avisa la ventana de fin apuntado. */
+  function crear(guardarMarca: (marca: number) => Promise<number | null>) {
+    let ahora = 0;
+    const cambios: string[] = [];
+    const motor = crearMotor({
+      entrada: CATALOGO_DE_PRUEBA[0] as JuegoDelCatalogo,
+      reloj: () => ahora,
+      semillas: crearSemillas(() => SEMILLA),
+      pequena: false,
+      alSalir: () => {},
+      guardarMarca,
+      alVentanaDeFin: (cambio) => cambios.push(cambio),
+    });
+    return {
+      motor,
+      cambios,
+      /** Hace que el juego termine con esa marca en el siguiente fotograma. */
+      terminarCon(marca: number | null) {
+        const partida = JUEGOS_CREADOS.at(-1) as JuegoDePrueba;
+        partida.terminaA = 0.1;
+        partida.marcaAlTerminar = marca;
+        ahora += 0.1;
+        motor.fotograma();
+      },
+      mover(segundos: number) {
+        ahora += segundos;
+      },
+    };
+  }
+
+  /** Una promesa que el test resuelve o rechaza cuando quiere. */
+  function respuesta() {
+    let resolver: (puesto: number | null) => void = () => {};
+    let rechazar: (error: unknown) => void = () => {};
+    const promesa = new Promise<number | null>((si, no) => {
+      resolver = si;
+      rechazar = no;
+    });
+    return { promesa, resolver, rechazar };
+  }
+
+  beforeEach(() => {
+    JUEGOS_CREADOS.length = 0;
+  });
+
+  test("avisa «abierta» una sola vez, al pasar a Terminada, y nada más mientras guarda", () => {
+    const { promesa } = respuesta();
+    const { motor, cambios, terminarCon, mover } = crear(() => promesa);
+    expect(cambios).toEqual([]);
+    terminarCon(5);
+    expect(motor.estado().tipo).toBe("terminada");
+    expect(cambios).toEqual(["abierta"]);
+    mover(1);
+    motor.fotograma();
+    motor.pulsar("p", false);
+    expect(cambios).toEqual(["abierta"]);
+  });
+
+  test("avisa «con-puesto» al llegar el puesto, después de «abierta»", async () => {
+    const { promesa, resolver } = respuesta();
+    const { cambios, terminarCon } = crear(() => promesa);
+    terminarCon(5);
+    resolver(3);
+    await promesa;
+    expect(cambios).toEqual(["abierta", "con-puesto"]);
+  });
+
+  test.each([
+    ["Sin puesto (no entra)", async () => null],
+    [
+      "No guardada (falla)",
+      async () => {
+        throw new Error("sin red");
+      },
+    ],
+  ])("con %s solo avisa «abierta»", async (_, guardarMarca) => {
+    const { motor, cambios, terminarCon } = crear(guardarMarca);
+    terminarCon(5);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(motor.estado()).toMatchObject({ tipo: "terminada" });
+    expect(cambios).toEqual(["abierta"]);
+  });
+
+  test("sin marca (nada que guardar) avisa «abierta» y no pide nada", () => {
+    let pedidas = 0;
+    const { cambios, terminarCon } = crear(async () => {
+      pedidas += 1;
+      return 1;
+    });
+    terminarCon(0);
+    expect(cambios).toEqual(["abierta"]);
+    expect(pedidas).toBe(0);
+  });
+
+  test("si se reinicia antes de que llegue el puesto, la respuesta tardía no avisa", async () => {
+    const { promesa, resolver } = respuesta();
+    const { motor, cambios, terminarCon } = crear(() => promesa);
+    terminarCon(5);
+    motor.pulsar("r", false);
+    resolver(1);
+    await promesa;
+    expect(cambios).toEqual(["abierta"]);
+  });
+
+  test("al terminar otra partida avisa «abierta» otra vez, una por partida", () => {
+    const { promesa } = respuesta();
+    const { motor, cambios, terminarCon } = crear(() => promesa);
+    terminarCon(5);
+    motor.pulsar("r", false);
+    terminarCon(7);
+    expect(cambios).toEqual(["abierta", "abierta"]);
+  });
+
+  test("terminar al encoger la ventana también avisa «abierta», una vez", () => {
+    const { promesa } = respuesta();
+    const { motor, cambios, mover } = crear(() => promesa);
+    (JUEGOS_CREADOS.at(-1) as JuegoDePrueba).terminaA = 0.1;
+    (JUEGOS_CREADOS.at(-1) as JuegoDePrueba).marcaAlTerminar = 5;
+    mover(0.1);
+    motor.cambiarVentana(true);
+    expect(motor.estado()).toMatchObject({ tipo: "terminada", aviso: true });
+    expect(cambios).toEqual(["abierta"]);
+    motor.cambiarVentana(false);
+    expect(cambios).toEqual(["abierta"]);
   });
 });

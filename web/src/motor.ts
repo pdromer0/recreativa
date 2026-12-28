@@ -85,6 +85,11 @@ export interface OpcionesMotor {
   readonly guardarMarca: (marca: number) => Promise<number | null>;
   /** Los sucesos del juego, en cuanto salen (para el sonido). */
   readonly alSuceso?: (suceso: Suceso) => void;
+  /**
+   * La ventana de fin (para el sonido): `"abierta"` una vez al pasar a Terminada y `"con-puesto"` una
+   * vez al pasar la ventana de Guardando a Con puesto (no con Sin puesto ni No guardada).
+   */
+  readonly alVentanaDeFin?: (cambio: "abierta" | "con-puesto") => void;
 }
 
 export interface Motor {
@@ -116,7 +121,7 @@ export interface Motor {
 }
 
 export function crearMotor(opciones: OpcionesMotor): Motor {
-  const { entrada, reloj, semillas, alSalir, alSuceso, guardarMarca } = opciones;
+  const { entrada, reloj, semillas, alSalir, alSuceso, alVentanaDeFin, guardarMarca } = opciones;
   const oyentes = new Set<() => void>();
   let semilla = semillas.siguiente();
   let juego = entrada.crear(semilla);
@@ -170,6 +175,9 @@ export function crearMotor(opciones: OpcionesMotor): Motor {
         estado.ventana.tipo === "guardando"
       ) {
         estado = { ...estado, ventana };
+        if (ventana.tipo === "con-puesto") {
+          alVentanaDeFin?.("con-puesto");
+        }
         avisar();
       }
     };
@@ -193,6 +201,7 @@ export function crearMotor(opciones: OpcionesMotor): Motor {
         aviso,
         ventana: hayMarca ? { tipo: "guardando" } : { tipo: "sin-puesto" },
       };
+      alVentanaDeFin?.("abierta");
       if (hayMarca) {
         guardar(marca);
       }
