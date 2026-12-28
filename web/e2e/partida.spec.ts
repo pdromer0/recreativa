@@ -2,7 +2,6 @@ import { expect, type Page, test } from "@playwright/test";
 import { CATALOGO } from "../src/catalogo";
 import { CATALOGO_DE_PRUEBA } from "../src/pruebas/catalogo";
 import { casoContrato } from "../src/pruebas/contrato";
-import { captura } from "./captura";
 
 // La partida en la web construida, con la API respondida desde contrato/records.json. Los juegos de
 // prueba solo existen en los tests: la web construida enseña los del catálogo real.
@@ -48,6 +47,9 @@ test("el menú enseña los juegos del catálogo real y cada uno abre su partida"
     await expect(page).toHaveURL(new RegExp(`/juego/${juego.id}$`));
     const partida = page.getByTestId("partida");
     await expect(partida).toHaveAttribute("data-estado", "en-marcha");
+    // Los oyentes de las teclas se ponen en el mismo efecto que el fondo del lienzo: con el fondo,
+    // ya están (sin esperar, la `p` puede perderse).
+    await expect(page.getByTestId("lienzo")).toHaveCSS("background-image", /url\(/);
     await page.keyboard.press("p");
     await expect(partida).toHaveAttribute("data-encima", "pausa");
     await page.keyboard.press("Escape");
@@ -105,5 +107,4 @@ test("Víbora: las teclas no desplazan la página ni mueven el foco, y la ventan
   await expect(partida).toHaveAttribute("data-encima", "pausa");
   await page.keyboard.press("p");
   await expect(partida).toHaveAttribute("data-estado", "en-marcha");
-  await captura(page, "vibora");
 });
