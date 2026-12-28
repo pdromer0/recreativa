@@ -68,3 +68,14 @@ decisiones:
     impacto: bajo
     reversibilidad: reversible
     decidido_por: pedro
+
+  - id: T-15-D8
+    decision: "El test de `desminado.test.ts` «siempre 40 minas distintas… (200 semillas)» pasa a tener un tiempo máximo de 20 s, solo él, en su propio commit. No cambia lo que comprueba ni el tiempo máximo general de Vitest."
+    motivo: "Dura unos 2 s solo y más de 5 s cuando `vitest run` corre todos los ficheros a la vez en el equipo de Pedro; falla igual en `origin/main` y dejaba la N3 de T-15 en rojo sin tener que ver con el sonido. Pedro lo aprobó al fallar la primera N3."
+    alternativas:
+      - "Parar sin push y arreglarlo en otro PR."
+      - "Subir el tiempo máximo general de Vitest (lo esconde para todos los tests)."
+      - "Repetir la N3 tal cual (volvía a fallar)."
+    impacto: bajo
+    reversibilidad: reversible
+    decidido_por: pedro
