@@ -4,7 +4,7 @@
 
 Cambia `Versión: pendiente` por la versión que se publica (`X.Y.Z`): la etiqueta y la Release serán `vX.Y.Z`.
 
-Versión: pendiente
+Versión: 0.2.0
 
 ## Decisiones marcadas
 
@@ -25,7 +25,7 @@ Cambia cada `Veredicto: pendiente` por `aceptada`, `corregir` o `elevar-a-adr`.
 > - Admitidos contra /api/records, saltados hasta T-04.
 > - Saltar todos los casos de /api/records por su ruta.
 
-Veredicto: pendiente
+Veredicto: aceptada
 
 ### T-03-D13
 
@@ -38,7 +38,7 @@ Veredicto: pendiente
 > **Alternativas:**
 > - Instalar httptools (uvicorn[standard]).
 
-Veredicto: pendiente
+Veredicto: aceptada
 
 ### T-04-D4
 
@@ -52,7 +52,7 @@ Veredicto: pendiente
 > - Modo ro, y una base con diario caliente como Sin escribir.
 > - Modo immutable (no recupera el diario y podría apartar una base sana).
 
-Veredicto: pendiente
+Veredicto: aceptada
 
 ### T-04-D6
 
@@ -65,7 +65,7 @@ Veredicto: pendiente
 > **Alternativas:**
 > - Copiar a la base nueva las filas de juegos desconocidos que se puedan leer.
 
-Veredicto: pendiente
+Veredicto: aceptada
 
 ### T-05-D7
 
@@ -79,7 +79,7 @@ Veredicto: pendiente
 > - Separador de millares con espacio fino.
 > - Recortar en el formato a 999 999.
 
-Veredicto: pendiente
+Veredicto: aceptada
 
 ### T-08-D4
 
@@ -92,7 +92,7 @@ Veredicto: pendiente
 > **Alternativas:**
 > - Mantener las cuatro paradas (el modo automático se detiene tras cada juego).
 
-Veredicto: pendiente
+Veredicto: aceptada
 
 ### T-09-D8
 
@@ -107,7 +107,7 @@ Veredicto: pendiente
 > - C) `repite: false` solo para `M` de Desminado, con una excepción escrita en hito-2.md, y que Derrumbe no lo use.
 > - Que `Desminado.marcar` ignore las repeticiones (el juego no sabe qué es una repetición: la interfaz solo recibe acciones).
 
-Veredicto: pendiente
+Veredicto: aceptada
 
 ### T-09-D9
 
@@ -121,7 +121,7 @@ Veredicto: pendiente
 > - Varios flujos separados (más tiempo de N3 y de construcción para lo mismo).
 > - Sembrar la semilla desde el test para conocer las minas (el motor no la admite desde fuera).
 
-Veredicto: pendiente
+Veredicto: aceptada
 
 ### T-11-D5
 
@@ -135,7 +135,7 @@ Veredicto: pendiente
 > - El panel a la izquierda o debajo del pozo (no cabe debajo: el pozo ya ocupa hasta y = 200).
 > - Una banda de marcador arriba, como Víbora y Desminado (la especificación pide el marcador al lado del pozo, en el marco cian).
 
-Veredicto: pendiente
+Veredicto: aceptada
 
 ## Validación funcional
 
@@ -179,13 +179,13 @@ En el PR de cierre de Actions, marca cada ✅ por su id en tu «Request changes�
   Comprobación `V17`: pasa <!-- menairos:comprobacion id=V17 resultado=pasa -->
 - [x] ✅ La terminal del hito 1 sigue pasando sus tests — `uv run --frozen pytest`
   Comprobación `V18`: pasa <!-- menairos:comprobacion id=V18 resultado=pasa -->
-- [ ] 👁 Pedro abre `http://localhost:8765` en el navegador de Windows con el servidor en WSL y está jugando en 3 teclas o menos.
-- [ ] 👁 Los cuatro juegos se ven como sus imágenes, responden bien y se juegan con gusto (las dos paradas, T-08 y T-14, cerradas).
-- [ ] 👁 Desminado se juega entero con ratón y con teclado.
-- [ ] 👁 Los sonidos suenan bien y `V` los quita y los devuelve, también al volver a abrir la web.
-- [ ] 👁 Consigue un récord, para el servidor, lo arranca otra vez y la marca sigue en «Récords».
-- [ ] 👁 Con internet desactivado, todo funciona igual.
-- [ ] 👁 `uv run recreativa` sigue abriendo la terminal del hito 1 como antes.
+- [x] 👁 Pedro abre `http://localhost:8765` en el navegador de Windows con el servidor en WSL y está jugando en 3 teclas o menos.
+- [x] 👁 Los cuatro juegos se ven como sus imágenes, responden bien y se juegan con gusto (las dos paradas, T-08 y T-14, cerradas).
+- [x] 👁 Desminado se juega entero con ratón y con teclado.
+- [x] 👁 Los sonidos suenan bien y `V` los quita y los devuelve, también al volver a abrir la web.
+- [x] 👁 Consigue un récord, para el servidor, lo arranca otra vez y la marca sigue en «Récords».
+- [x] 👁 Con internet desactivado, todo funciona igual.
+- [x] 👁 `uv run recreativa` sigue abriendo la terminal del hito 1 como antes.
 
 ## Capturas
 
@@ -340,4 +340,6 @@ Los propone un script sin modelo. Acepta o rechaza cada uno en tu «Request chan
 
 Cambia «Ninguna.» por una lista, con un elemento `- …` por lección sobre Menairos: `menairos cierre --aprobar` abre un issue por cada una en el repo de Menairos.
 
-Ninguna.
+- Una sesión automática puede quedarse sin poder escribir a mitad de trabajo y acabar en «la sesión no terminó», sin causa. En T-16 se denegaron todos los Write y Edit, también en la carpeta de la sesión. Causa probable, sin confirmar: los permisos son relativos (`Edit(./**)`) y la sesión cambió de carpeta.
+- Tras un `fallo`, la tarea espera al cron del repaso, que llega tarde: T-16 estuvo parada casi dos horas hasta lanzarlo a mano. Relanzar al publicar el fallo.
+- El cierre no comprueba las capturas: `menu.png` salió sin el mueble ni la fuente, porque se hizo antes de cargar las imágenes, y nadie lo avisó.
