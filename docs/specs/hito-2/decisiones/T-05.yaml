@@ -72,6 +72,7 @@ decisiones:
     impacto: bajo
     reversibilidad: reversible
     decidido_por: agente
+    revision: aceptada
     por_que_no_escalo: "Ningún juego pasa de 999 999 según la spec; el formato más simple coincide en todos los ejemplos."
 
   - id: T-05-D8

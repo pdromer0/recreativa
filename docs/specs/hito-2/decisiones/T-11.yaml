@@ -53,6 +53,7 @@ decisiones:
     impacto: bajo
     reversibilidad: reversible
     decidido_por: agente
+    revision: aceptada
     por_que_no_escalo: "Son coordenadas y textos de dibujo que Pedro ve y puede ajustar en la parada; ningún criterio los fija y los tests miden que nada se solapa ni sale del lienzo."
 
   - id: T-11-D6

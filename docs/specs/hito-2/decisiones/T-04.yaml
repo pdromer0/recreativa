@@ -41,6 +41,7 @@ decisiones:
     impacto: bajo
     reversibilidad: reversible
     decidido_por: agente
+    revision: aceptada
     por_que_no_escalo: "Solo cambia algo con un diario caliente al lado (tras un corte): entonces la copia apartada es la base ya recuperada, que es lo que conserva las marcas. Una base de otro programa en modo WAL podría volcar su -wal al cerrar; este servidor no usa WAL. Se cuenta en el PR para que Pedro lo mire."
 
   - id: T-04-D5
@@ -62,6 +63,7 @@ decisiones:
     impacto: bajo
     reversibilidad: reversible
     decidido_por: agente
+    revision: aceptada
     por_que_no_escalo: "Es la lectura que cuadra con la tabla de estados y con «las tablas empiezan vacías» del criterio."
 
   - id: T-04-D7
