@@ -87,6 +87,7 @@ decisiones:
     impacto: bajo
     reversibilidad: reversible
     decidido_por: pedro
+    revision: aceptada
     respuesta: https://github.com/pdromer0/recreativa/issues/34#issuecomment-8026318528
 
   - id: T-09-D9
@@ -98,4 +99,5 @@ decisiones:
     impacto: bajo
     reversibilidad: reversible
     decidido_por: agente
+    revision: aceptada
     por_que_no_escalo: "Cumple el criterio de navegador con un solo flujo, lo pide el criterio de la tarea. AGENTS.md admite como mucho cinco flujos de navegador y `main` ya tiene siete (2 en `humo`, 3 en `mueble` y 2 en `partida`): con este, ocho. Pedro lo sabe por el PR y decide si quiere recortar flujos."

@@ -119,6 +119,7 @@ decisiones:
     impacto: bajo
     reversibilidad: reversible
     decidido_por: agente
+    revision: aceptada
     por_que_no_escalo: "El criterio pide un caso por cada respuesta de cabeceras y rutas; las del HTML se pueden añadir después sin cambiar el contrato. Señalado en el PR para que Pedro lo mire."
 
   - id: T-03-D12
@@ -140,6 +141,7 @@ decisiones:
     impacto: bajo
     reversibilidad: reversible
     decidido_por: agente
+    revision: aceptada
     por_que_no_escalo: "La petición se rechaza igual y nunca llega a servir nada; solo cambia el código en un caso que un navegador no produce."
 
   - id: T-03-D14
